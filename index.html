@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>فراخ‌کرت</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-deep: #061B2C;
+      --glass-bg: rgba(7, 25, 42, 0.76);
+      --glass-border: rgba(173, 216, 230, 0.22);
+      --gold: #F5C451;
+      --gold-soft: rgba(245, 196, 81, 0.25);
+      --mithril: #6CE5E8;
+      --text-main: #F3F8FC;
+      --text-muted: rgba(243, 248, 252, 0.68);
+      --nav-height: 58px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      touch-action: none;
+    }
+
+    #world-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #world-map {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      image-rendering: auto;
+    }
+
+    /* لایهٔ قفل‌شده روی ابعاد دقیق نقشه برای افکت‌ها، کشتی‌ها و مه در گام‌های بعدی */
+    #world-overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* موج طلایی محل رها شدن کارت روی نقشه */
+    .drop-ripple {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle, rgba(245, 196, 81, 0.45) 0%, rgba(245, 196, 81, 0) 70%);
+      pointer-events: none;
+      animation: rippleOut 0.75s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      0% { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    /* ================= گام ۷.۱: هدر بالای صفحه (Top HUD) ================= */
+    #top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(4, 17, 29, 0.88) 0%, rgba(4, 17, 29, 0.45) 75%, rgba(4, 17, 29, 0) 100%);
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 999px;
+      padding: 5px 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .player-badge {
+      padding: 4px 12px 4px 5px;
+      max-width: 52vw;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1E4E79, #0D2A45);
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--gold);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .player-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      overflow: hidden;
+    }
+
+    .player-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 10px;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .faction-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mithril);
+      box-shadow: 0 0 6px var(--mithril);
+    }
+
+    .resources-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .res-pill {
+      padding: 6px 10px;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .res-pill svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .res-gold { color: var(--gold); }
+    .res-mithril { color: var(--mithril); }
+
+    /* ================= دکمهٔ شناور بازنشانی زوم (قفل‌شده از گام ۵) ================= */
+    #reset-zoom-btn {
+      position: fixed;
+      bottom: calc(196px + env(safe-area-inset-bottom, 0px));
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(6, 27, 44, 0.72);
+      color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #reset-zoom-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    #reset-zoom-btn:active {
+      transform: scale(0.94);
+    }
+
+    #reset-zoom-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ================= گام ۷.۱: ناحیهٔ پایین (کارت + منو) ================= */
+    #bottom-ui {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      background: linear-gradient(0deg, rgba(4, 17, 29, 0.94) 0%, rgba(4, 17, 29, 0.65) 55%, rgba(4, 17, 29, 0) 100%);
+      padding-top: 18px;
+    }
+
+    /* سینی کارت (در گام ۷.۱ فقط یک تک‌کارت تست) */
+    #card-tray {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 0 12px 10px;
+      pointer-events: none;
+    }
+
+    .game-card {
+      pointer-events: auto;
+      position: relative;
+      width: 92px;
+      height: 118px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(19, 53, 84, 0.94) 0%, rgba(8, 25, 43, 0.98) 100%);
+      border: 1.5px solid rgba(245, 196, 81, 0.6);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px 7px;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .game-card:active {
+      cursor: grabbing;
+    }
+
+    .game-card.dragging-origin {
+      opacity: 0.32;
+      transform: scale(0.94);
+    }
+
+    /* دکمهٔ علامت سوال روی کارت */
+    .card-info-btn {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(6, 27, 44, 0.85);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .card-cost {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(6, 27, 44, 0.88);
+      border: 1px solid rgba(245, 196, 81, 0.5);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .card-art {
+      width: 54px;
+      height: 54px;
+      margin-top: 14px;
+      border-radius: 12px;
+      background: radial-gradient(circle, rgba(108, 229, 232, 0.18) 0%, rgba(6, 27, 44, 0.2) 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .card-art svg {
+      width: 40px;
+      height: 40px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .card-tag {
+      font-size: 9px;
+      color: var(--mithril);
+      pointer-events: none;
+    }
+
+    /* شبح کارت در حین کشیدن (Drag Ghost) */
+    #drag-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 120;
+      pointer-events: none;
+      display: none;
+      will-change: transform;
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.65));
+    }
+
+    #drag-ghost.active {
+      display: block;
+    }
+
+    #drag-ghost .game-card {
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(245, 196, 81, 0.55);
+    }
+
+    /* نشانگر هدف روی نقشه هنگام کشیدن کارت */
+    #drop-hint {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 80;
+      background: rgba(6, 27, 44, 0.85);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    #drop-hint.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* نوار منوی پایین */
+    #bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 520px;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--glass-bg);
+      border-top: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    @media (min-width: 560px) {
+      #bottom-nav {
+        margin-bottom: 10px;
+        border: 1px solid var(--glass-border);
+        border-radius: 18px;
+      }
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+      background: rgba(245, 196, 81, 0.12);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ================= پنجرهٔ راهنمای کارت (Tooltip Modal) ================= */
+    #info-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(2, 10, 18, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #info-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .info-modal {
+      width: 100%;
+      max-width: 320px;
+      background: linear-gradient(165deg, #0E2B46 0%, #071A2C 100%);
+      border: 1px solid rgba(245, 196, 81, 0.45);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      transform: scale(0.94);
+      transition: transform 0.2s ease;
+    }
+
+    #info-modal-backdrop.open .info-modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .modal-faction {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(108, 229, 232, 0.14);
+      color: var(--mithril);
+      border: 1px solid rgba(108, 229, 232, 0.35);
+      font-weight: 700;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      line-height: 1.7;
+      color: rgba(243, 248, 252, 0.9);
+      margin-bottom: 12px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: rgba(4, 17, 29, 0.55);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .modal-close-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: var(--gold);
+      color: #061B2C;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* پیام کوتاه شناور (Toast) */
+    #toast {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 140;
+      background: rgba(7, 25, 42, 0.92);
+      border: 1px solid rgba(108, 229, 232, 0.45);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <!-- لایهٔ نقشهٔ قفل‌شده (گام ۱ تا ۵.۱) -->
+    <div id="world-stage">
+      <img id="world-map" alt="نقشه فراخ‌کرت" decoding="async" />
+      <div id="world-overlay-layer"></div>
+    </div>
+
+    <!-- هدر بالای صفحه (گام ۷.۱) -->
+    <header id="top-hud">
+      <div class="hud-pill player-badge">
+        <div class="avatar" id="player-avatar">V</div>
+        <div class="player-meta">
+          <span class="player-name" id="player-name">Commander</span>
+          <span class="player-sub">
+            <span class="faction-dot"></span>
+            <span>VALINOR • LVL 1</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="resources-wrap">
+        <div class="hud-pill res-pill res-gold" title="طلا">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" opacity="0.25" />
+            <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M12 8v8M9.5 10.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span id="res-gold-val">1,250</span>
+        </div>
+        <div class="hud-pill res-pill res-mithril" title="متریل">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="12 2 19 9 12 22 5 9 12 2" fill="currentColor" fill-opacity="0.22" />
+          </svg>
+          <span id="res-mithril-val">40</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- دکمهٔ بازنشانی زوم -->
+    <button id="reset-zoom-btn" type="button" aria-label="بازنشانی نما" title="بازنشانی نما">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+      </svg>
+    </button>
+
+    <!-- راهنمای رها کردن هنگام کشیدن کارت -->
+    <div id="drop-hint">کارت را روی یکی از جزیره‌های نقشه رها کن</div>
+    <div id="toast"></div>
+
+    <!-- ناحیهٔ پایین: تک‌کارت تست + منوی پایه -->
+    <section id="bottom-ui">
+      <div id="card-tray">
+        <div class="game-card" id="test-card" data-card-id="galleon">
+          <button class="card-info-btn" type="button" id="card-info-trigger" aria-label="توضیحات کارت">?</button>
+          <span class="card-cost">100</span>
+          <div class="card-art">
+            <!-- آیکون برداری موقت تا زمان ساخت عکس اختصاصی در assets -->
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 10v30" stroke="#F5C451" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M32 12c11 4 17 12 18 22H32V12z" fill="#6CE5E8" fill-opacity="0.32" stroke="#6CE5E8" stroke-width="2"/>
+              <path d="M30 16c-8 4-13 10-14 18h14V16z" fill="#F5C451" fill-opacity="0.22" stroke="#F5C451" stroke-width="2"/>
+              <path d="M12 40h40l-5 10H17l-5-10z" fill="#1B4965" stroke="#F5C451" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M8 54c4-2 8-2 12 0s8 2 12 0 8-2 12 0 8 2 12 0" stroke="#6CE5E8" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="card-title">Galleon</div>
+          <div class="card-tag">تجارت دریایی</div>
+        </div>
+      </div>
+
+      <nav id="bottom-nav" aria-label="منوی اصلی">
+        <button class="nav-btn active" type="button" data-nav="map">
+          <svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>نقشه</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="shop">
+          <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>شاپ</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="tasks">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>تسک‌ها</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>تنظیمات</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- شبح شناور کارت هنگام Drag -->
+    <div id="drag-ghost"></div>
+
+    <!-- پنجرهٔ راهنمای کارت (علامت سوال) -->
+    <div id="info-modal-backdrop" role="dialog" aria-modal="true">
+      <div class="info-modal">
+        <div class="modal-header">
+          <div class="modal-title">Galleon</div>
+          <span class="modal-faction">VALINOR</span>
+        </div>
+        <p class="modal-desc">
+          کشتی تجاری پایهٔ جناح والینور. با کشیدن و رها کردن این کارت روی جزیره‌های تجاری، کاروان شما برای کسب طلا حرکت می‌کند. در مسیرهای پرخطر احتمال برخورد با کمینِ دشمن وجود دارد.
+        </p>
+        <div class="modal-stats">
+          <div class="stat-box">
+            <span class="stat-label">هزینهٔ ارسال</span>
+            <span class="stat-val">100 طلا</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">زمان سفر (LVL 1)</span>
+            <span class="stat-val">30 تا 60 ثانیه</span>
+          </div>
+        </div>
+        <button class="modal-close-btn" type="button" id="modal-close-btn">متوجه شدم</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // اتصال ایمن به Telegram Mini App و خواندن اسم و عکس پلیر
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (user) {
+            const nameEl = document.getElementById('player-name');
+            const avatarEl = document.getElementById('player-avatar');
+            const displayName = user.first_name || user.username || 'Commander';
+            nameEl.textContent = displayName;
+            if (user.photo_url) {
+              avatarEl.innerHTML = `<img src="${user.photo_url}" alt="${displayName}" />`;
+            } else {
+              avatarEl.textContent = displayName.charAt(0).toUpperCase();
+            }
+          }
+        } catch (_) {}
+      }
+
+      // ================= بخش قفل‌شدهٔ نقشه (گام ۱ تا ۵.۱) =================
+      const ASSETS = {
+        portrait: './assets/farakhkart_portrait.png',
+        landscape: './assets/farakhkart_landscape.jpg'
+      };
+
+      const MIN_SCALE = 1;
+      const MAX_SCALE = 2.5;
+
+      const viewport = document.getElementById('viewport');
+      const stage = document.getElementById('world-stage');
+      const mapImg = document.getElementById('world-map');
+      const overlayLayer = document.getElementById('world-overlay-layer');
+      const resetBtn = document.getElementById('reset-zoom-btn');
+
+      let currentMode = null;
+      let baseW = 0;
+      let baseH = 0;
+      let scale = 1;
+      let tx = 0;
+      let ty = 0;
+
+      const pointers = new Map();
+      let isDraggingMap = false;
+      let isDraggingCard = false; // قفل نقشه هنگام کشیدن کارت
+      let lastX = 0;
+      let lastY = 0;
+
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let pinchStageX = 0;
+      let pinchStageY = 0;
+
+      function getOrientationMode() {
+        return window.innerHeight >= window.innerWidth ? 'portrait' : 'landscape';
+      }
+
+      function isMobileDevice() {
+        const coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const mobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        const smallShortSide = Math.min(window.innerWidth, window.innerHeight) <= 520;
+        return coarsePointer || mobileUA || smallShortSide;
+      }
+
+      function canPan() {
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        return (baseW * scale > vw + 1) || (baseH * scale > vh + 1);
+      }
+
+      function updateResetButton() {
+        if (scale > 1.02) {
+          resetBtn.classList.add('visible');
+        } else {
+          resetBtn.classList.remove('visible');
+        }
+      }
+
+      function clampPosition() {
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        const scaledW = baseW * scale;
+        const scaledH = baseH * scale;
+
+        if (scaledW <= vw) {
+          tx = (vw - scaledW) / 2;
+        } else {
+          tx = Math.min(0, Math.max(vw - scaledW, tx));
+        }
+
+        if (scaledH <= vh) {
+          ty = (vh - scaledH) / 2;
+        } else {
+          ty = Math.min(0, Math.max(vh - scaledH, ty));
+        }
+      }
+
+      function applyTransform() {
+        clampPosition();
+        stage.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        updateResetButton();
+      }
+
+      function fitToViewport() {
+        if (!mapImg.naturalWidth || !mapImg.naturalHeight) return;
+
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+
+        const fitRatio = isMobileDevice()
+          ? Math.max(vw / mapImg.naturalWidth, vh / mapImg.naturalHeight)
+          : Math.min(vw / mapImg.naturalWidth, vh / mapImg.naturalHeight);
+
+        baseW = mapImg.naturalWidth * fitRatio;
+        baseH = mapImg.naturalHeight * fitRatio;
+
+        stage.style.width = `${baseW}px`;
+        stage.style.height = `${baseH}px`;
+
+        scale = MIN_SCALE;
+        tx = (vw - baseW) / 2;
+        ty = (vh - baseH) / 2;
+
+        applyTransform();
+      }
+
+      function syncMapForOrientation() {
+        const mode = getOrientationMode();
+        if (mode !== currentMode) {
+          currentMode = mode;
+          mapImg.src = ASSETS[mode];
+          if (mapImg.complete && mapImg.naturalWidth > 0) {
+            fitToViewport();
+          }
+        } else {
+          fitToViewport();
+        }
+      }
+
+      mapImg.addEventListener('load', fitToViewport);
+
+      resetBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        scale = MIN_SCALE;
+        tx = (vw - baseW) / 2;
+        ty = (vh - baseH) / 2;
+        applyTransform();
+      });
+
+      viewport.addEventListener('dblclick', function (e) {
+        e.preventDefault();
+      });
+
+      function getDistance(p1, p2) {
+        return Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      }
+
+      function getMidpoint(p1, p2) {
+        return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      }
+
+      function isInteractiveUI(target) {
+        return Boolean(
+          target.closest('#top-hud') ||
+          target.closest('#bottom-ui') ||
+          target.closest('#reset-zoom-btn') ||
+          target.closest('#info-modal-backdrop')
+        );
+      }
+
+      viewport.addEventListener('pointerdown', function (e) {
+        if (isDraggingCard || isInteractiveUI(e.target)) return;
+
+        viewport.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1) {
+          isDraggingMap = canPan();
+          lastX = e.clientX;
+          lastY = e.clientY;
+        } else if (pointers.size === 2) {
+          isDraggingMap = false;
+          const pts = Array.from(pointers.values());
+          pinchStartDist = Math.max(10, getDistance(pts[0], pts[1]));
+          pinchStartScale = scale;
+
+          const mid = getMidpoint(pts[0], pts[1]);
+          const rect = viewport.getBoundingClientRect();
+          pinchStageX = (mid.x - rect.left - tx) / scale;
+          pinchStageY = (mid.y - rect.top - ty) / scale;
+        }
+      });
+
+      viewport.addEventListener('pointermove', function (e) {
+        if (isDraggingCard || !pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          const dist = Math.max(10, getDistance(pts[0], pts[1]));
+          const mid = getMidpoint(pts[0], pts[1]);
+          const rect = viewport.getBoundingClientRect();
+
+          const nextScale = Math.max(
+            MIN_SCALE,
+            Math.min(MAX_SCALE, pinchStartScale * (dist / pinchStartDist))
+          );
+
+          scale = nextScale;
+          tx = (mid.x - rect.left) - pinchStageX * scale;
+          ty = (mid.y - rect.top) - pinchStageY * scale;
+          applyTransform();
+        } else if (pointers.size === 1 && isDraggingMap && canPan()) {
+          tx += e.clientX - lastX;
+          ty += e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          applyTransform();
+        }
+      });
+
+      function endMapPointer(e) {
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) pinchStartDist = 0;
+        if (pointers.size === 1) {
+          const remaining = Array.from(pointers.values())[0];
+          lastX = remaining.x;
+          lastY = remaining.y;
+          isDraggingMap = canPan();
+        } else if (pointers.size === 0) {
+          isDraggingMap = false;
+        }
+      }
+
+      viewport.addEventListener('pointerup', endMapPointer);
+      viewport.addEventListener('pointercancel', endMapPointer);
+
+      viewport.addEventListener('wheel', function (e) {
+        if (isDraggingCard || isInteractiveUI(e.target)) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        const nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale * factor));
+        if (Math.abs(nextScale - scale) < 1e-4) return;
+
+        const rect = viewport.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const stageX = (px - tx) / scale;
+        const stageY = (py - ty) / scale;
+
+        scale = nextScale;
+        tx = px - stageX * scale;
+        ty = py - stageY * scale;
+        applyTransform();
+      }, { passive: false });
+
+      window.addEventListener('resize', syncMapForOrientation);
+      window.addEventListener('orientationchange', syncMapForOrientation);
+
+      syncMapForOrientation();
+
+      // ================= گام ۷.۱: سیستم Toast، منو، راهنما و Drag & Drop تک‌کارت =================
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      // دکمه‌های منوی پایین
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const nav = btn.dataset.nav;
+          if (nav === 'map') return;
+          const labels = {
+            shop: 'شاپ داخلی (۱۰ کارت اختصاصی) در گام بعدی اضافه می‌شود',
+            tasks: 'بخش تسک‌ها و مأموریت‌های روزانه در گام بعدی اضافه می‌شود',
+            settings: 'تنظیمات در گام بعدی اضافه می‌شود'
+          };
+          showToast(labels[nav] || 'به‌زودی');
+        });
+      });
+
+      // پنجرهٔ راهنمای کارت (?)
+      const infoTrigger = document.getElementById('card-info-trigger');
+      const modalBackdrop = document.getElementById('info-modal-backdrop');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+
+      infoTrigger.addEventListener('pointerdown', (e) => e.stopPropagation());
+      infoTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        modalBackdrop.classList.add('open');
+      });
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // مکانیزم کشیدن و رها کردن تک‌کارت (Drag & Drop)
+      const testCard = document.getElementById('test-card');
+      const dragGhost = document.getElementById('drag-ghost');
+      const dropHint = document.getElementById('drop-hint');
+      const bottomUI = document.getElementById('bottom-ui');
+
+      let cardPointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let dragActivated = false;
+
+      function positionGhost(clientX, clientY) {
+        const w = 92;
+        const h = 118;
+        // کمی بالاتر از انگشت تا پلیر زیر کارت را ببیند
+        const gx = clientX - w / 2;
+        const gy = clientY - h * 0.72;
+        dragGhost.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) scale(1.06)`;
+      }
+
+      testCard.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('#card-info-trigger')) return;
+        e.stopPropagation();
+
+        cardPointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        dragActivated = false;
+        isDraggingCard = true;
+        testCard.setPointerCapture(e.pointerId);
+      });
+
+      testCard.addEventListener('pointermove', function (e) {
+        if (e.pointerId !== cardPointerId) return;
+        e.stopPropagation();
+
+        const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+        if (!dragActivated && dist > 8) {
+          dragActivated = true;
+          dragGhost.innerHTML = '';
+          const clone = testCard.cloneNode(true);
+          clone.removeAttribute('id');
+          const cloneBtn = clone.querySelector('.card-info-btn');
+          if (cloneBtn) cloneBtn.remove();
+          dragGhost.appendChild(clone);
+          dragGhost.classList.add('active');
+          testCard.classList.add('dragging-origin');
+          dropHint.classList.add('visible');
+
+          if (tg && tg.HapticFeedback) {
+            try { tg.HapticFeedback.impactOccurred('light'); } catch (_) {}
+          }
+        }
+
+        if (dragActivated) {
+          positionGhost(e.clientX, e.clientY);
+        }
+      });
+
+      function finishCardDrag(e) {
+        if (e.pointerId !== cardPointerId) return;
+        e.stopPropagation();
+
+        const wasDragging = dragActivated;
+        const dropX = e.clientX;
+        const dropY = e.clientY;
+
+        cardPointerId = null;
+        dragActivated = false;
+        isDraggingCard = false;
+
+        dragGhost.classList.remove('active');
+        dragGhost.innerHTML = '';
+        testCard.classList.remove('dragging-origin');
+        dropHint.classList.remove('visible');
+
+        if (!wasDragging) return;
+
+        // بررسی اینکه آیا کارت بالای ناحیهٔ پایین (روی نقشه) رها شده است
+        const bottomRect = bottomUI.getBoundingClientRect();
+        if (dropY < bottomRect.top + 8) {
+          const vpRect = viewport.getBoundingClientRect();
+          const mapX = (dropX - vpRect.left - tx) / scale;
+          const mapY = (dropY - vpRect.top - ty) / scale;
+
+          if (mapX >= 0 && mapX <= baseW && mapY >= 0 && mapY <= baseH) {
+            const pctX = ((mapX / baseW) * 100).toFixed(1);
+            const pctY = ((mapY / baseH) * 100).toFixed(1);
+
+            const ripple = document.createElement('div');
+            ripple.className = 'drop-ripple';
+            ripple.style.left = `${mapX}px`;
+            ripple.style.top = `${mapY}px`;
+            overlayLayer.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 800);
+
+            if (tg && tg.HapticFeedback) {
+              try { tg.HapticFeedback.notificationOccurred('success'); } catch (_) {}
+            }
+            showToast(`Galleon روی نقشه رها شد (X: ${pctX}% | Y: ${pctY}%)`);
+          }
+        }
+      }
+
+      testCard.addEventListener('pointerup', finishCardDrag);
+      testCard.addEventListener('pointercancel', finishCardDrag);
+    })();
+  </script>
+</body>
+</html>
