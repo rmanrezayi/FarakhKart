@@ -17,7 +17,7 @@ The shared AI context system has been merged into `main` via pull request #1. Th
 2. Inspect `index.html`, `assets/`, and recent Git history to determine the active map source and how Telegram WebApp and canvas pan/zoom are implemented.
 3. Reconcile the checked-in source with the previously identified `FARAKHKART_WORLD_ONLY_v1.html`. Ask the user for the current local file only if the authoritative source cannot be determined from the repository.
 4. Confirm the current map coordinate system and plan the conversion to a 2:1 global map without distorting geography.
-5. Implement the geography task from `TASKS.md) on a fresh task branch, without unrelated UI/gameplay changes.
+5. Implement the geography task from `TASKS.md` on a fresh task branch, without unrelated UI/gameplay changes.
 6. Test the map at multiple zoom levels and viewport sizes, then update all relevant context files and open a PR.
 
 ## Last completed work
