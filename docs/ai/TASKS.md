@@ -11,7 +11,7 @@
 - [ ] Record screenshots or visual evidence and update the handoff.
 
 ## Completed
-- [x] Establish shared AI-agent instructions and central handoff documentation (this branch; pending review/merge).
+- [x] Establish shared AI-agent instructions and central handoff documentation (merged into main via PR #1).
 
 ## Backlog
 - [ ] Evaluate browser regression tests with Playwright once the map implementation is stable.
