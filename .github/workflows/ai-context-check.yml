@@ -1,0 +1,53 @@
+name: AI context handoff check
+
+on:
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - "GEMINI.md"
+      - "docs/ai/**"
+      - ".github/workflows/ai-context-check.yml"
+      - "index.html"
+      - "assets/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  context-files:
+    name: Validate shared AI context
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify required context files
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(
+            "AGENTS.md"
+            "CLAUDE.md"
+            "GEMINI.md"
+            "docs/ai/PROJECT_STATE.md"
+            "docs/ai/TASKS.md"
+            "docs/ai/DECISIONS.md"
+            "docs/ai/HANDOFF.md"
+          )
+          for file in "${required[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error file=$file::Required AI context file is missing or empty."
+              exit 1
+            fi
+            echo "OK: $file"
+          done
+
+      - name: Ensure handoff has next-step guidance
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q "Next exact steps" docs/ai/HANDOFF.md
+          grep -q "Exact next action" docs/ai/HANDOFF.md
+          echo "Handoff structure is present."
