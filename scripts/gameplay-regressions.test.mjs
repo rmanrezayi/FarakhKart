@@ -176,7 +176,6 @@ test('travel ramp cap limits travel and stay phases without producing negative d
 });
 
 test('route detour timing uses the actual map aspect ratio for horizontal and vertical travel', () => {
-  const compute = loadFunction('computeMissionDurations');
   const buildContext = (target, baseW, baseH) => ({
     getCurrentIslands: () => [{ id: 'home', x: 10, y: 20 }, target],
     getHomeIslandId: () => 'home',
@@ -188,12 +187,14 @@ test('route detour timing uses the actual map aspect ratio for horizontal and ve
   });
 
   // Same percentage distance and same 1.2x detour, but different map axes.
-  const horizontal = compute(
-    { id: 'sailor' }, { id: 'east', x: 30, y: 20 }, 288, 'sea'
-  );
+  const horizontalTarget = { id: 'east', x: 30, y: 20 };
+  const horizontal = loadFunction('computeMissionDurations', buildContext(
+    horizontalTarget, 1200, 600
+  ))({ id: 'sailor' }, horizontalTarget, 288, 'sea');
+  const verticalTarget = { id: 'south', x: 10, y: 40 };
   const vertical = loadFunction('computeMissionDurations', buildContext(
-    { id: 'south', x: 10, y: 40 }, 1200, 600
-  ))({ id: 'sailor' }, { id: 'south', x: 10, y: 40 }, 144, 'sea');
+    verticalTarget, 1200, 600
+  ))({ id: 'sailor' }, verticalTarget, 144, 'sea');
 
   assert.equal(horizontal.realTravelSec, vertical.realTravelSec);
   assert.equal(horizontal.fastTravelSec, vertical.fastTravelSec);
