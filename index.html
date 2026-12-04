@@ -8873,7 +8873,7 @@
       // ================= موتور قفل‌شده نقشه =================
       const ASSETS = {
         portrait: './assets/farakhkart_portrait.png',
-        landscape: './assets/farakhkart_portrait.png'
+        landscape: './assets/farakhkart_landscape.jpg'
       };
 
       const MIN_SCALE = 1;
@@ -10640,7 +10640,9 @@
       }
 
       function getOrientationMode() {
-        return 'portrait';
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        return vw > vh ? 'landscape' : 'portrait';
       }
 
       function isMobileDevice() {
