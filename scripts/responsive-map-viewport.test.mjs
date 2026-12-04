@@ -6,9 +6,9 @@ import vm from 'node:vm';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 function extractFunction(name) {
-  const marker = \`function \${name}(\`;
+  const marker = `function ${name}(`;
   const start = html.indexOf(marker);
-  assert.notEqual(start, -1, \`Missing function: \${name}\`);
+  assert.notEqual(start, -1, `Missing function: ${name}`);
   const open = html.indexOf('{', start);
   let depth = 0, quote = null, escaped = false, line = false, block = false;
   for (let i = open; i < html.length; i++) {
@@ -23,11 +23,11 @@ function extractFunction(name) {
     }
     if (ch === '/' && next === '/') { line = true; i++; continue; }
     if (ch === '/' && next === '*') { block = true; i++; continue; }
-    if (ch === "'" || ch === '"' || ch === '\`') { quote = ch; continue; }
+    if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue; }
     if (ch === '{') depth++;
     if (ch === '}' && --depth === 0) return html.slice(start, i + 1);
   }
-  throw new Error(\`Unclosed function: \${name}\`);
+  throw new Error(`Unclosed function: ${name}`);
 }
 
 function harness({ width, height, naturalWidth = 4096, naturalHeight = 2048, mobile = false } = {}) {
