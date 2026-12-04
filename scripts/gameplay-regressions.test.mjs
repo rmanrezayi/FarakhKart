@@ -62,9 +62,7 @@ function loadFunction(name, globals = {}) {
   return context.fn;
 }
 
-const islandsByMode = vm.runInNewContext(
-  `this.data = ${extractObject('ISLANDS_BY_MODE')}`
-).data;
+const islandsByMode = vm.runInNewContext(`(${extractObject('ISLANDS_BY_MODE')})`);
 
 function polylineLength(points) {
   return points.slice(1).reduce((sum, point, index) => {
