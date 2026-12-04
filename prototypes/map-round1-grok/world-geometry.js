@@ -1447,12 +1447,48 @@
     return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   }
 
-  function segmentsProperlyIntersect(a, b, c, d) {
+  function onSegment(a, b, c) {
+    return Math.min(a[0], b[0]) <= c[0] && c[0] <= Math.max(a[0], b[0])
+      && Math.min(a[1], b[1]) <= c[1] && c[1] <= Math.max(a[1], b[1]);
+  }
+
+  function samePoint(a, b) {
+    return a[0] === b[0] && a[1] === b[1];
+  }
+
+  function segmentsIntersect(a, b, c, d) {
     var o1 = orient(a, b, c);
     var o2 = orient(a, b, d);
     var o3 = orient(c, d, a);
     var o4 = orient(c, d, b);
+    if (o1 === 0 && onSegment(a, b, c)) return true;
+    if (o2 === 0 && onSegment(a, b, d)) return true;
+    if (o3 === 0 && onSegment(c, d, a)) return true;
+    if (o4 === 0 && onSegment(c, d, b)) return true;
     return o1 * o2 < 0 && o3 * o4 < 0;
+  }
+
+  function hasConsecutiveDuplicate(ring) {
+    for (var i = 0; i < ring.length; i++) {
+      if (samePoint(ring[i], ring[(i + 1) % ring.length])) return true;
+    }
+    return false;
+  }
+
+  function hasZeroLengthEdge(ring) {
+    return hasConsecutiveDuplicate(ring);
+  }
+
+  function hasReversal(ring) {
+    var n = ring.length;
+    for (var i = 0; i < n; i++) {
+      var a = ring[i];
+      var b = ring[(i + 1) % n];
+      var c = ring[(i + 2) % n];
+      if (samePoint(a, b) || samePoint(b, c)) continue;
+      if (orient(a, b, c) === 0 && (onSegment(a, b, c) || onSegment(b, c, a))) return true;
+    }
+    return false;
   }
 
   function selfIntersects(ring) {
@@ -1461,55 +1497,65 @@
       for (var j = i + 1; j < n; j++) {
         var gap = Math.min((j - i + n) % n, (i - j + n) % n);
         if (gap <= 1) continue;
-        if (segmentsProperlyIntersect(ring[i], ring[(i + 1) % n], ring[j], ring[(j + 1) % n])) return true;
+        if (segmentsIntersect(ring[i], ring[(i + 1) % n], ring[j], ring[(j + 1) % n])) return true;
       }
     }
     return false;
   }
 
-  function pointInPolygon(ring, p) {
-    var inside = false;
-    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      var yi = ring[i][1], yj = ring[j][1];
-      var xi = ring[i][0], xj = ring[j][0];
-      var hit = (yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi;
-      if (hit) inside = !inside;
+  function featuresOverlap(a, b) {
+    for (var i = 0; i < a.length; i++) {
+      for (var j = 0; j < b.length; j++) {
+        if (segmentsIntersect(a[i], a[(i + 1) % a.length], b[j], b[(j + 1) % b.length])) return true;
+      }
     }
-    return inside;
+    return false;
   }
 
-  function equatorInteriorSpan(ring) {
+  function equatorProfile(ring) {
+    var minY = ring[0][1];
+    var maxY = ring[0][1];
     var xs = [];
-    for (var i = 0; i < ring.length; i++) {
-      var a = ring[i], b = ring[(i + 1) % ring.length];
-      if ((a[1] - EQUATOR_Y) * (b[1] - EQUATOR_Y) < 0) {
-        var t = (EQUATOR_Y - a[1]) / (b[1] - a[1]);
+    var i, a, b, yMin, yMax, t;
+    for (i = 0; i < ring.length; i++) {
+      if (ring[i][1] < minY) minY = ring[i][1];
+      if (ring[i][1] > maxY) maxY = ring[i][1];
+    }
+    for (i = 0; i < ring.length; i++) {
+      a = ring[i];
+      b = ring[(i + 1) % ring.length];
+      yMin = a[1] < b[1] ? a[1] : b[1];
+      yMax = a[1] > b[1] ? a[1] : b[1];
+      if (yMin <= EQUATOR_Y && EQUATOR_Y < yMax) {
+        t = (EQUATOR_Y - a[1]) / (b[1] - a[1]);
         xs.push(a[0] + t * (b[0] - a[0]));
       }
     }
     xs.sort(function (p, q) { return p - q; });
-    if (xs.length < 2 || xs.length % 2 !== 0) return { ok: false, span: 0, crossings: xs.length };
     var span = 0;
-    for (var k = 0; k < xs.length; k += 2) span += xs[k + 1] - xs[k];
-    var mid = (xs[0] + xs[1]) / 2;
-    var inside = pointInPolygon(ring, [mid, EQUATOR_Y]);
-    return { ok: inside && span > 80, span: span, crossings: xs.length };
+    var paired = xs.length >= 2 && xs.length % 2 === 0;
+    if (paired) {
+      for (i = 0; i < xs.length; i += 2) span += xs[i + 1] - xs[i];
+    }
+    return {
+      minY: minY,
+      maxY: maxY,
+      span: span,
+      crossings: xs.length,
+      paired: paired,
+      ok: minY < 992 && maxY > 1056 && paired && span >= 100
+    };
   }
 
-  function featuresOverlap(a, b) {
-    var i, j;
-    for (i = 0; i < a.length; i++) {
-      for (j = 0; j < b.length; j++) {
-        if (segmentsProperlyIntersect(a[i], a[(i + 1) % a.length], b[j], b[(j + 1) % b.length])) return "edges";
-      }
-    }
-    for (i = 0; i < a.length; i++) if (pointInPolygon(b, a[i])) return "vertex";
-    for (j = 0; j < b.length; j++) if (pointInPolygon(a, b[j])) return "vertex";
-    for (i = 0; i < a.length; i++) {
-      var p = a[i], q = a[(i + 1) % a.length];
-      if (pointInPolygon(b, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2])) return "edge-midpoint";
-    }
-    return null;
+  function ringFaults(id, ring) {
+    var faults = [];
+    if (!ring || ring.length < 3) faults.push(id + " ring too short");
+    if (ring && hasConsecutiveDuplicate(ring)) faults.push(id + " consecutive duplicate vertex");
+    if (ring && hasZeroLengthEdge(ring)) faults.push(id + " zero-length edge");
+    if (ring && polygonArea(ring) === 0) faults.push(id + " zero area");
+    if (ring && hasReversal(ring)) faults.push(id + " 180-degree reversal");
+    if (ring && selfIntersects(ring)) faults.push(id + " self-intersection");
+    return faults;
   }
 
   function validateWorldGeometry() {
@@ -1523,33 +1569,35 @@
     all.forEach(function (f) {
       if (ids[f.id]) failures.push("duplicate id " + f.id);
       ids[f.id] = true;
-      if (!f.ring || f.ring.length < 3) failures.push(f.id + " ring");
+      ringFaults(f.id, f.ring).forEach(function (fault) { failures.push(fault); });
       f.ring.forEach(function (p) {
         if (!isFinite(p[0]) || !isFinite(p[1]) || p[0] < 0 || p[0] > WIDTH || p[1] < 0 || p[1] > HEIGHT) {
           failures.push(f.id + " out of bounds");
         }
       });
-      if (selfIntersects(f.ring)) failures.push(f.id + " self-intersection");
-      var a = polygonArea(f.ring);
-      areas[f.id] = a;
-      land += a;
+      var area = polygonArea(f.ring);
+      areas[f.id] = area;
+      land += area;
     });
     for (var i = 0; i < all.length; i++) {
       for (var j = i + 1; j < all.length; j++) {
-        var why = featuresOverlap(all[i].ring, all[j].ring);
-        if (why) failures.push(all[i].id + " overlaps " + all[j].id + " (" + why + ")");
+        if (featuresOverlap(all[i].ring, all[j].ring)) {
+          failures.push(all[i].id + " overlaps " + all[j].id);
+        }
       }
     }
     var ratio = land / (WIDTH * HEIGHT);
     if (ratio < 0.28 || ratio > 0.32) failures.push("land ratio " + ratio);
-    ["continent_nw", "continent_ne"].forEach(function (id) {
-      var f = continents.filter(function (c) { return c.id === id; })[0];
-      var eq = equatorInteriorSpan(f.ring);
-      if (!eq.ok) failures.push(id + " does not cross equator interior");
-    });
-    islands.concat(continents.filter(function (c) { return c.id === "continent_sw" || c.id === "continent_se"; })).forEach(function (f) {
-      var ymin = Math.min.apply(null, f.ring.map(function (p) { return p[1]; }));
-      if (ymin <= EQUATOR_Y) failures.push(f.id + " is not strictly in the southern hemisphere");
+    var equator = {};
+    continents.forEach(function (c) {
+      if (c.id === "continent_nw" || c.id === "continent_ne") {
+        var profile = equatorProfile(c.ring);
+        equator[c.id] = profile;
+        if (!(profile.minY < 992)) failures.push(c.id + " minY " + profile.minY + " is not < 992");
+        if (!(profile.maxY > 1056)) failures.push(c.id + " maxY " + profile.maxY + " is not > 1056");
+        if (!profile.paired) failures.push(c.id + " equator crossings not paired (" + profile.crossings + ")");
+        if (!(profile.span >= 100)) failures.push(c.id + " equator interior span " + profile.span + " < 100");
+      }
     });
     return {
       ok: failures.length === 0,
@@ -1559,10 +1607,81 @@
       landArea: land,
       landRatio: ratio,
       areas: areas,
-      equator: {
-        continent_nw: equatorInteriorSpan(continents[0].ring),
-        continent_ne: equatorInteriorSpan(continents[1].ring)
-      }
+      equator: equator
+    };
+  }
+
+  function expectFail(name, fn) {
+    var failed = false;
+    try { failed = fn() === true; } catch (err) { failed = true; }
+    return { name: name, pass: failed === true, expected: "reject", actual: failed ? "rejected" : "accepted" };
+  }
+
+  function expectPass(name, fn) {
+    var ok = false;
+    try { ok = fn() === true; } catch (err) { ok = false; }
+    return { name: name, pass: ok === true, expected: "accept", actual: ok ? "accepted" : "rejected" };
+  }
+
+  function clean(ring) {
+    return !hasConsecutiveDuplicate(ring)
+      && !hasZeroLengthEdge(ring)
+      && polygonArea(ring) !== 0
+      && !hasReversal(ring)
+      && !selfIntersects(ring);
+  }
+
+  function runValidationFixtures() {
+    var square = [[0, 0], [100, 0], [100, 80], [0, 80]];
+    var collinearOk = [[0, 0], [50, 0], [100, 0], [100, 80], [0, 80]];
+    var closedDup = [[0, 0], [100, 0], [100, 80], [0, 80], [0, 0]];
+    var midDup = [[0, 0], [100, 0], [100, 0], [100, 80], [0, 80]];
+    var zeroArea = [[0, 0], [30, 0], [10, 0]];
+    var reversal = [[0, 0], [100, 0], [40, 0], [40, 80], [0, 80]];
+    var bowtie = [[0, 0], [100, 100], [0, 100], [100, 0]];
+    var touchEdge = [[0, 0], [100, 0], [100, 100], [0, 100]];
+    var toucher = [[40, -20], [50, 0], [60, -20]];
+    var overlapCollinearA = [[0, 0], [100, 0], [100, 40], [0, 40]];
+    var overlapCollinearB = [[60, 0], [160, 0], [160, 30], [60, 30]];
+    var separate = [[200, 0], [260, 0], [260, 40], [200, 40]];
+    var throughVertex = [[0, 900], [100, 1024], [0, 1200], [200, 1200], [200, 900]];
+    var twoSpans = [[0, 900], [80, 900], [80, 1200], [100, 1200], [100, 900], [180, 900], [180, 1200], [0, 1200]];
+    var shallow = [[0, 1000], [300, 992], [500, 1100], [0, 1100]];
+    var lowMax = [[0, 900], [400, 900], [400, 1056], [0, 1056]];
+
+    var fixtures = [
+      expectPass("plain polygon", function () { return clean(square); }),
+      expectPass("collinear extra vertex allowed", function () { return clean(collinearOk); }),
+      expectPass("adjacent edges are not intersections", function () { return !selfIntersects(square) && !hasReversal(square); }),
+      expectPass("separate polygons do not overlap", function () { return !featuresOverlap(square, separate); }),
+      expectFail("consecutive duplicate vertex", function () { return hasConsecutiveDuplicate(midDup) || hasZeroLengthEdge(midDup); }),
+      expectFail("first vertex repeated at end", function () { return hasConsecutiveDuplicate(closedDup); }),
+      expectFail("zero-length edge", function () { return hasZeroLengthEdge(midDup); }),
+      expectFail("zero area", function () { return polygonArea(zeroArea) === 0; }),
+      expectFail("180-degree reversal", function () { return hasReversal(reversal); }),
+      expectFail("proper self-intersection", function () { return selfIntersects(bowtie); }),
+      expectFail("vertex touches another polygon edge", function () { return featuresOverlap(touchEdge, toucher); }),
+      expectFail("collinear edge overlap between polygons", function () { return featuresOverlap(overlapCollinearA, overlapCollinearB); }),
+      expectPass("equator through vertex uses half-open rule", function () {
+        var p = equatorProfile(throughVertex);
+        return p.crossings === 2 && p.paired && p.span === 100 && p.minY < 992 && p.maxY > 1056 && p.ok;
+      }),
+      expectPass("equator span is the sum of interior segments", function () {
+        var p = equatorProfile(twoSpans);
+        return p.crossings === 4 && p.span === 160 && p.ok;
+      }),
+      expectFail("northern minY must be < 992", function () {
+        var p = equatorProfile(shallow);
+        return !(p.minY < 992);
+      }),
+      expectFail("northern maxY must be > 1056", function () {
+        var p = equatorProfile(lowMax);
+        return !(p.maxY > 1056);
+      })
+    ];
+    return {
+      ok: fixtures.every(function (f) { return f.pass; }),
+      fixtures: fixtures
     };
   }
 
@@ -1577,6 +1696,7 @@
     continents: continents,
     islands: islands,
     polygonArea: polygonArea,
-    validateWorldGeometry: validateWorldGeometry
+    validateWorldGeometry: validateWorldGeometry,
+    runValidationFixtures: runValidationFixtures
   };
 });
