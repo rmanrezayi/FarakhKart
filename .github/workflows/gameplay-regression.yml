@@ -1,0 +1,30 @@
+name: Gameplay logic regression tests
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'scripts/**'
+      - '.github/workflows/gameplay-regression.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/**'
+      - '.github/workflows/gameplay-regression.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  gameplay-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run gameplay logic regression tests
+        run: node --test scripts/gameplay-regressions.test.mjs
