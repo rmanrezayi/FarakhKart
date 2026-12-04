@@ -138,9 +138,10 @@ test('mission duration calculation stays finite and respects land, naval and mit
       const target = islandsByMode[mode].find(island => island.id !== homeId);
       assert.ok(target, `${mode}: missing non-home target`);
 
-      const naval = compute.call(durationContext({ mode, faction }), { id: 'sailor' }, target, 250, 'sea');
-      const land = compute.call(durationContext({ mode, faction }), { id: 'obsidian_infantry' }, target, 250, 'land');
-      const mithril = compute.call(durationContext({ mode, faction }), { id: 'mithril_extract' }, target, 250, 'sea');
+      const compute = loadFunction('computeMissionDurations', durationContext({ mode, faction }));
+      const naval = compute({ id: 'sailor' }, target, 250, 'sea');
+      const land = compute({ id: 'obsidian_infantry' }, target, 250, 'land');
+      const mithril = compute({ id: 'mithril_extract' }, target, 250, 'sea');
 
       for (const result of [naval, land, mithril]) {
         for (const key of ['realTravelSec', 'realStaySec', 'fastTravelSec', 'fastStaySec', 'travelSec', 'staySec']) {
@@ -155,22 +156,20 @@ test('mission duration calculation stays finite and respects land, naval and mit
 });
 
 test('developer fast-travel and rapid-war overrides remain within their intended windows', () => {
-  const compute = loadFunction('computeMissionDurations');
   const target = islandsByMode.portrait.find(island => island.id === 'emerald_city');
-  const fast = compute.call(durationContext({ fast: true }), { id: 'sailor' }, target, 300, 'sea');
+  const fast = loadFunction('computeMissionDurations', durationContext({ fast: true }))({ id: 'sailor' }, target, 300, 'sea');
   assert.ok(fast.travelSec >= 10 && fast.travelSec <= 20);
   assert.ok(fast.staySec >= 5 && fast.staySec <= 10);
 
-  const rapid = compute.call(durationContext({ war: true }), { id: 'sailor' }, target, 300, 'sea');
+  const rapid = loadFunction('computeMissionDurations', durationContext({ war: true }))({ id: 'sailor' }, target, 300, 'sea');
   assert.equal(rapid.isRapidWar, true);
   assert.ok(rapid.fastTravelSec >= 4 && rapid.fastTravelSec <= 7);
   assert.ok(rapid.realTravelSec >= 90);
 });
 
 test('travel ramp cap limits travel and stay phases without producing negative durations', () => {
-  const compute = loadFunction('computeMissionDurations');
   const target = islandsByMode.portrait.find(island => island.id === 'emerald_city');
-  const result = compute.call(durationContext({ cap: 1200 }), { id: 'sailor' }, target, 400, 'sea');
+  const result = loadFunction('computeMissionDurations', durationContext({ cap: 1200 }))({ id: 'sailor' }, target, 400, 'sea');
   assert.ok(result.realTravelSec <= 1200);
   assert.ok(result.realStaySec <= 720);
   assert.ok(result.realTravelSec >= 0 && result.realStaySec >= 0);
