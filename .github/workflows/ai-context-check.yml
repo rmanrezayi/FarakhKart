@@ -1,6 +1,13 @@
 name: AI context handoff check
 
 on:
+  push:
+    branches:
+      - "test/responsive-map-viewport-gpt"
+    paths:
+      - "index.html"
+      - "scripts/**"
+      - ".github/workflows/ai-context-check.yml"
   pull_request:
     paths:
       - "AGENTS.md"
@@ -10,12 +17,28 @@ on:
       - ".github/workflows/ai-context-check.yml"
       - "index.html"
       - "assets/**"
+      - "scripts/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  responsive-and-gameplay-regressions:
+    name: Test map viewport and gameplay regressions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run viewport and camera regression tests
+        run: node --test scripts/responsive-map-viewport.test.mjs
+      - name: Run gameplay route and travel-time regression tests
+        run: node --test scripts/gameplay-regressions.test.mjs
+
   context-files:
     name: Validate shared AI context
     runs-on: ubuntu-latest
