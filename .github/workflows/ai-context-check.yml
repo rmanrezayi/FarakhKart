@@ -1,6 +1,13 @@
 name: AI context handoff check
 
 on:
+  push:
+    branches:
+      - "test/responsive-map-viewport-gpt"
+    paths:
+      - "index.html"
+      - "scripts/**"
+      - ".github/workflows/ai-context-check.yml"
   pull_request:
     paths:
       - "AGENTS.md"
