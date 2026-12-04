@@ -10,6 +10,7 @@ on:
       - ".github/workflows/ai-context-check.yml"
       - "index.html"
       - "assets/**"
+      - "scripts/**"
   workflow_dispatch:
 
 permissions:
@@ -51,3 +52,16 @@ jobs:
           grep -q "Next exact steps" docs/ai/HANDOFF.md
           grep -q "Exact next action" docs/ai/HANDOFF.md
           echo "Handoff structure is present."
+
+  gameplay-regressions:
+    name: Test gameplay route and travel-time logic
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run gameplay regression tests
+        run: node --test scripts/gameplay-regressions.test.mjs
