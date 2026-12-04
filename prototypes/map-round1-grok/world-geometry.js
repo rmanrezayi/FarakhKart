@@ -1503,12 +1503,26 @@
     return false;
   }
 
+  function pointInPolygon(ring, p) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var yi = ring[i][1], yj = ring[j][1];
+      var xi = ring[i][0], xj = ring[j][0];
+      var hit = (yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi;
+      if (hit) inside = !inside;
+    }
+    return inside;
+  }
+
   function featuresOverlap(a, b) {
-    for (var i = 0; i < a.length; i++) {
-      for (var j = 0; j < b.length; j++) {
+    var i, j;
+    for (i = 0; i < a.length; i++) {
+      for (j = 0; j < b.length; j++) {
         if (segmentsIntersect(a[i], a[(i + 1) % a.length], b[j], b[(j + 1) % b.length])) return true;
       }
     }
+    for (i = 0; i < a.length; i++) if (pointInPolygon(b, a[i])) return true;
+    for (j = 0; j < b.length; j++) if (pointInPolygon(a, b[j])) return true;
     return false;
   }
 
@@ -1644,6 +1658,8 @@
     var overlapCollinearA = [[0, 0], [100, 0], [100, 40], [0, 40]];
     var overlapCollinearB = [[60, 0], [160, 0], [160, 30], [60, 30]];
     var separate = [[200, 0], [260, 0], [260, 40], [200, 40]];
+    var outerBox = [[0, 0], [100, 0], [100, 100], [0, 100]];
+    var innerBox = [[20, 20], [40, 20], [40, 40], [20, 40]];
     var throughVertex = [[0, 900], [100, 1024], [0, 1200], [200, 1200], [200, 900]];
     var twoSpans = [[0, 900], [80, 900], [80, 1200], [100, 1200], [100, 900], [180, 900], [180, 1200], [0, 1200]];
     var shallow = [[0, 1000], [300, 992], [500, 1100], [0, 1100]];
@@ -1662,6 +1678,8 @@
       expectFail("proper self-intersection", function () { return selfIntersects(bowtie); }),
       expectFail("vertex touches another polygon edge", function () { return featuresOverlap(touchEdge, toucher); }),
       expectFail("collinear edge overlap between polygons", function () { return featuresOverlap(overlapCollinearA, overlapCollinearB); }),
+      expectFail("polygon fully inside another", function () { return featuresOverlap(outerBox, innerBox); }),
+      expectFail("polygon fully inside another, reversed arguments", function () { return featuresOverlap(innerBox, outerBox); }),
       expectPass("equator through vertex uses half-open rule", function () {
         var p = equatorProfile(throughVertex);
         return p.crossings === 2 && p.paired && p.span === 100 && p.minY < 992 && p.maxY > 1056 && p.ok;
