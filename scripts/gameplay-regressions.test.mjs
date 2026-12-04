@@ -98,11 +98,13 @@ test('multi-route generator returns three bounded routes with exact endpoints fo
       for (const target of islands) {
         if (home.id === target.id) continue;
         const routes = generateMultiRoutes(home, target);
-        assert.deepEqual(routes.map(route => route.id), ['fast', 'mid', 'safe'], `${mode}: route IDs/order changed`);
+        assert.deepEqual(Array.from(routes, route => route.id), ['fast', 'mid', 'safe'], `${mode}: route IDs/order changed`);
         for (const route of routes) {
           assert.ok(route.points.length >= 2, `${mode}/${home.id}->${target.id}/${route.id}: too few points`);
-          assert.deepEqual(route.points[0], [home.x, home.y]);
-          assert.deepEqual(route.points.at(-1), [target.x, target.y]);
+          assert.equal(route.points[0][0], home.x);
+          assert.equal(route.points[0][1], home.y);
+          assert.equal(route.points.at(-1)[0], target.x);
+          assert.equal(route.points.at(-1)[1], target.y);
           for (const [x, y] of route.points) {
             assert.ok(Number.isFinite(x) && Number.isFinite(y), `${mode}/${route.id}: non-finite waypoint`);
             assert.ok(x >= 0 && x <= 100 && y >= 0 && y <= 100, `${mode}/${route.id}: waypoint outside map bounds`);
