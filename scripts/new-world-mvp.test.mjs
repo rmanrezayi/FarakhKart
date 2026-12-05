@@ -37,3 +37,19 @@ test("MVP inline JavaScript parses without syntax errors", () => {
 test("MVP references its colocated world map asset", () => {
   assert.match(html, /src="\.\.\/mvp\/world\.svg"|src="\.\/world\.svg"/);
 });
+
+test("MVP exposes original command cards and map-target drag interaction", () => {
+  for (const cardName of ["ترسیم گذرگاه", "پویش ساحلی", "کاروان تدارکات", "استقرار فانوس دریایی"]) {
+    assert.ok(html.includes(cardName), "missing command card: " + cardName);
+  }
+  assert.match(html, /function playCard/);
+  assert.match(html, /function consumeCard/);
+  assert.match(html, /dataTransfer\.setData/);
+  assert.match(html, /addEventListener\("drop"/);
+  assert.match(html, /fk_meridian_mvp_v2/);
+});
+
+test("arriving at an unowned location does not grant instant ownership", () => {
+  assert.match(html, /برای پیوستن این موقعیت به شبکه، کارت «استقرار فانوس دریایی» را اجرا کن/);
+  assert.doesNotMatch(html, /state\.owned\.push\(t\.to\)/);
+});
