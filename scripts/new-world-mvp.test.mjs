@@ -180,3 +180,14 @@ test("navigation rejects invalid and same-site voyages", () => {
   assert.equal(navigation.route("unknown", "capital"), null);
   assert.equal(navigation.route("capital", "capital"), null);
 });
+
+
+test("AI plans legal voyages and can expand to neutral sites", () => {
+  assert.match(html, /function planAiOrder\(\)/);
+  assert.match(html, /function resolveAiOrder\(order\)/);
+  assert.match(html, /action:"move",targetId:next\.id/);
+  assert.match(html, /action:"claim",targetId:ai\.current/);
+  assert.match(html, /ai\.owned\.push\(ai\.current\)/);
+  assert.match(html, /state\.owned\.includes\(order\.targetId\)/);
+  assert.match(html, /id="aiOwnedCount"/);
+});
