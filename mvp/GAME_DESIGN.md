@@ -251,3 +251,18 @@ Limitations:
 - No real browser/mobile visual acceptance has been performed. The route overlay, pan/zoom behavior, touch interaction, and map readability still need manual validation.
 
 Next: validate route rendering on desktop/mobile, then make the AI choose legal routes and contest neutral sites. Do not expand card count or add combat until this strategic loop works.
+
+
+## 18. First competitive AI loop — 2026-12-05
+
+The AI now uses the same geometry-based routefinder as the player:
+- It plans one order per round, preferring to move to the nearest reachable site that is not already owned by either side.
+- It pays the same distance-scaled supply cost and material cost for movement.
+- After reaching a neutral site, it establishes an outpost on a later round if it can afford the action.
+- It replenishes supplies when low and falls back to a survey when it has no affordable expansion.
+- If the player captures the AI's planned destination earlier in the same resolution, the AI move is cancelled rather than silently occupying a player-owned site.
+- The HUD now shows both player and AI outpost counts.
+
+This is a greedy baseline AI, not a full strategic opponent: it does not reason about future network connectivity, defend holdings, attack player ports, use fog/current information, or adapt its card/command economy.
+
+CI run 47487759862 passed all 15 tests on commit 65762ee43504d99396e4f439f7622b36e90b49c9. Browser/mobile playtesting and balance validation remain open.
