@@ -27,7 +27,11 @@ Names and art are not locked:
 
 These are design archetypes for testing asymmetry, not final faction names or lore.
 
-## 3. Core match loop
+## 3. Turn model — fast simultaneous planning (WEGO)
+
+The MVP uses short planning phases followed by simultaneous resolution: players inspect the map and queue legal orders; orders lock; both sides resolve against the same phase snapshot using deterministic conflict rules; then the world advances and outcomes are revealed. This is not continuous real-time. It preserves deliberate mobile-friendly planning while allowing ships, weather, and opposing plans to meet during resolution. Exact phase timers remain open until usability tests.
+
+## 4. Core match loop
 
 1. **Survey:** spend an order or deploy a scout to reveal unknown coastlines, resources, neutral sites, and enemy traces.
 2. **Plan:** inspect route risk, travel time, supply reach, and likely enemy response. The game previews consequences before commitment.
@@ -39,7 +43,7 @@ These are design archetypes for testing asymmetry, not final faction names or lo
 
 A match should produce meaningful choices even when the player has only a few cards. Every card should have a clear target, cost, timing, counterplay, and visible consequence.
 
-## 4. Card system — new content, familiar interaction
+## 5. Card system — new content, familiar interaction
 
 Cards are **orders and operations**, not reskinned legacy units or spells. The old game's successful hand/deck interaction can be retained, but all card names, art, mechanics, costs, and synergies must be original.
 
@@ -50,7 +54,7 @@ Proposed card families:
 - **Tactics:** ambush, feint, screen, sabotage, counter-raid.
 - **Development:** upgrade a port, improve production, research a doctrine.
 
-Prototype hand: five visible cards as a starting usability hypothesis, with a deck builder for active and reserve cards. The exact hand size, draw cadence, costs, and deck size must be playtested; do not assume the old values are balanced for this game.
+Prototype hand: four visible cards as an initial test, with a small deck. Cards are dual-use candidates: play the printed order on a legal target, or expend the card for a modest fallback action (such as emergency supply or basic movement). Essential actions must remain possible when the hand is poor. Hand size, draw cadence, fallback values, costs, and deck size must be playtested.
 
 Card interaction requirements:
 - Drag from hand to map; valid targets highlight and invalid targets explain why.
@@ -61,15 +65,15 @@ Card interaction requirements:
 - Card detail view on tap/long-press; deck editor to swap active and reserve cards.
 - The hand must not obscure the most important map action area on mobile.
 
-## 5. Strategic systems
+## 6. Strategic systems
 
 ### Economy
 Start with three readable resources, subject to balance tests:
 - **Supplies:** sustain fleets, expeditions, and occupation forces.
 - **Materials:** construct and upgrade ports, defenses, and infrastructure.
-- **Credits:** recruit, trade, and pay for major operations.
+- **Intel:** unlock reconnaissance opportunities and support exploration progression.
 
-A separate regenerating **Command** meter can limit how many orders are issued in a short window. Do not add a fourth/fifth economic resource until playtests prove a real strategic need.
+A separate **Command** allowance limits how many orders can be committed per round. Credits are deferred unless playtests show that Supplies, Materials, and Intel cannot express the economy clearly.
 
 ### Territory and logistics
 - Four continents and eight islands form the macro geography.
@@ -92,7 +96,7 @@ A separate regenerating **Command** meter can limit how many orders are issued i
 - Keep counters legible: escort counters raiders, scouting counters ambush, blockade pressures ports, coastal defense counters landings.
 - No instant win from a single card. Every powerful operation needs cost, warning, or counterplay.
 
-## 6. Victory and match pacing
+## 7. Victory and match pacing
 
 Prototype three alternative victory paths:
 1. **Network control:** hold and connect a required number of strategic ports/beacons.
@@ -101,9 +105,11 @@ Prototype three alternative victory paths:
 
 Military domination remains possible, but should not be the only viable strategy. Victory paths must force opponents to respond rather than allow passive point farming.
 
-Initial test target: a short 12–18 minute match against AI on the existing map, with a clear tutorialized first 3 minutes. This is a hypothesis, not a final session-length promise.
+Initial test target: a short 12–18 minute match against one lightweight AI opponent on the existing map, with a clear first 3-minute onboarding. This is a hypothesis, not a final session-length promise.
 
-## 7. Interface: preserve interaction grammar, invent the visual identity
+The three victory paths are Discovery (map and expedition objectives), Commerce (connected supply/trade network), and Maritime Control (holding strategically important passages/sites). Numerical thresholds and exact required sites remain unassigned until the real map graph and match simulations are tested.
+
+## 8. Interface: preserve interaction grammar, invent the visual identity
 
 Carry forward useful UX patterns only:
 - Map-first full-screen play with pan, pinch zoom, and clear reset/fit controls.
@@ -121,7 +127,7 @@ Reinvent all visual identity:
 - Do not use the legacy navy/gold/cyan faction palette as an automatic default.
 - Visual direction candidate: premium nautical cartography mixed with clean tactical instrument design—distinctive coast/sea materials, clear strategic overlays, and original iconography. Validate this against alternative directions before commissioning a large asset set.
 
-## 8. Settings to carry as capabilities, not old styling
+## 9. Settings to carry as capabilities, not old styling
 
 The previous game exposes useful settings categories. Rebuild them with new naming and visual design:
 - Background music toggle and volume.
@@ -134,32 +140,35 @@ The previous game exposes useful settings categories. Rebuild them with new nami
 
 Add only when useful: colorblind-friendly overlays, reduced motion, text scale, camera sensitivity, and language selection. Settings must persist locally and be validated on desktop and mobile.
 
-## 9. MVP scope — build the fun before the empire
+## 10. MVP scope — build the fun before the empire
 
 Do not attempt the full feature catalogue in one pass. The first complete playable slice should include:
 - One player vs one lightweight AI opponent.
 - The approved map, with reviewed strategic anchors and corridors.
 - One starting port per side, 4–6 neutral strategic sites, and 2–3 resource sites.
-- Three resources plus Command meter.
-- 10–12 original order cards across at least three families.
-- 3 unit types: scout, fleet/transport, and land force.
-- Explore → plan route → issue card → travel → land → contest/capture → supply/return.
-- One clear victory path plus one alternative score path in the first prototype.
+- Three resources: Supplies, Materials, Intel; plus a limited Command allowance.
+- First vertical slice: four original order cards, then expand toward 10–12 only after the loop works.
+- First vertical slice: Scout and Convoy; add a simple combat unit only if playtests show that contesting sites needs it.
+- Candidate structures: Harbor, Depot, Beacon; implement only those required by the slice.
+- Explore → plan route → issue order → travel → discover/land → contest site → establish supply → return.
+- First slice uses one temporary victory condition; add and balance the other two after map presence and logistics work.
 - Save/load, pause, speed control, tutorial prompts, and match settings.
 
 Only after this loop is fun should we add more units, cards, doctrines, campaign progression, multiplayer, or elaborate effects.
 
-## 10. Technical constraints and map integration
+## 11. Technical constraints and map integration
 
 - Keep FK-MAP-021 geometry unchanged.
 - Keep the existing HTML image + DOM/SVG overlay + CSS transform renderer; no Canvas/WebGL rewrite.
-- Build a new map registry with stable gameplay IDs, separate land anchors and docks, and explicit route corridors.
+- Build a new map registry with stable gameplay IDs, separate land anchors and docks, and explicit route corridors. Use a graph for strategic navigation, not pixel-by-pixel physics.
+- The current SVG confirms four continent polygons and eight island polygons. The islands are arranged as two southern archipelagos (four western and four eastern); do not assume a three-large/five-small split or invent a crescent gulf/unique choke point without geometric verification.
+- Derive strategic sites, island capacity, choke points, and sea lanes from measured geometry and validated approaches; do not assign regional economic roles based only on compass quadrant.
 - Validate all anchors against actual land/water geometry. Never infer a dock from a visual marker or use the legacy portrait/landscape percentages as canonical world coordinates.
 - Keep the new MVP isolated from the legacy root game and legacy save data.
 - Use deterministic simulation rules where practical so automated tests can replay matches.
 - Test real interactions in browser; syntax-only tests do not prove gameplay.
 
-## 11. Research references and design takeaways
+## 12. Research references and design takeaways
 
 - **Stormbound:** card deployment can create board-position pressure and meaningful hand/deck choices. Borrow the clarity of card-to-board targeting, not its art, factions, or lane rules. https://store.steampowered.com/app/790600/Stormbound/
 - **Warcana:** deckbuilding can structure a real-time strategy/base-defense loop. Its official overview makes the relationship between deck, base, and staged action explicit. Borrow the idea that deck choices shape strategic identity; avoid copying its horde/base-defense structure. https://www.team17.com/games/warcana
@@ -169,20 +178,45 @@ Only after this loop is fun should we add more units, cards, doctrines, campaign
 - **Community design discussion:** hidden information and multi-use cards can create meaningful uncertainty, but card choices must not become the only source of fog of war. https://www.reddit.com/r/tabletopgamedesign/comments/1wx84sb/design_discussion_emulating_the_starcraft/
 - **Community RTS discussion:** map control is strategically useful when scouting gives information and control denies resources or routes. https://www.reddit.com/r/RealTimeStrategy/comments/dq4ltn/what_is_a_rts_that_rewards_map_exploration_and/
 
-## 12. Open design questions for external review
+## 13. Open design questions for external review
 
-1. Is a real-time command-card strategy game the best fit, or would pause-and-plan / short simultaneous phases produce better mobile depth?
+1. Does fast simultaneous planning (WEGO) create better mobile depth than strict turn-taking?
 2. Are three victory paths understandable and mutually viable on this geography?
-3. Is a five-card hand enough meaningful choice without excessive cognitive load?
-4. Which three resources are truly necessary? Can logistics and command capacity create depth without resource bloat?
+3. Is a four-card hand and dual-use order system enough meaningful choice without excessive cognitive load?
+4. Do Supplies, Materials, and Intel create enough strategic distinction, or is a separate currency necessary?
 5. What is the smallest AI opponent that creates readable counterplay?
 6. Which visual direction is distinctive and readable at phone scale?
 7. What should the first 10 minutes teach, and what should remain hidden until later?
 
-## 13. Non-goals for this milestone
+## 14. Non-goals for this milestone
 
 - No legacy lore, characters, faction names, card names, art, portraits, or faction color coding.
 - No full multiplayer/backend until the single-player core loop is fun and deterministic.
 - No full 4X tech tree, dozens of resources, or large unit catalogue in the first MVP.
 - No cosmetic map edits to FK-MAP-021.
 - No merge to main or production integration without explicit user approval.
+
+
+## 15. External review synthesis — GPT + Gemini
+
+The two independent reviews converge on an expedition strategy built around geography, ocean conditions, information, command cards, and logistics. Adopt these combined decisions for prototyping:
+
+- **Pacing:** fast simultaneous planning/resolution (WEGO), rather than continuous real-time. Validate phase duration in playtests.
+- **Map model:** graph-based sea/coastal navigation over the unchanged FK-MAP-021 SVG. A 35–45 node graph is only a planning estimate; derive the actual graph from validated docks, coasts, and navigable corridors.
+- **Ocean:** deterministic or seeded current cycles with a visible next-shift preview. Wind, storm, and fog are abstract regional modifiers, not fluid simulation.
+- **Cards:** start with four in hand and test dual-use fallback actions. Do not lock deck size or draw cadence before playtests.
+- **Economy:** begin with Supplies, Materials, and Intel plus Command allowance. Defer Credits unless a test demonstrates a separate economic need.
+- **Units:** start with Scout and Convoy in the first slice. Add a combat vessel or land force only when the contest/capture loop requires it.
+- **Information:** use unexplored / stale chart / currently visible states. Stale charts show last-known information, not live enemy state.
+- **Nature:** later add at most one storm front and one migrating fauna group as graph agents. No full animal, fluid, or weather physics in the MVP.
+- **AI:** one utility-scored opponent with legal information and a clear strategic bias; add more personas after the first complete match works.
+
+### Map-grounding correction
+
+Inspection of mvp/world.svg confirms four continent polygons and eight island polygons. The island polygons are split into two southern archipelagos of four each. Gemini's specific claim of three large southern islands plus five small islands, and its proposed crescent gulf/unique choke point, are not established by the current SVG and must not be encoded as facts. All strategic geography must be measured and validated.
+
+### Deferred ideas
+
+- Full ecological simulation, detailed animal physics, multiple human NPC factions, multiple AI opponents, complex naval combat, diplomacy, and broad technology trees.
+- Hard-coded victory thresholds such as 100 points or four of six choke points before match simulation supports them.
+- Exact phase timers and 10–12 turn match limits before usability tests.
