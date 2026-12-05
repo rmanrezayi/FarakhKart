@@ -296,3 +296,92 @@ test("atlas cities remain inside their assigned continent landmasses", () => {
     }
   }
 });
+
+const empireSource = readFileSync(new URL("../mvp/empire-atlas.js", import.meta.url), "utf8");
+const empireSandbox = {
+  window: { MeridianAtlas: atlas },
+  document: {
+    getElementById: () => null,
+    createElement: () => ({}),
+    head: { appendChild: () => {} },
+    dispatchEvent: () => {}
+  },
+  CustomEvent: function(name, options) { this.type = name; this.detail = options?.detail; },
+  ResizeObserver: undefined,
+  MutationObserver: undefined
+};
+vm.runInNewContext(empireSource, empireSandbox);
+const empire = empireSandbox.window.MeridianEmpire;
+
+test("world atlas expands to 200 original countries and 600 settlements", () => {
+  assert.equal(empire.countries.length, 200);
+  assert.equal(empire.cities.length, 600);
+  assert.equal(new Set(empire.countries.map(c => c.id)).size, 200);
+  assert.equal(new Set(empire.countries.map(c => c.name)).size, 200);
+  for (const continent of empire.continents) {
+    assert.equal(empire.countries.filter(c => c.continent === continent.id).length, 50);
+  }
+  assert.ok(empire.countries.every(c => c.ethnicity && c.language && c.government && c.resources.length));
+});
+
+test("200 country Voronoi territories are clipped to their continent coast polygons", () => {
+  const { polygons } = parseMapGeometry();
+  for (const country of empire.countries) {
+    const land = polygons.find(p => p.id === country.continent);
+    assert.ok(land, country.id + " must belong to a real continent");
+    assert.ok(country.polygon.split(" ").length >= 3, country.id + " must have a territory polygon");
+    assert.ok(pointInPolygon(country.center, land.points), country.id + " must be located on its continent");
+    assert.ok(pointInPolygon(country.center, country.polygon.split(" ").map(v => v.split(",").map(Number))), country.id + " seed must lie in its clipped country cell");
+  }
+});
+
+const politicsSource = readFileSync(new URL("../mvp/world-politics.js", import.meta.url), "utf8");
+const politicsSandbox = { window: {} };
+vm.runInNewContext(politicsSource, politicsSandbox);
+const politics = politicsSandbox.window.MeridianPolitics;
+
+test("political engine supports country-city-ethnicity onboarding and multiple city starts", () => {
+  let world = politics.createWorld(empire);
+  const c1 = empire.countries[0], c2 = empire.countries.find(c => c.id !== c1.id && c.continent === c1.continent);
+  world = politics.join(world, {playerId:"p1",displayName:"Player One",polityName:"Crown One",continent:c1.continent,countryId:c1.id,cityId:c1.cities[0].id,ethnicity:c1.ethnicity});
+  world = politics.join(world, {playerId:"p2",displayName:"Player Two",polityName:"Crown Two",continent:c1.continent,countryId:c1.id,cityId:c1.cities[1].id,ethnicity:c1.ethnicity+"-branch"});
+  assert.equal(world.players.p1.status,"active");
+  assert.equal(world.players.p2.status,"active");
+  assert.equal(world.cities[c1.cities[0].id].ownerId,"p1");
+  assert.equal(world.cities[c1.cities[1].id].ownerId,"p2");
+});
+
+test("alliances require both signatures and block direct war between allies", () => {
+  let world = politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>c.id!==a.id&&c.continent===a.continent);
+  world=politics.join(world,{playerId:"a",displayName:"A",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"b",displayName:"B",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  const proposed=politics.createAlliance(world,{fromId:"a",toId:"b",name:"Pact of Rivers",terms:["mutual defence"]});
+  world=politics.acceptTreaty(proposed.state,{treatyId:proposed.treatyId,playerId:"b"});
+  assert.equal(world.alliances.length,1);
+  assert.throws(()=>politics.declareWar(world,{fromId:"a",toId:"b"}),/اتحاد فعال/);
+});
+
+test("city conquest transfers ownership and eliminates a player after their last city is lost", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>a.neighbors.includes(c.id));
+  assert.ok(b,"a neighboring country is required for conquest test");
+  world=politics.join(world,{playerId:"attacker",displayName:"A",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"defender",displayName:"B",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  world=politics.declareWar(world,{fromId:"attacker",toId:"defender"});
+  const result=politics.conquerCity(world,{attackerId:"attacker",cityId:b.cities[0].id});
+  assert.equal(result.state.cities[b.cities[0].id].ownerId,"attacker");
+  assert.equal(result.eliminated,true);
+  assert.equal(result.state.players.defender.status,"eliminated");
+});
+
+test("diplomatic statements require every named signatory before ratification", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>c.id!==a.id&&c.continent===a.continent);
+  world=politics.join(world,{playerId:"a",displayName:"A",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"b",displayName:"B",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  const doc=politics.createStatement(world,{authorId:"a",signatories:["a","b"],title:"Treaty",body:"Terms agreed",kind:"treaty"});
+  assert.equal(doc.state.statements[0].status,"awaiting_signatures");
+  const signed=politics.signStatement(doc.state,{documentId:doc.documentId,playerId:"b"});
+  assert.equal(signed.statements[0].status,"ratified");
+});
