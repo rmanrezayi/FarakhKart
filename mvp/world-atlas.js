@@ -15,6 +15,11 @@
     {id:"arveth",name:"آروِث",continent:"continent_se",biome:"جنگل بارانی، رودهای پهن و دشت سیلابی",climate:"اقلیم استوایی پرباران",label:{x:3060,y:1600},center:{x:3100,y:1620},cities:[{id:"arveth_capital",name:"آروان",x:3000,y:1600,capital:true},{id:"arveth_city",name:"رودبندر",x:3200,y:1650}]},
     {id:"solkar",name:"سولکار",continent:"continent_se",biome:"ساوانا، دلتای گرم و جنگل‌های فصلی",climate:"اقلیم گرم با فصل خشک و بارانی",label:{x:3150,y:1810},center:{x:3200,y:1800},cities:[{id:"solkar_capital",name:"سول‌کِر",x:3100,y:1800,capital:true},{id:"solkar_city",name:"دژ خورشید",x:3300,y:1820}]}
   ];
+  const relief = [
+    {kind:"ridge",d:"M390 430 Q520 350 660 410 T930 470 T1180 430"},{kind:"ridge",d:"M2030 650 Q2180 560 2330 620 T2580 590 T2810 520"},{kind:"ridge",d:"M280 1510 Q390 1430 520 1490 T650 1510"},{kind:"ridge",d:"M2750 1420 Q2910 1350 3070 1410 T3340 1480"},
+    {kind:"contour",d:"M430 560 Q560 500 700 560 T960 590"},{kind:"contour",d:"M500 850 Q680 790 850 850 T1110 880"},{kind:"contour",d:"M2160 800 Q2350 740 2520 810 T2840 830"},{kind:"contour",d:"M2860 1760 Q3050 1690 3250 1760 T3420 1800"},
+    {kind:"river",d:"M950 390 C900 520 990 610 920 720 S820 900 860 1080"},{kind:"river",d:"M2440 480 C2510 600 2450 720 2570 820 S2740 930 2940 1030"},{kind:"river",d:"M450 1580 C500 1650 470 1740 540 1810 S590 1900 610 1980"},{kind:"river",d:"M3180 1420 C3100 1510 3160 1590 3090 1690 S3160 1800 3260 1870"}
+  ];
   const borders = [
     {continent:"continent_nw",d:"M700 320 C730 450 760 590 730 720 C710 850 690 960 720 1100"},
     {continent:"continent_nw",d:"M1080 300 C1050 450 1090 590 1110 730 C1130 850 1100 980 1040 1120"},
@@ -39,13 +44,14 @@
     for(const city of allCities){const d=Math.hypot(city.x-x,city.y-y);if(d<dist){best=city;dist=d;}}
     return dist<=420?best:null;
   };
-  const api = {width:W,height:H,equatorY:H/2,primeMeridianX:W/2,countries,borders,cities:allCities,longitudeAt,latitudeAt,solarTime,nearestCity};
+  const api = {width:W,height:H,equatorY:H/2,primeMeridianX:W/2,countries,borders,relief,cities:allCities,longitudeAt,latitudeAt,solarTime,nearestCity};
   window.MeridianAtlas = api;
 
   const svgNS = "http://www.w3.org/2000/svg";
   const make = (tag,attrs,text) => {const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs||{}))el.setAttribute(k,String(v));if(text!==undefined)el.textContent=text;return el;};
-  const borderLayer=document.getElementById("atlasBorders"),labelLayer=document.getElementById("atlasLabels"),cityLayer=document.getElementById("atlasCities");
+  const borderLayer=document.getElementById("atlasBorders"),labelLayer=document.getElementById("atlasLabels"),cityLayer=document.getElementById("atlasCities"),reliefLayer=document.getElementById("atlasRelief");
   if(borderLayer&&labelLayer&&cityLayer){
+    if(reliefLayer)for(const feature of relief)reliefLayer.appendChild(make("path",{d:feature.d,class:"relief-"+feature.kind}));
     for(const b of borders)borderLayer.appendChild(make("path",{d:b.d,class:"country-border","data-continent":b.continent}));
     for(const c of countries){
       labelLayer.appendChild(make("text",{x:c.label.x,y:c.label.y,class:"country-label"},c.name));
@@ -74,12 +80,13 @@
     const label=document.getElementById("roundLabel")?.textContent||"دور ۱";
     const digits=label.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
     const round=Number((digits.match(/\d+/)||["1"])[0]);
-    return 360 + Math.max(0,round-1)*360; // one strategic watch = six in-world hours
+    return 720 + Math.max(0,round-1)*360; // one strategic watch = six in-world hours
   };
   const renderClock=()=>{
     if(!clock)return;
     const utc=gameMinutes(),solar=solarTime(selected.x,utc),city=selected.city;
-    const location=city?city.name+" · "+city.country:"مختصات آزاد";
+    const country=city?countries.find(c=>c.id===city.countryId):null;
+    const location=city?city.name+" · "+city.country:"آب‌های آزاد";
     clock.innerHTML='<span class="clock-era">سال ۴۲۷ عصر بادبان‌ها</span><strong>UTC '+clockText(Math.floor(utc/1440)+1,Math.floor(mod(utc,1440)/60),mod(utc,60))+'</strong><span>زمان محلی خورشیدی · '+location+'</span><b>'+clockText(solar.day,solar.hour,solar.minute)+'</b><small>طول جغرافیایی '+(solar.longitude<0?"غربی ":"شرقی ")+persian(Math.abs(solar.longitude).toFixed(1))+'°</small>';
   };
   function selectLocation(x,y,city){
