@@ -90,9 +90,10 @@
     clock.innerHTML='<span class="clock-era">سال ۴۲۷ عصر بادبان‌ها</span><strong>UTC '+clockText(Math.floor(utc/1440)+1,Math.floor(mod(utc,1440)/60),mod(utc,60))+'</strong><span>زمان محلی خورشیدی · '+location+'</span><b>'+clockText(solar.day,solar.hour,solar.minute)+'</b><small>طول جغرافیایی '+(solar.longitude<0?"غربی ":"شرقی ")+persian(Math.abs(solar.longitude).toFixed(1))+'°</small>'+(country?'<small>'+country.climate+' · '+country.biome+'</small>':'');
   };
   function selectLocation(x,y,city){
-    selected={x,y,city:city||nearestCity(x,y)};
+    selected={x,y,city:city||window.MeridianEmpire?.nearestCity(x,y)||nearestCity(x,y)};
     renderClock();
   }
+  window.MeridianAtlasSelect=selectLocation;
   renderClock();
   const roundLabel=document.getElementById("roundLabel");
   if(roundLabel&&typeof MutationObserver!=="undefined")new MutationObserver(renderClock).observe(roundLabel,{childList:true,subtree:true,characterData:true});
