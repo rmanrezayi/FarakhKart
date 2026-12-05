@@ -196,7 +196,7 @@ test("AI plans legal voyages and can expand to neutral sites", () => {
 test("unexplored sites stay unnamed until survey or arrival reveals them", () => {
   assert.match(html, /discovered:\["capital"\]/);
   assert.match(html, /state\.discovered\.push\(o\.targetId\)/);
-  assert.match(html, /label=known\?l\.name:"؟"/);
+  assert.match(html, /label=!known\?"؟":stale\?"≈":l\.name/);
   assert.match(html, /known\?l\.name:"ساحل ناشناخته"/);
   assert.match(html, /ai\.discovered\.push\(ai\.current\)/);
   assert.match(html, /if\(!Array\.isArray\(state\.discovered\)\)/);
