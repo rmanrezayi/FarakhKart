@@ -132,6 +132,27 @@ footer{display:none}
  .deck-panel .card strong{font-size:9px}
 }
 
+
+/* Lightweight top-down ecology and tactile command cards */
+.top-tree{transform-box:fill-box;transform-origin:center;animation:canopyBreathe 7s ease-in-out infinite alternate}
+.top-tree:nth-child(3n){animation-delay:-2.3s}.top-tree:nth-child(5n){animation-delay:-4.1s}
+.top-animal{transform-box:fill-box;transform-origin:center;animation:herdDrift 11s ease-in-out infinite alternate}
+.top-animal:nth-child(4n){animation-delay:-5s}.top-bird{animation:birdGlide 9s ease-in-out infinite alternate}
+@keyframes canopyBreathe{from{filter:brightness(.94)}to{filter:brightness(1.12)}}
+@keyframes herdDrift{from{translate:-3px 0}to{translate:4px 2px}}
+@keyframes birdGlide{from{translate:-9px 0}to{translate:12px -5px}}
+.card{overflow:hidden;isolation:isolate;border:1px solid #c9b17a66;border-radius:13px;background:linear-gradient(145deg,#294b42f2,#102b31f5);box-shadow:inset 0 1px #fff3,inset 0 -18px 26px #06151d66,0 8px 18px #0005;touch-action:none;user-select:none;-webkit-user-select:none}
+.card:before{content:"";position:absolute;inset:5px;border:1px solid #d6c18a35;border-radius:9px;pointer-events:none}
+.card:after{content:"";position:absolute;width:72px;height:72px;left:-18px;bottom:-24px;border:1px solid #d4c28b35;border-radius:50%;box-shadow:0 0 0 7px #d4c28b0b,0 0 0 15px #d4c28b08;pointer-events:none}
+.card .type{position:relative;z-index:1;color:#c5d9ae;letter-spacing:1.2px;font-weight:800}
+.card strong{position:relative;z-index:1;font-size:13px;letter-spacing:.1px}
+.card small,.card .cost{position:relative;z-index:1}
+.card[aria-pressed=true]{transform:translateY(-7px) rotate(-1deg);border-color:#f0d39a;box-shadow:0 0 0 2px #f0d39a22,0 12px 25px #0008}
+.card.dragging{opacity:.55;transform:scale(.96)}
+.card-ghost{position:fixed;z-index:1000;pointer-events:none;transform:translate(-50%,-50%) rotate(-5deg) scale(1.06);width:112px;opacity:.94;filter:drop-shadow(0 15px 18px #0009)}
+.map-frame.drop-ready:after{content:"کارت را روی مقصد رها کن";position:absolute;z-index:30;inset:12px 12px auto auto;padding:7px 12px;border:1px solid #f0d39a99;border-radius:20px;background:#102a2bdd;color:#f6e2b9;font-size:11px;pointer-events:none}
+@media(max-width:760px){.card strong{font-size:9px}.card .type,.card .cost{font-size:7px}.card:after{width:50px;height:50px}}
+
 </style>
 </head>
 <body>
@@ -183,6 +204,7 @@ footer{display:none}
 </main>
 <footer>MERIDIAN · The Shattered Currents · نمونه‌ی فرماندهی اکتشافی</footer>
 <script src="./navigation.js"></script>
+<script src="./topdown-life.js" defer></script>
 <script>
 (() => {
  "use strict";
@@ -299,6 +321,13 @@ footer{display:none}
   $("lockBtn").disabled=state.orders.length===0;
   $("hand").innerHTML=state.hand.map((id,i)=>{const c=card(id);return '<button class="card" draggable="true" data-card="'+i+'" aria-pressed="'+(selectedCard===i)+'"><span class="type">'+c.type+'</span><strong>'+c.name+'</strong><small>'+c.desc+'</small><span class="cost">'+c.cost+'</span></button>'}).join("");
   $("hand").querySelectorAll("[data-card]").forEach(b=>{b.addEventListener("click",()=>selectCard(Number(b.dataset.card)));b.addEventListener("dragstart",e=>{selectedCard=Number(b.dataset.card);e.dataTransfer.setData("text/plain",String(selectedCard));$("mapFrame").classList.add("drop-ready")});b.addEventListener("dragend",()=>$("mapFrame").classList.remove("drop-ready"))});
+  $("hand").querySelectorAll("[data-card]").forEach(b=>{
+   let start=null,moved=false,ghost=null;
+   b.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;start={x:e.clientX,y:e.clientY,index:Number(b.dataset.card)};moved=false;selectedCard=start.index;b.setPointerCapture?.(e.pointerId)});
+   b.addEventListener("pointermove",e=>{if(!start)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>8){moved=true;if(!ghost){ghost=b.cloneNode(true);ghost.classList.add("card-ghost");document.body.appendChild(ghost);b.classList.add("dragging");$("mapFrame").classList.add("drop-ready")}ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px"}});
+   const finish=e=>{if(!start)return;const wasDrag=moved,index=start.index;start=null;b.classList.remove("dragging");$("mapFrame").classList.remove("drop-ready");if(ghost){ghost.remove();ghost=null}if(wasDrag){const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-site]");if(target)queueCard(index,target.dataset.site);else $("cardStatus").textContent="کارت را روی یکی از موقعیت‌های نقشه رها کن."}else{selectCard(index)}};
+   b.addEventListener("pointerup",finish);b.addEventListener("pointercancel",()=>{start=null;b.classList.remove("dragging");$("mapFrame").classList.remove("drop-ready");if(ghost){ghost.remove();ghost=null}});
+  });
   $("handHint").textContent=selectedCard===null?"کارت و مقصد را انتخاب کن؛ مسیر را ببین و سپس فرمان را به صف اضافه کن.":"کارت انتخاب‌شده: "+card(state.hand[selectedCard])?.name;
   $("queueList").innerHTML=state.orders.length?state.orders.map((o,i)=>'<span class="queue-chip"><b>'+fmt(i+1)+'.</b> '+card(o.cardId).name+' ← '+loc(o.targetId).name+'</span>').join(""):'<span class="muted">هنوز فرمانی در صف نیست.</span>';
   $("targetList").innerHTML=locations.map(l=>{const owned=state.owned.includes(l.id),known=state.discovered.includes(l.id),stale=known&&!owned&&l.id!==state.current&&state.round-(state.chartedAt[l.id]||0)>=3,active=selected===l.id;return '<button class="target '+(owned?'owned ':'')+(stale?'stale ':'')+(active?'active':'')+'" data-target="'+l.id+'"><span>'+(known?(stale?"نقشه‌ی کهنه · ":"")+l.name:"ساحل ناشناخته")+'<small>'+(known?l.region:"مختصات نامشخص") +'</small></span><em>'+(owned?'پایگاه شما':stale?'نیازمند بازبینی':known?'شناخته‌شده':'ناشناخته')+'</em></button>'}).join("");
