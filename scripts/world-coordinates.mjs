@@ -5,6 +5,8 @@
  * These helpers do NOT assume those legacy percentages identify the same geography in
  * the canonical 2:1 world. Snapshot migration therefore requires caller-supplied,
  * reviewed mapping functions for every route point and stable destination ID.
+ * Legacy snapshots do not record portrait/landscape mode, so migration also requires
+ * a separately verified sourceMode. The caller must not guess it from the current viewport.
  *
  * No production save is read or written by this module.
  */
@@ -78,7 +80,8 @@ function requireMapper(mapper, name) {
  * Migrate the known farakhkart_world_v2 snapshot shape to a v3 WU snapshot.
  *
  * mapLegacyPoint([xPct, yPct], context) -> {x, y} in canonical WU
- * mapDestination({id, xPct, yPct, entity, index}) -> {x, y} in canonical WU
+ * mapDestination({id, xPct, yPct, entity, index, sourceMode}) -> {x, y} in canonical WU
+ * sourceMode must be 'portrait' or 'landscape' and must be established from reliable save provenance.
  *
  * Both mappings must come from an explicit, reviewed legacy-to-canonical mapping.
  * Unknown fields and stable IDs are preserved. The input is never mutated.
@@ -86,6 +89,7 @@ function requireMapper(mapper, name) {
 export function migrateWorldSnapshotV2ToV3(snapshot, {
   mapId,
   geometryVersion,
+  sourceMode,
   mapLegacyPoint,
   mapDestination
 } = {}) {
@@ -104,6 +108,9 @@ export function migrateWorldSnapshotV2ToV3(snapshot, {
   if (!Number.isInteger(geometryVersion) || geometryVersion < 1) {
     throw new TypeError('geometryVersion must be a positive integer');
   }
+  if (sourceMode !== 'portrait' && sourceMode !== 'landscape') {
+    throw new TypeError('A verified legacy sourceMode (portrait or landscape) is required');
+  }
   requireMapper(mapLegacyPoint, 'mapLegacyPoint');
   requireMapper(mapDestination, 'mapDestination');
 
@@ -116,7 +123,7 @@ export function migrateWorldSnapshotV2ToV3(snapshot, {
       }
       const routeWU = voyage.routePct.map((point, pointIndex) =>
         requireWUPoint(mapLegacyPoint(point, {
-          collection: 'voyages', index, pointIndex, entityId: voyage.islandId, entity: voyage
+          collection: 'voyages', index, pointIndex, entityId: voyage.islandId, entity: voyage, sourceMode
         }), `voyages[${index}].routeWU[${pointIndex}]`)
       );
       const destinationWU = requireWUPoint(mapDestination({
@@ -124,7 +131,8 @@ export function migrateWorldSnapshotV2ToV3(snapshot, {
         xPct: voyage.islandXPct,
         yPct: voyage.islandYPct,
         entity: voyage,
-        index
+        index,
+        sourceMode
       }), `voyages[${index}].destinationWU`);
 
       const next = { ...voyage, routeWU, destinationWU };
@@ -142,7 +150,7 @@ export function migrateWorldSnapshotV2ToV3(snapshot, {
       }
       const routeWU = unit.routePct.map((point, pointIndex) =>
         requireWUPoint(mapLegacyPoint(point, {
-          collection: 'infantry', index, pointIndex, entityId: unit.targetIslandId, entity: unit
+          collection: 'infantry', index, pointIndex, entityId: unit.targetIslandId, entity: unit, sourceMode
         }), `infantry[${index}].routeWU[${pointIndex}]`)
       );
       const next = { ...unit, routeWU };
