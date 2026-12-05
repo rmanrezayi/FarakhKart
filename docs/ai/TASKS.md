@@ -2,9 +2,12 @@
 
 ## In progress / next
 - [ ] Replace the simplified MVP screen with the new game's original visual identity and map-first command-card HUD; preserve only proven interaction patterns from the legacy game.
-- [ ] Implement original command cards (recon, logistics, maneuver, infrastructure, tactics), legal-target previews, cost feedback, deck editing, and tap-to-target controls.
-- [ ] Validate gameplay anchors, docks, and land/sea corridors against FK-MAP-021 before enabling capture/combat.
-- [ ] Prototype a short solo-vs-AI match with exploration, logistics, contestable occupation, and at least two viable victory paths.
+- [ ] Build and validate the FK-MAP-021 sea/coastal navigation graph, docks, strategic anchors, and route corridors; do not assume island size classes or unverified choke points.
+- [ ] Implement the first WEGO vertical slice: planning phase, queued orders, lock/resolve phase, deterministic conflict rules, and outcome feedback.
+- [ ] Implement four original dual-use command cards with legal-target previews, cost feedback, cancellation before lock, and tap-to-target fallback.
+- [ ] Implement the slice with one Harbor, one Scout, one Convoy, two test islands, supplies/materials/intel, and a single lightweight AI.
+- [ ] Validate a complete explore → route → order → resolve → discover/contest → supply loop before expanding card, unit, AI, or victory content.
+- [ ] Add stale-chart fog and deterministic current preview; defer storm/fauna agents until the core loop is fun.
 - [ ] Run real browser/mobile acceptance tests; request user access if a new browser automation tool is needed.
 
 - [ ] Verify the new-world MVP in a real browser at desktop and mobile sizes; check map loading, marker selection, ship travel, capture rewards, refresh persistence, and reset.
@@ -22,6 +25,8 @@
 - [ ] Record screenshots or visual evidence and update the handoff.
 
 ## Completed
+- [x] Compare independent GPT and Gemini design reviews; adopt fast simultaneous planning (WEGO), graph-based navigation, three-resource economy, dual-use card experiment, and strict MVP scope in mvp/GAME_DESIGN.md.
+- [x] Inspect FK-MAP-021 SVG structure: four continent polygons and eight island polygons arranged as two groups of four; flag unverified geographic claims for validation.
 - [x] Correct the design direction: legacy game contributes interaction patterns and feature categories only; all new-game story, names, factions, card content, art, and strategy are original.
 - [x] Research card-driven tactics/RTS, island tactics, territory expansion, victory paths, and strategy UI; document references and design implications in `mvp/GAME_DESIGN.md`.
 - [x] Add an isolated playable MVP route using FK-MAP-021: map view, 12 selectable destinations, basic ship travel/capture loop, resource costs/rewards, local persistence, and regression tests (GitHub Actions passed; real-browser/mobile verification remains pending).
