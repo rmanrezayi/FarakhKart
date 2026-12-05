@@ -50,6 +50,7 @@
       const cx=centroid(cell),second={x:s.x+(cx.x-s.x)*.22,y:s.y+(cx.y-s.y)*.22};
       if(!inside(second,cell)) {second.x=s.x;second.y=s.y;}
       const citySuffix=namesB[(i*3+ci)%namesB.length],cityPrefix=namesA[(i*5+ci)%namesA.length];
+      const third={x:s.x+(cx.x-s.x)*.12,y:s.y+(cx.y-s.y)*.12};if(!inside(third,cell)){third.x=s.x;third.y=s.y;}
       const country={
         id:s.id,name:s.name,continent:continents[ci].id,center:{x:s.x,y:s.y},label:{x:s.x,y:s.y},
         biome:founder?.biome||profile.biome,climate:founder?.climate||profile.climate,
@@ -58,7 +59,8 @@
         resources:profile.resources.slice(),capital:s.name+"‌دژ",
         cities:[
           {id:s.id+"_capital",name:s.name+"‌دژ",x:s.x,y:s.y,capital:true},
-          {id:s.id+"_town",name:cityPrefix+citySuffix,x:second.x,y:second.y,capital:false}
+          {id:s.id+"_town",name:cityPrefix+citySuffix,x:second.x,y:second.y,capital:false},
+          {id:s.id+"_harbor",name:namesA[(i*9+ci)%namesA.length]+namesB[(i*13+ci)%namesB.length],x:third.x,y:third.y,capital:false}
         ],
         populationBand:["۸ تا ۲۰ هزار","۲۰ تا ۶۰ هزار","۶۰ تا ۱۲۰ هزار"][(i+ci)%3],
         polygon:cell.map(v=>v[0].toFixed(1)+","+v[1].toFixed(1)).join(" ")
@@ -77,7 +79,7 @@
   const nearestCity=(x,y)=>{let best=null,dmin=Infinity;for(const c of allCities){const d=Math.hypot(c.x-x,c.y-y);if(d<dmin){dmin=d;best=c;}}return dmin<160?best:null;};
   const borderLayer=document.getElementById("atlasBorders"),labelLayer=document.getElementById("atlasLabels"),cityLayer=document.getElementById("atlasCities");
   if(borderLayer&&labelLayer&&cityLayer){
-    borderLayer.querySelectorAll(".country-cell").forEach(n=>n.remove());
+    borderLayer.querySelectorAll(".country-cell,.country-border").forEach(n=>n.remove());
     labelLayer.innerHTML="";cityLayer.innerHTML="";
     for(const c of countries){
       const path=document.createElementNS("http://www.w3.org/2000/svg","path");
