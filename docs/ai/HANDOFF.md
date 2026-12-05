@@ -1,46 +1,36 @@
 # FARAKHKART — Current Handoff
 
-> This file is the starting point for the next AI session. Update it at every handoff.
+> Updated 2026-12-05. Verify the branch head before continuing; the commit below is the latest observed before this handoff update.
 
 ## Current status
-The shared AI context system has been merged into `main` via pull request #1. The context setup task is complete. The next task is to inspect the actual checked-in map implementation before making geography changes.
+An isolated playable new-world MVP has been added under `mvp/` using the approved FK-MAP-021 geometry. The legacy root `index.html` is unchanged. The MVP provides a 2:1 world map, 4 continents, 8 islands, 12 selectable destinations, one ship, short sea travel, destination capture, resource costs/rewards, localStorage persistence, and reset.
 
 ## Repository snapshot
 - Repository: `rmanrezayi/FarakhKart` (private)
 - Default branch: `main`
-- Context-system PR: https://github.com/rmanrezayi/FarakhKart/pull/1
-- Root observed during setup: `README.md`, `assets/`, `index.html`
-- Do not assume local file `FARAKHKART_WORLD_ONLY_v1.html` is checked in or identical to `index.html`.
-
-## Next exact steps
-1. Fetch the latest `main` and read all files listed in `AGENTS.md`.
-2. Inspect `index.html`, `assets/`, and recent Git history to determine the active map source and how Telegram WebApp and canvas pan/zoom are implemented.
-3. Reconcile the checked-in source with the previously identified `FARAKHKART_WORLD_ONLY_v1.html`. Ask the user for the current local file only if the authoritative source cannot be determined from the repository.
-4. Confirm the current map coordinate system and plan the conversion to a 2:1 global map without distorting geography.
-5. Implement the geography task from `TASKS.md` on a fresh task branch, without unrelated UI/gameplay changes.
-6. Test the map at multiple zoom levels and viewport sizes, then update all relevant context files and open a PR.
-
-## Last completed work
-- Added `AGENTS.md` as canonical cross-agent instructions.
-- Added `CLAUDE.md` and `GEMINI.md` entry-point instructions.
-- Added `docs/ai/PROJECT_STATE.md`, `TASKS.md`, `DECISIONS.md`, and this handoff.
-- Added `.github/workflows/ai-context-check.yml` to validate required context files on relevant PRs.
-- Merged all eight context-system files into `main` through PR #1.
-- No application/game source files were changed.
+- Task branch: `feature/new-world-playable-mvp-main-gpt`
+- Base: `main`
+- Latest observed commit before this handoff update: `df85e1d552fc145a72e85df3c819620e1fab6e4b`
+- MVP entry: `mvp/index.html`
+- World asset: `mvp/world.svg`
+- Regression test: `scripts/new-world-mvp.test.mjs`
+- Workflow: `.github/workflows/ai-context-check.yml`
+- No changes to root `index.html`; no merge to `main`.
 
 ## Verification
-- GitHub confirmed PR #1 is merged into `main`.
-- Repository metadata and root contents were inspected.
-- The GitHub Actions workflow's execution result should be checked in the PR Checks tab before relying on it as passing.
-- No browser/game regression tests have been run because application code was not modified.
+- GitHub confirmed both MVP files and regression test exist on the task branch.
+- Added Node.js tests for SVG dimensions, exactly four continents/eight islands, twelve destinations, local save key, and inline JavaScript syntax.
+- CI result is pending at handoff.
+- No real browser, mobile-device, Telegram, or gameplay session has yet been run. Do not describe those as tested.
+- MVP saves only in the current browser via localStorage. No account sync, backend, multiplayer, combat, or advanced economy.
+- Temporary port/location anchors are provisional gameplay points on the approved map and need visual/browser review before engine integration.
 
-## Handoff update template
-For each future handoff, replace the status and next-step sections with:
-- Agent/tool and date:
-- Branch and latest commit SHA:
-- Task:
-- Files changed:
-- Tests run and results:
-- Known issues / risks:
-- Exact next action:
-- User decision required:
+## Next exact steps
+1. Open the PR and wait for GitHub Actions; fix any failing MVP test.
+2. Publish this task branch as a separate Render static preview with publish path `mvp`, leaving the existing legacy preview untouched.
+3. Browser-check the MVP at desktop and mobile sizes: SVG load, selection, travel progress, capture/rewards, refresh persistence, reset, and pan/zoom.
+4. Ask for independent visual review only after a stable preview is available.
+5. Keep the MVP isolated until its gameplay loop and location/dock anchors are reviewed; do not merge without user approval.
+
+## User decision required
+No new access is currently required if the existing GitHub and Render connections remain active. A user review is needed before merging or integrating this MVP into the legacy game.
