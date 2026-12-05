@@ -45,9 +45,9 @@ The branch now replaces immediate card execution with a first WEGO planning/roun
 - A minimal AI-side planning tick currently chooses a supply or survey action each round. It does NOT yet move units, contest sites, or create meaningful strategic opposition.
 - Site arrival and ownership remain separate; a Harbor/Lighthouse order is required to establish an unowned current location.
 - Local save key is now `fk_meridian_wego_v1`; old prototype saves intentionally do not migrate.
-- Current map anchors and direct movement are still provisional and abstract. The SVG has four continent polygons and eight island polygons, but docks, coast-safe approach points, and legal sea corridors have NOT been validated. The current movement action is a prototype placeholder, not a validated route simulation.
+- A geometry-based sea routefinder now derives offshore approaches from the 12 land polygons and strategic anchors, builds a 48-world-unit water grid, and runs four-neighbor breadth-first search. All 12 sites currently reach all 11 other sites (132 directed origin/destination checks); route segments between offshore approaches are tested not to cross land. This is a coarse prototype grid, not a hand-authored shipping-lane graph; narrow channels, dock quality, currents, and visual plausibility still require review.
 - The prototype now has an initial MERIDIAN identity (forest/stone and copper accents), but scaffold-era destination panels remain and the visual system is not final. Deck editing, stale-chart fog, currents, unit classes, combat, and full AI strategy are not implemented.
-- GitHub Actions run 47487082070 passed the 11-test suite and context checks on commit b23252718b48c793928e345ab1bd0ff02eba2138. The tests now verify all twelve strategic anchors lie inside their intended SVG land polygons and that each has a candidate offshore approach point. These are geometry checks, not proof of navigable sea routes; candidate docks and corridors still need route-graph validation and visual/browser review. No real-browser/device gameplay test is claimed.
+- GitHub Actions run 47487614019 passed all 14 tests on commit f108c1dce6469e89bed5858a9b99d8c9d3c5cfee. The suite verifies the map, anchors, offshore approaches, route connectivity for all 132 directed pairs, and that sea-route segments do not cross land. No real-browser/device gameplay test is claimed; map route visual review remains open.
 
 ## External review synthesis (2026-12-05)
 - GPT and Gemini independently support an expedition strategy built around geography, currents, command cards, logistics, and information.
@@ -70,7 +70,7 @@ The branch now replaces immediate card execution with a first WEGO planning/roun
 A ready-to-send prompt for Gemini or another model is in the current ChatGPT conversation. Treat external feedback as suggestions to test, not authority to change scope.
 
 ## Exact next action
-Build a sparse graph from the geometry-validated offshore approach candidates; visually inspect route corridors and reject implausible/narrow connections before enabling graph-based movement. Replace abstract direct movement with legal graph routes before adding more cards or unit types.
+Visually inspect the route overlay at desktop and mobile sizes, then add a small set of explicit navigation constraints (range, dangerous passages, and/or current modifiers) only where the map supports them. Next, make the AI plan legal voyages and compete for a neutral site so the logistics loop creates an actual strategic opponent.
 
 ## User approval boundary
 No new access is currently required. Ask before installing/connecting a new paid service or tool, enabling third-party access, or making production changes.
