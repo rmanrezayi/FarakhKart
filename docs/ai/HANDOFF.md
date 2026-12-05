@@ -38,7 +38,16 @@ Research links and detailed design implications are in `mvp/GAME_DESIGN.md`.
 - Old source has a six-card bottom tray region while deck editor labels five active cards; inspect exact intended hand/deck behavior before fixing the new hand count. Five visible cards in the design doc is a prototype hypothesis, not a confirmed legacy requirement.
 
 ## Current MVP truth
-The hosted MVP now has an initial original command-card layer on top of the scaffold: four distinct operations (route dispatch, coastal survey, supply convoy, lighthouse establishment), a four-card hand with simple replacement/draw, tap-to-target, drag/drop to map targets, and non-instant site ownership (arrival requires a separate harbor-establishment action). The old destination list, direct travel/return controls, provisional location coordinates, and localStorage state still remain. This is an interaction prototype, NOT the WEGO game loop: orders are currently applied immediately, there is no simultaneous AI opponent, no validated sea-navigation graph/dock registry, no fog-of-war, no three-resource economy, and no deck editor/settings. The current anchors are provisional and must not be treated as canonical. Automated GitHub Actions run 47485590960 passed both context validation and the seven-test MVP regression suite after the card prototype changes. No real-browser/device gameplay test is claimed.
+The branch now replaces immediate card execution with a first WEGO planning/round prototype:
+- Four original order cards are queued by tap-to-target or drag/drop; queued orders are visible and can be undone before lock.
+- Each round has a two-order Command allowance. The player locks the queue to resolve the round; orders resolve in deterministic subphases (movement, survey, supply, establishment), then the next planning round begins.
+- The prototype has Supplies, Materials, Intel, and Command allowance. Cards cycle to the back of the hand after resolution.
+- A minimal AI-side planning tick currently chooses a supply or survey action each round. It does NOT yet move units, contest sites, or create meaningful strategic opposition.
+- Site arrival and ownership remain separate; a Harbor/Lighthouse order is required to establish an unowned current location.
+- Local save key is now `fk_meridian_wego_v1`; old prototype saves intentionally do not migrate.
+- Current map anchors and direct movement are still provisional and abstract. The SVG has four continent polygons and eight island polygons, but docks, coast-safe approach points, and legal sea corridors have NOT been validated. The current movement action is a prototype placeholder, not a validated route simulation.
+- The interface still contains scaffold-era panels and is not yet the final visual identity. Deck editing, stale-chart fog, currents, unit classes, combat, and full AI strategy are not implemented.
+- GitHub Actions run 47485824268 passed the then-current 9-test suite and context checks on commit 7d1b8280531ee30cd22315f05893645adf63ed58. A later follow-up commit added undo controls and deterministic subphase ordering; its CI run must be checked before claiming the latest head passes. No real-browser/device gameplay test is claimed.
 
 ## External review synthesis (2026-12-05)
 - GPT and Gemini independently support an expedition strategy built around geography, currents, command cards, logistics, and information.
@@ -61,7 +70,7 @@ The hosted MVP now has an initial original command-card layer on top of the scaf
 A ready-to-send prompt for Gemini or another model is in the current ChatGPT conversation. Treat external feedback as suggestions to test, not authority to change scope.
 
 ## Exact next action
-Replace immediate card execution with queued WEGO orders and a lock/resolve phase; then validate legal dock anchors and the sea-navigation graph against the approved SVG before enabling route rules.
+Validate legal dock/approach anchors and build the first graph-based sea-navigation corridors from the approved SVG. Replace abstract direct movement with legal graph routes before adding more cards or unit types.
 
 ## User approval boundary
 No new access is currently required. Ask before installing/connecting a new paid service or tool, enabling third-party access, or making production changes.
