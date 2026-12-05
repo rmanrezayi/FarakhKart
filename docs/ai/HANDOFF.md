@@ -1,39 +1,55 @@
 # FARAKHKART — Current Handoff
 
-> Updated 2026-12-05. Verify the branch head before continuing; the commit below is the latest observed before this handoff update.
+> Updated 2026-12-05. This handoff supersedes older notes that incorrectly carried forward the previous game's story, factions, characters, and card identities.
 
-## Current status
-An isolated playable new-world MVP has been added under `mvp/` using the approved FK-MAP-021 geometry. The legacy root `index.html` is unchanged. The MVP provides a 2:1 world map, 4 continents, 8 islands, 12 selectable destinations, one ship, short sea travel, destination capture, resource costs/rewards, localStorage persistence, and reset.
+## Product direction
+The new game is an original strategy game on FK-MAP-021. The previous FarakhKart build is used only as a reference for successful interaction patterns and feature categories: map-first HUD, card hand/deck editing, drag/drop targeting, route preview, contextual panels, player settings, audio/haptics, and mobile camera controls. Do NOT reuse its lore, names, factions, characters, card content, art, portraits, faction palette, or strategic objectives.
+
+Current proposed concept: **MERIDIAN — The Shattered Currents** (working title only). Rival expedition coalitions compete to chart newly opened sea lanes, establish ports, secure resources, and connect navigation beacons across four continents and eight islands. The concept is provisional pending external design review.
 
 ## Repository snapshot
 - Repository: `rmanrezayi/FarakhKart` (private)
 - Default branch: `main`
 - Task branch: `feature/new-world-playable-mvp-main-gpt`
 - Base: `main`
-- Latest verified application commit before this documentation refresh: `c2040645742e785dc686c88c2d2b8f79605f8f76`
 - MVP entry: `mvp/index.html`
 - World asset: `mvp/world.svg`
+- Game design: `mvp/GAME_DESIGN.md`
 - Regression test: `scripts/new-world-mvp.test.mjs`
-- Workflow: `.github/workflows/ai-context-check.yml`
-- No changes to root `index.html`; no merge to `main`.
-- Render static preview: https://farakhkart-new-world-mvp.onrender.com/ (service `srv-dc9prst9el5s73f7jc5g`; latest deploy was Live).
+- Render preview: https://farakhkart-new-world-mvp.onrender.com/
+- PR #8: https://github.com/rmanrezayi/FarakhKart/pull/8
+- No merge to `main`; no legacy root `index.html` edits.
 
-## Verification
-- GitHub confirmed both MVP files and regression test exist on the task branch.
-- Added Node.js tests for SVG dimensions, exactly four continents/eight islands, twelve destinations, local save key, and inline JavaScript syntax.
-- GitHub Actions run `47482944279` passed both context validation and the new-world MVP regression job (5 tests).
-- No real browser, mobile-device, Telegram, or gameplay session has yet been run. Do not describe those as tested.
-- MVP saves only in the current browser via localStorage. No account sync, backend, multiplayer, combat, or advanced economy.
-- Temporary port/location anchors are provisional gameplay points on the approved map and need visual/browser review before engine integration.
+## Research synthesis
+- Stormbound: tactical positional pressure from card-to-board deployment.
+- Warcana: deckbuilding as the strategic command/economy layer in RTS.
+- Northgard: expansion pacing and multiple distinct victory routes.
+- Bad North: readable island encounters and meaningful landing/position choices.
+- GDC Race for the Galaxy: multi-use cards and resource conversion.
+- Community design discussions: fog-of-war must create actionable uncertainty; multi-use cards should widen choices without overwhelming the player.
+Research links and detailed design implications are in `mvp/GAME_DESIGN.md`.
 
-## Next exact steps
-1. Open the live preview at desktop and mobile sizes; verify SVG load, selection, travel progress, capture/rewards, refresh persistence, reset, and pan/zoom.
-2. Fix only reproducible gameplay or rendering blockers.
-3. Review the provisional location anchors against the full map and define proper land/dock points before engine integration.
-4. Keep the MVP isolated until its gameplay loop and location/dock anchors are reviewed; do not merge without user approval.
+## Legacy feature audit (UX/functionality reference only)
+- Map-first viewport, pan/zoom, route previews, draggable cards and target validation.
+- Deck editor with active and reserve collections.
+- Contextual card details and action feedback.
+- Settings categories found in old code: background music and volume; SFX and volume; haptics; unit/timer label visibility; water/effects quality; player name/avatar; gated DEV mode.
+- Rebuild these capabilities with new wording, art, iconography, layout details and visual identity. Do not copy old card or character artwork.
+- Old source has a six-card bottom tray region while deck editor labels five active cards; inspect exact intended hand/deck behavior before fixing the new hand count. Five visible cards in the design doc is a prototype hypothesis, not a confirmed legacy requirement.
 
-## Exact next action
-Browser-check the live MVP preview, then refine only gameplay-blocking issues.
+## Current MVP truth
+The hosted MVP is still an early scaffold: 12 provisional clickable locations, simple ship travel, instant capture on arrival, basic resources, and localStorage. It is NOT yet the new card-driven strategy game described by the design direction. Its current location anchors are not validated against map coastlines and must not be used as canonical gameplay locations. No browser/device gameplay test is claimed.
 
-## User decision required
-No new access is currently required if the existing GitHub and Render connections remain active. A user review is needed before merging or integrating this MVP into the legacy game.
+## Next exact actions
+1. Implement a new visual identity and map-first HUD around the new world; keep legacy feature categories but replace all story/content/art.
+2. Build an original command-card loop (recon, logistics, maneuver, infrastructure, tactics) with previewable targets/costs and tap-to-target fallback.
+3. Validate map locations, docks, land/sea corridors before enabling capture/combat.
+4. Build a minimal AI opponent and a short complete match loop with multiple viable victory paths.
+5. Run automated tests and real browser/mobile acceptance checks. If browser automation needs a new tool, ask the user for access/installation permission first.
+6. Keep the work on this branch and preview only. Never merge or integrate to production without explicit user approval.
+
+## External review requested
+A ready-to-send prompt for Gemini or another model is in the current ChatGPT conversation. Treat external feedback as suggestions to test, not authority to change scope.
+
+## User approval boundary
+No new access is currently required. Ask before installing/connecting a new paid service or tool, enabling third-party access, or making production changes.
