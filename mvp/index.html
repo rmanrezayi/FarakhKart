@@ -161,7 +161,8 @@ footer{display:none}
  if(!Array.isArray(state.discovered))state.discovered=[state.current];if(!state.discovered.includes(state.current))state.discovered.push(state.current);if(!state.chartedAt||typeof state.chartedAt!=="object")state.chartedAt=Object.fromEntries(state.discovered.map(id=>[id,state.round||1]));if(!state.chartedAt[state.current])state.chartedAt[state.current]=state.round||1;
  if(!state.ai||!Array.isArray(state.ai.owned))state.ai=initial().ai;
  if(!Array.isArray(state.ai.discovered))state.ai.discovered=[state.ai.current];if(!state.ai.discovered.includes(state.ai.current))state.ai.discovered.push(state.ai.current);if(!state.ai.chartedAt||typeof state.ai.chartedAt!=="object")state.ai.chartedAt=Object.fromEntries(state.ai.discovered.map(id=>[id,state.round||1]));if(!state.ai.chartedAt[state.ai.current])state.ai.chartedAt[state.ai.current]=state.round||1;
- let selected=null,selectedCard=null,zoom=1,pan={x:0,y:0},drag=null;\n const activePointers=new Map();let pinch=null;
+ let selected=null,selectedCard=null,zoom=1,pan={x:0,y:0},drag=null;
+ const activePointers=new Map();let pinch=null;
  const loc=id=>locations.find(l=>l.id===id), card=id=>CARDS.find(c=>c.id===id);
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
  const fmt=n=>new Intl.NumberFormat("fa-IR").format(Math.floor(n));
