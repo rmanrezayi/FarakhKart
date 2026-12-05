@@ -348,6 +348,25 @@ test("world atlas expands to 200 original countries and 600 settlements", () => 
   assert.ok(empire.countries.every(c => c.neighbors.length >= 6));
 });
 
+test("country borders define symmetric land neighbors and narrow settlement border crossings", () => {
+  const byId=new Map(empire.countries.map(c=>[c.id,c]));
+  for(const country of empire.countries){
+    assert.ok(country.neighbors.length>0,country.id+" must share at least one real border");
+    for(const neighborId of country.neighbors){
+      const neighbor=byId.get(neighborId);
+      assert.ok(neighbor,"neighbor must exist");
+      assert.equal(neighbor.continent,country.continent,"land neighbors must share a continent");
+      assert.ok(neighbor.neighbors.includes(country.id),"country adjacency must be symmetric");
+    }
+    for(const city of country.cities){
+      assert.ok(city.neighbors.includes(country.cities.find(x=>x.id!==city.id).id),"local settlements must connect");
+      const crossBorder=city.neighbors.map(id=>empire.cities.find(x=>x.id===id)).filter(x=>x&&x.countryId!==country.id);
+      assert.ok(crossBorder.length<=country.neighbors.length,"a settlement may only cross borders to actual neighboring realms");
+      assert.ok(crossBorder.every(x=>country.neighbors.includes(x.countryId)),"settlement links must follow shared national borders");
+    }
+  }
+});
+
 test("200 country Voronoi territories are clipped to their continent coast polygons", () => {
   const { polygons } = parseMapGeometry();
   for (const country of empire.countries) {
