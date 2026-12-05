@@ -59,7 +59,7 @@
   const forest=add("g",{id:"natureForest"},root),fauna=add("g",{id:"natureFauna"},root),sky=add("g",{id:"natureSky"},root);
 
   // Precompute deterministic, coastline-safe placement pools once at initialization.
-  const landPool=[],waterPool=[],GRID=34;
+  const landPool=[],waterPool=[],GRID=52;
   for(let y=44;y<HEIGHT-44;y+=GRID) for(let x=44;x<WIDTH-44;x+=GRID){
     const px=x+(rand()-.5)*18,py=y+(rand()-.5)*18;
     if(safe(px,py,24,true))landPool.push({x:px,y:py});
