@@ -39,7 +39,7 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
   <div class="stat"><span>اطلاعات</span><b id="intel">۰</b></div>
   <div class="stat"><span>فرمان این دور</span><b id="commandCount">۲ / ۲</b></div><div class="stat"><span>پایگاه‌های شما</span><b id="ownedCount">۱ / ۱۲</b></div>
  </section>
- <section class="panel phase-panel"><div class="phase-line"><div><span class="muted" id="roundLabel">دور ۱ · برنامه‌ریزی</span><strong id="phaseLabel">فرمان‌ها را آماده کن</strong></div><div class="phase-actions"><span class="status" id="phaseStatus">۲ ظرفیت فرمان در این دور</span><button class="primary" id="lockBtn">قفل فرمان‌ها و حل دور</button></div></div><div class="queue-list" id="queueList"><span class="muted">هنوز فرمانی در صف نیست.</span></div></section>\n <section class="map-shell">
+ <section class="panel phase-panel"><div class="phase-line"><div><span class="muted" id="roundLabel">دور ۱ · برنامه‌ریزی</span><strong id="phaseLabel">فرمان‌ها را آماده کن</strong></div><div class="phase-actions"><span class="status" id="phaseStatus">۲ ظرفیت فرمان در این دور</span><button class="secondary" id="undoOrderBtn">حذف آخرین فرمان</button><button class="primary" id="lockBtn">قفل فرمان‌ها و حل دور</button></div></div><div class="queue-list" id="queueList"><span class="muted">هنوز فرمانی در صف نیست.</span></div></section>\n <section class="map-shell">
   <div class="map-topline"><span class="map-chip">جهان ۴۰۹۶ × ۲۰۴۸ · ۴ قاره · ۸ جزیره</span><div class="zoom-tools"><button id="zoomOut" aria-label="کوچک‌نمایی">−</button><button id="zoomIn" aria-label="بزرگ‌نمایی">+</button></div></div>
   <div class="map-frame" id="mapFrame">
    <div class="map-world" id="mapWorld">
@@ -61,7 +61,7 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
   <div class="panel">
    <h2>انتخاب مقصد دریایی</h2>
    <div class="target-list" id="targetList"></div>
-   <div class="action-row"><button class="primary" id="sendBtn" disabled>ارسال کشتی</button><button class="secondary" id="returnBtn">بازگشت به پایتخت</button></div>
+   <div class="action-row"><button class="primary" id="sendBtn" disabled>ارسال کشتی</button></div>
    <div class="status" id="travelStatus" aria-live="polite">یک کارت فرمان را انتخاب کن و آن را روی هدف مجاز اجرا کن.</div>
    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
    <p class="notice">فرمان ناوبری ۲۰ اعتبار و ۱۵ آذوقه مصرف می‌کند. رسیدن به موقعیت آزاد به‌تنهایی مالکیت ایجاد نمی‌کند؛ برای پیوستن آن به شبکه باید کارت استقرار فانوس دریایی را در همان موقعیت اجرا کنی.</p>
@@ -126,7 +126,8 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
   const playerOrders=state.orders.slice();
   const aiOrder=state.ai.supplies<4?{action:"supply"}:{action:"survey",targetId:state.ai.current};
   // Both sides commit against the same planning snapshot; deterministic effects resolve together.
-  for(const o of playerOrders){
+  const resolutionOrder=playerOrders.slice().sort((a,b)=>({move:0,survey:1,supply:2,claim:3}[card(a.cardId).action]-{move:0,survey:1,supply:2,claim:3}[card(b.cardId).action]));
+  for(const o of resolutionOrder){
    const c=card(o.cardId);if(!c)continue;
    if(c.action==="move"){
     if(state.materials>=1&&state.supplies>=1){state.materials--;state.supplies--;const from=state.current;state.current=o.targetId;log("گروه اکتشافی از "+loc(from).name+" به "+loc(o.targetId).name+" رسید. مسیر هنوز آزمایشی است.");}
@@ -167,7 +168,6 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
   $("travelStatus").textContent="موقعیت فعلی گروه اکتشافی: "+here.name+" · فرمان‌ها در مرحله‌ی برنامه‌ریزی اجرا نمی‌شوند.";
   $("sendBtn").disabled=selectedCard===null||!selected||state.orders.length>=state.command;
   $("sendBtn").textContent="افزودن فرمان به صف";
-  $("returnBtn").disabled=true;
   $("targetList").querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.target)));
   $("sites").querySelectorAll("[data-site]").forEach(g=>{g.addEventListener("click",()=>choose(g.dataset.site));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(g.dataset.site)}})});
   $("log").innerHTML=state.log.map(s=>"<div>"+s+"</div>").join("");save();
@@ -176,11 +176,11 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
  function selectCard(i){selectedCard=selectedCard===i?null:i;if(selected!==null&&selectedCard!==null)queueCard(selectedCard,selected);else render()}
  $("sendBtn").addEventListener("click",()=>selectedCard!==null&&selected&&queueCard(selectedCard,selected));
  $("lockBtn").addEventListener("click",resolveRound);
- $("drawBtn").addEventListener("click",()=>{if(state.hand.length>=5){$("cardStatus").textContent="دست فرمان‌ها پر است.";return}state.draws++;state.hand.push(CARDS[state.draws%CARDS.length].id);render()});
+ $("drawBtn").addEventListener("click",()=>{if(state.orders.length){$("cardStatus").textContent="ابتدا دور را حل کن یا فرمان‌ها را از صف حذف کن.";return}if(state.hand.length>=5){$("cardStatus").textContent="دست فرمان‌ها پر است.";return}state.draws++;state.hand.push(CARDS[state.draws%CARDS.length].id);render()});
  $("cancelCardBtn").addEventListener("click",()=>{selectedCard=null;selected=null;render();$("cardStatus").textContent="انتخاب لغو شد."});
  $("mapFrame").addEventListener("dragover",e=>{if(selectedCard!==null)e.preventDefault()});
  $("mapFrame").addEventListener("drop",e=>{e.preventDefault();$("mapFrame").classList.remove("drop-ready");const el=e.target.closest("[data-site]");if(el&&selectedCard!==null)queueCard(selectedCard,el.dataset.site)});
- $("returnBtn").addEventListener("click",()=>{});
+ $("undoOrderBtn").addEventListener("click",()=>{if(state.orders.length){const removed=state.orders.pop();log("فرمان «"+card(removed.cardId).name+"» از صف حذف شد.");render()} });
  $("resetBtn").addEventListener("click",()=>{if(confirm("تمام پیشرفت این نسخه‌ی آزمایشی پاک شود؟")){state=initial();selected=null;selectedCard=null;save();render()}});
  $("helpBtn").addEventListener("click",()=>alert("کارت را انتخاب و روی هدف رها کن تا فرمان در صف قرار گیرد. فرمان‌ها بلافاصله اجرا نمی‌شوند؛ با «قفل فرمان‌ها و حل دور» نوبت هم‌زمان حل می‌شود. حرکت‌ها در این نسخه هنوز بر پایه‌ی فاصله‌ی مستقیم آزمایشی‌اند و شبکه‌ی دریایی نهایی نیست."));
  function applyTransform(){$("mapWorld").style.transform="translate(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px)) scale("+zoom+")"}
