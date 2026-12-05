@@ -46,8 +46,8 @@ The branch now replaces immediate card execution with a first WEGO planning/roun
 - Site arrival and ownership remain separate; a Harbor/Lighthouse order is required to establish an unowned current location.
 - Local save key is now `fk_meridian_wego_v1`; old prototype saves intentionally do not migrate.
 - Current map anchors and direct movement are still provisional and abstract. The SVG has four continent polygons and eight island polygons, but docks, coast-safe approach points, and legal sea corridors have NOT been validated. The current movement action is a prototype placeholder, not a validated route simulation.
-- The interface still contains scaffold-era panels and is not yet the final visual identity. Deck editing, stale-chart fog, currents, unit classes, combat, and full AI strategy are not implemented.
-- GitHub Actions run 47485824268 passed the then-current 9-test suite and context checks on commit 7d1b8280531ee30cd22315f05893645adf63ed58. A later follow-up commit added undo controls and deterministic subphase ordering; its CI run must be checked before claiming the latest head passes. No real-browser/device gameplay test is claimed.
+- The prototype now has an initial MERIDIAN identity (forest/stone and copper accents), but scaffold-era destination panels remain and the visual system is not final. Deck editing, stale-chart fog, currents, unit classes, combat, and full AI strategy are not implemented.
+- GitHub Actions run 47487082070 passed the 11-test suite and context checks on commit b23252718b48c793928e345ab1bd0ff02eba2138. The tests now verify all twelve strategic anchors lie inside their intended SVG land polygons and that each has a candidate offshore approach point. These are geometry checks, not proof of navigable sea routes; candidate docks and corridors still need route-graph validation and visual/browser review. No real-browser/device gameplay test is claimed.
 
 ## External review synthesis (2026-12-05)
 - GPT and Gemini independently support an expedition strategy built around geography, currents, command cards, logistics, and information.
@@ -70,7 +70,7 @@ The branch now replaces immediate card execution with a first WEGO planning/roun
 A ready-to-send prompt for Gemini or another model is in the current ChatGPT conversation. Treat external feedback as suggestions to test, not authority to change scope.
 
 ## Exact next action
-Validate legal dock/approach anchors and build the first graph-based sea-navigation corridors from the approved SVG. Replace abstract direct movement with legal graph routes before adding more cards or unit types.
+Build a sparse graph from the geometry-validated offshore approach candidates; visually inspect route corridors and reject implausible/narrow connections before enabling graph-based movement. Replace abstract direct movement with legal graph routes before adding more cards or unit types.
 
 ## User approval boundary
 No new access is currently required. Ask before installing/connecting a new paid service or tool, enabling third-party access, or making production changes.
