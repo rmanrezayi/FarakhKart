@@ -211,3 +211,19 @@ test("charted sites age into stale intel while current and owned sites stay fres
   assert.match(html, /state\.chartedAt\[o\.targetId\]=state\.round/);
   assert.match(html, /state\.ai\.chartedAt/);
 });
+
+
+test("living world map includes shore shallows, vegetation, wildlife, clouds, and moving currents", () => {
+  for (const token of ['id="shoreGlow"', 'id="tree"', 'id="palm"', 'id="deer"', 'id="bird"', 'id="whale"', '<animateTransform', 'stroke="#9be6df"']) {
+    assert.ok(svg.includes(token), "world should include " + token);
+  }
+  assert.match(svg, /filter="url\(#shoreGlow\)"/);
+});
+
+test("game presentation is immersive and map-first rather than a dashboard page", () => {
+  assert.match(html, /\.map-shell\{position:fixed;inset:0/);
+  assert.match(html, /\.map-frame\{height:100dvh/);
+  assert.match(html, /\.deck-panel\{position:fixed/);
+  assert.match(html, /\.stats\{position:fixed/);
+  assert.match(html, /\.phase-panel\{position:fixed/);
+});
