@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#394b3c 0,#1b2a22 48%,#101713 100%);color:#f4f8fa;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
 button{font:inherit;cursor:pointer}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(12px,3vw,34px);border-bottom:1px solid #ffffff16;background:#111b16e8;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
 .brand{font-weight:900;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:3px}.top-actions{display:flex;gap:8px;align-items:center}.ghost,.primary,.secondary{border:1px solid var(--line);border-radius:11px;padding:9px 13px;color:#eaf4f8;background:#2b4033}.primary{background:linear-gradient(135deg,#cf855d,#eab68c);color:#1b2630;border:0;font-weight:900}.primary:disabled{opacity:.4;cursor:not-allowed}
-main{width:min(1500px,100%);margin:auto;padding:16px clamp(10px,2vw,24px) 28px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:12px}.stat,.panel{background:linear-gradient(145deg,#263a2d,#1a2a21);border:1px solid #ffffff17;border-radius:15px;box-shadow:0 12px 30px #0002}.stat{padding:10px 13px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{display:block;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
+main{width:min(1500px,100%);margin:auto;padding:16px clamp(10px,2vw,24px) 28px}.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:12px}.stat,.panel{background:linear-gradient(145deg,#263a2d,#1a2a21);border:1px solid #ffffff17;border-radius:15px;box-shadow:0 12px 30px #0002}.stat{padding:10px 13px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{display:block;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
 .phase-panel{margin-bottom:12px}.phase-line{display:flex;justify-content:space-between;align-items:center;gap:12px}.phase-line strong{display:block;font-size:14px;margin-top:4px}.phase-actions{display:flex;align-items:center;gap:10px}.queue-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.queue-chip{border:1px solid #60715a;border-radius:9px;padding:7px 10px;font-size:11px;background:#1a2a21}.queue-chip b{color:var(--gold)}.map-shell{position:relative;border:1px solid #83977b66;border-radius:18px;overflow:hidden;background:#1a2b22;box-shadow:0 18px 50px #0005}.map-topline{position:absolute;z-index:3;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.map-chip{background:#111b16dc;border:1px solid #a6b99b55;border-radius:999px;padding:7px 11px;font-size:11px;color:#d9edf2;backdrop-filter:blur(8px)}.zoom-tools{display:flex;gap:6px;pointer-events:auto}.zoom-tools button{width:34px;height:34px;border-radius:10px;border:1px solid #a6b99b66;background:#111b16dc;color:white;font-size:18px}
 .map-frame{height:clamp(270px,52vw,620px);max-height:68vh;position:relative;overflow:hidden;touch-action:none}.map-world{position:absolute;width:100%;aspect-ratio:2/1;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);transform-origin:center;will-change:transform}.map-world img,.map-world svg{position:absolute;inset:0;width:100%;height:100%;display:block}.map-world svg{overflow:visible}.route{fill:none;stroke:#a8c8a0;stroke-width:7;stroke-dasharray:20 15;stroke-linecap:round;filter:drop-shadow(0 0 8px #a8c8a0);animation:dash 1s linear infinite}.route.return{stroke:var(--gold)}@keyframes dash{to{stroke-dashoffset:-70}}
 .site{cursor:pointer;outline:none}.site .halo{fill:#1a281f;fill-opacity:.55;stroke:#e4a06f;stroke-width:6;transition:.18s}.site .dot{fill:#d99a70;stroke:#f1dfc7;stroke-width:3}.site.owned .halo{stroke:var(--good);fill:#35543b;fill-opacity:.75}.site.selected .halo{stroke:#fff;stroke-width:12;fill:#d7ad4d;fill-opacity:.5}.site text{font-family:Tahoma,Arial,sans-serif;font-size:29px;font-weight:bold;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#1a281f;stroke-width:8px;stroke-linejoin:round;pointer-events:none}.ship{fill:#a8c8a0;stroke:#eff1df;stroke-width:5;filter:drop-shadow(0 0 13px #a8c8a0)}.map-legend{display:flex;gap:14px;flex-wrap:wrap;padding:9px 13px;background:#1a281fd9;color:#b8cbd3;font-size:10px;border-top:1px solid #ffffff12}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px;background:var(--gold)}.legend-dot.green{background:var(--good)}.legend-dot.cyan{background:var(--cyan)}
@@ -37,7 +37,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
   <div class="stat"><span>مواد</span><b id="gold">۵۰۰</b></div>
   <div class="stat"><span>تدارکات</span><b id="food">۳۰۰</b></div>
   <div class="stat"><span>اطلاعات</span><b id="intel">۰</b></div>
-  <div class="stat"><span>فرمان این دور</span><b id="commandCount">۲ / ۲</b></div><div class="stat"><span>پایگاه‌های شما</span><b id="ownedCount">۱ / ۱۲</b></div>
+  <div class="stat"><span>فرمان این دور</span><b id="commandCount">۲ / ۲</b></div><div class="stat"><span>پایگاه‌های شما</span><b id="ownedCount">۱ / ۱۲</b></div><div class="stat"><span>پایگاه‌های حریف</span><b id="aiOwnedCount">۱ / ۱۲</b></div>
  </section>
  <section class="panel phase-panel"><div class="phase-line"><div><span class="muted" id="roundLabel">دور ۱ · برنامه‌ریزی</span><strong id="phaseLabel">فرمان‌ها را آماده کن</strong></div><div class="phase-actions"><span class="status" id="phaseStatus">۲ ظرفیت فرمان در این دور</span><button class="secondary" id="undoOrderBtn">حذف آخرین فرمان</button><button class="primary" id="lockBtn">قفل فرمان‌ها و حل دور</button></div></div><div class="queue-list" id="queueList"><span class="muted">هنوز فرمانی در صف نیست.</span></div></section>\n <section class="map-shell">
   <div class="map-topline"><span class="map-chip">جهان ۴۰۹۶ × ۲۰۴۸ · ۴ قاره · ۸ جزیره</span><div class="zoom-tools"><button id="zoomOut" aria-label="کوچک‌نمایی">−</button><button id="zoomIn" aria-label="بزرگ‌نمایی">+</button></div></div>
@@ -73,7 +73,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
   </div>
  </section>
 </main>
-<footer>FarakhKart · New World Playable MVP · نقشه‌ی تأییدشده بدون تغییر هندسه</footer>
+<footer>MERIDIAN · The Shattered Currents · نمونه‌ی فرماندهی اکتشافی</footer>
 <script src="./navigation.js"></script>
 <script>
 (() => {
@@ -126,7 +126,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
  function resolveRound(){
   if(!state.orders.length){$("cardStatus").textContent="حداقل یک فرمان در صف قرار بده.";return}
   const playerOrders=state.orders.slice();
-  const aiOrder=state.ai.supplies<4?{action:"supply"}:{action:"survey",targetId:state.ai.current};
+  const aiOrder=planAiOrder();
   // Both sides commit against the same planning snapshot; deterministic effects resolve together.
   const resolutionOrder=playerOrders.slice().sort((a,b)=>({move:0,survey:1,supply:2,claim:3}[card(a.cardId).action]-{move:0,survey:1,supply:2,claim:3}[card(b.cardId).action]));
   for(const o of resolutionOrder){
@@ -145,18 +145,42 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
     else log("ساخت لنگرگاه انجام نشد؛ موقعیت یا منابع کافی نبود.");
    }
   }
-  if(aiOrder.action==="supply"){state.ai.materials=Math.max(0,state.ai.materials-1);state.ai.supplies+=2;log("حریف: کاروان پشتیبانی را اجرا کرد.");}
-  else {state.ai.intel+=1;log("حریف: یک خوانش ساحلی انجام داد.");}
+  resolveAiOrder(aiOrder);
   // Played cards cycle to the back of the hand after resolution.
   for(const o of playerOrders){const ix=state.hand.indexOf(o.cardId);if(ix>=0){state.hand.splice(ix,1);state.hand.push(o.cardId)}}
   state.orders=[];state.round++;state.command=2;selected=null;selectedCard=null;
   log("دور "+fmt(state.round-1)+" حل شد؛ برنامه‌ریزی دور بعد آغاز شد.");save();render();
   $("cardStatus").textContent="دور حل شد. فرمان‌های بعدی را برنامه‌ریزی کن.";
  }
+ function planAiOrder(){
+  const ai=state.ai;
+  if(!ai.owned.includes(ai.current)&&!state.owned.includes(ai.current)&&ai.materials>=2&&ai.supplies>=1)return{action:"claim",targetId:ai.current};
+  if(ai.supplies<4||ai.materials<1)return{action:"supply"};
+  const options=locations.filter(l=>!ai.owned.includes(l.id)&&!state.owned.includes(l.id)).map(l=>({id:l.id,voyage:window.MeridianNavigation.route(ai.current,l.id)})).filter(x=>x.voyage).sort((a,b)=>a.voyage.distance-b.voyage.distance);
+  const next=options.find(x=>ai.materials>=1&&ai.supplies>=Math.min(4,1+Math.floor(x.voyage.distance/1800)));
+  if(next)return{action:"move",targetId:next.id,distance:next.voyage.distance};
+  return ai.materials>0?{action:"survey",targetId:ai.current}:{action:"supply"};
+ }
+ function resolveAiOrder(order){
+  const ai=state.ai;
+  if(order.action==="move"){
+   const voyage=window.MeridianNavigation.route(ai.current,order.targetId),cost=voyage?Math.min(4,1+Math.floor(voyage.distance/1800)):99;
+   if(voyage&&!state.owned.includes(order.targetId)&&ai.materials>=1&&ai.supplies>=cost){const from=ai.current;ai.materials--;ai.supplies-=cost;ai.current=order.targetId;log("حریف از "+loc(from).name+" به "+loc(ai.current).name+" اعزام شد؛ "+fmt(cost)+" تدارکات مصرف کرد.");}
+   else log("حریف: مسیر انتخابی در حل دور مسدود یا متصرف شد؛ فرمان لغو شد.");
+  }else if(order.action==="claim"){
+   if(ai.current===order.targetId&&!ai.owned.includes(ai.current)&&!state.owned.includes(ai.current)&&ai.materials>=2&&ai.supplies>=1){ai.materials-=2;ai.supplies--;ai.owned.push(ai.current);log("حریف در "+loc(ai.current).name+" یک لنگرگاه ساخت.");}
+   else log("حریف: استقرار در موقعیت موردنظر ممکن نشد.");
+  }else if(order.action==="supply"){
+   if(ai.materials>0){ai.materials--;ai.supplies+=2;log("حریف: کاروان پشتیبانی اجرا کرد و ۲ تدارکات گرفت.");}
+   else log("حریف: منابع کافی برای پشتیبانی ندارد.");
+  }else{
+   ai.intel+=1;log("حریف: خوانش ساحلی انجام داد.");
+  }
+ }
  function render(){
   $("gold").textContent=fmt(state.materials);$("food").textContent=fmt(state.supplies);$("intel").textContent=fmt(state.intel);
   $("commandCount").textContent=fmt(Math.max(0,state.command-state.orders.length))+" / "+fmt(state.command);
-  $("ownedCount").textContent=fmt(state.owned.length)+" / "+fmt(locations.length);
+  $("ownedCount").textContent=fmt(state.owned.length)+" / "+fmt(locations.length);$("aiOwnedCount").textContent=fmt(state.ai.owned.length)+" / "+fmt(locations.length);
   $("roundLabel").textContent="دور "+fmt(state.round)+" · برنامه‌ریزی";
   $("phaseLabel").textContent="فرمان‌ها را آماده کن";
   $("phaseStatus").textContent=fmt(state.orders.length)+" از "+fmt(state.command)+" فرمان ثبت شده";
@@ -187,7 +211,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
  $("mapFrame").addEventListener("drop",e=>{e.preventDefault();$("mapFrame").classList.remove("drop-ready");const el=e.target.closest("[data-site]");if(el&&selectedCard!==null)queueCard(selectedCard,el.dataset.site)});
  $("undoOrderBtn").addEventListener("click",()=>{if(state.orders.length){const removed=state.orders.pop();log("فرمان «"+card(removed.cardId).name+"» از صف حذف شد.");render()} });
  $("resetBtn").addEventListener("click",()=>{if(confirm("تمام پیشرفت این نسخه‌ی آزمایشی پاک شود؟")){state=initial();selected=null;selectedCard=null;save();render()}});
- $("helpBtn").addEventListener("click",()=>alert("کارت را انتخاب و روی هدف رها کن تا فرمان در صف قرار گیرد. فرمان‌ها بلافاصله اجرا نمی‌شوند؛ با «قفل فرمان‌ها و حل دور» نوبت هم‌زمان حل می‌شود. مسیرهای حرکت با شبکه‌ی دریایی و عبور ممنوع از خشکی محاسبه می‌شوند؛ تدارکات بر اساس طول مسیر مصرف می‌شود."));
+ $("helpBtn").addEventListener("click",()=>alert("کارت و مقصد را انتخاب کن، مسیر را بررسی کن و فرمان را به صف اضافه کن. با قفل دور، فرمان‌های شما و حریف حل می‌شوند. حریف مسیرهای قانونی را انتخاب می‌کند و برای تصرف موقعیت‌ها رقابت می‌کند."));
  function applyTransform(){$("mapWorld").style.transform="translate(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px)) scale("+zoom+")"}
  $("zoomIn").addEventListener("click",()=>{zoom=Math.min(2.4,zoom+.2);applyTransform()});
  $("zoomOut").addEventListener("click",()=>{zoom=Math.max(1,zoom-.2);if(zoom===1)pan={x:0,y:0};applyTransform()});
