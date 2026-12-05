@@ -23,7 +23,7 @@ test("MVP has all twelve selectable destinations and versioned local save", () =
     "island_w1", "island_w2", "island_w3", "island_w4",
     "island_e1", "island_e2", "island_e3", "island_e4"
   ]) assert.match(html, new RegExp('id:"' + id + '"'));
-  assert.match(html, /fk_meridian_mvp_v2/);
+  assert.match(html, /fk_meridian_wego_v1/);
   assert.match(html, /function resolveRound/);
   assert.match(html, /function queueCard/);
 });
@@ -39,14 +39,14 @@ test("MVP references its colocated world map asset", () => {
 });
 
 test("MVP exposes original command cards and map-target drag interaction", () => {
-  for (const cardName of ["ترسیم گذرگاه", "پویش ساحلی", "کاروان تدارکات", "استقرار فانوس دریایی"]) {
+  for (const cardName of ["اعزام اکتشاف", "خوانش ساحل", "کاروان پشتیبانی", "ساخت لنگرگاه"]) {
     assert.ok(html.includes(cardName), "missing command card: " + cardName);
   }
   assert.match(html, /function queueCard/);
   assert.match(html, /state\.orders\.push/);
   assert.match(html, /dataTransfer\.setData/);
   assert.match(html, /addEventListener\("drop"/);
-  assert.match(html, /fk_meridian_mvp_v2/);
+  assert.match(html, /fk_meridian_wego_v1/);
 });
 
 test("WEGO orders are queued before resolution and locked as a round", () => {
