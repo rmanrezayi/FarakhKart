@@ -16,7 +16,7 @@
 - [ ] Record screenshots or visual evidence and update the handoff.
 
 ## Completed
-- [x] Add an isolated playable MVP route using FK-MAP-021: map view, 12 selectable destinations, basic ship travel/capture loop, resource costs/rewards, local persistence, and regression tests (pending CI/browser verification).
+- [x] Add an isolated playable MVP route using FK-MAP-021: map view, 12 selectable destinations, basic ship travel/capture loop, resource costs/rewards, local persistence, and regression tests (GitHub Actions passed; real-browser/mobile verification remains pending).
 - [x] Establish shared AI-agent instructions and central handoff documentation (merged into main via PR #1).
 
 ## Backlog
