@@ -1,6 +1,12 @@
 # FARAKHKART — Task Tracker
 
 ## In progress / next
+- [ ] Replace the simplified MVP screen with the new game's original visual identity and map-first command-card HUD; preserve only proven interaction patterns from the legacy game.
+- [ ] Implement original command cards (recon, logistics, maneuver, infrastructure, tactics), legal-target previews, cost feedback, deck editing, and tap-to-target controls.
+- [ ] Validate gameplay anchors, docks, and land/sea corridors against FK-MAP-021 before enabling capture/combat.
+- [ ] Prototype a short solo-vs-AI match with exploration, logistics, contestable occupation, and at least two viable victory paths.
+- [ ] Run real browser/mobile acceptance tests; request user access if a new browser automation tool is needed.
+
 - [ ] Verify the new-world MVP in a real browser at desktop and mobile sizes; check map loading, marker selection, ship travel, capture rewards, refresh persistence, and reset.
 - [ ] Refine MVP location anchors against reviewed land/dock mapping before connecting to the full game engine.
 - [ ] Keep legacy save migration and multiplayer/server persistence out of MVP until independently validated.
@@ -16,6 +22,8 @@
 - [ ] Record screenshots or visual evidence and update the handoff.
 
 ## Completed
+- [x] Correct the design direction: legacy game contributes interaction patterns and feature categories only; all new-game story, names, factions, card content, art, and strategy are original.
+- [x] Research card-driven tactics/RTS, island tactics, territory expansion, victory paths, and strategy UI; document references and design implications in `mvp/GAME_DESIGN.md`.
 - [x] Add an isolated playable MVP route using FK-MAP-021: map view, 12 selectable destinations, basic ship travel/capture loop, resource costs/rewards, local persistence, and regression tests (GitHub Actions passed; real-browser/mobile verification remains pending).
 - [x] Establish shared AI-agent instructions and central handoff documentation (merged into main via PR #1).
 
