@@ -361,7 +361,7 @@ test("alliances require both signatures and block direct war between allies", ()
   const proposed=politics.createAlliance(world,{fromId:"a",toId:"b",name:"Pact of Rivers",terms:["mutual defence"]});
   world=politics.acceptTreaty(proposed.state,{treatyId:proposed.treatyId,playerId:"b"});
   assert.equal(world.alliances.length,1);
-  assert.throws(()=>politics.declareWar(world,{fromId:"a",toId:"b"}),/اتحاد فعال/);
+  assert.throws(()=>politics.declareWar(world,{fromId:"a",toId:"b"}),/پیمان فعال/);
 });
 
 test("city conquest transfers ownership and eliminates a player after their last city is lost", () => {
