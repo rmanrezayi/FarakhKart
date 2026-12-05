@@ -321,7 +321,9 @@ test("world atlas expands to 200 original countries and 600 settlements", () => 
   for (const continent of empire.continents) {
     assert.equal(empire.countries.filter(c => c.continent === continent.id).length, 50);
   }
-  assert.ok(empire.countries.every(c => c.ethnicity && c.language && c.government && c.resources.length));
+  assert.ok(empire.countries.every(c => c.ethnicity && c.ethnicities.length === 3 && c.language && c.government && c.resources.length));
+  assert.equal(new Set(empire.cities.map(c => c.id)).size, 600);
+  assert.ok(empire.countries.every(c => c.neighbors.length >= 6));
 });
 
 test("200 country Voronoi territories are clipped to their continent coast polygons", () => {
