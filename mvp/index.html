@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b2b">
+<title>FarakhKart — New World MVP</title>
+<style>
+:root{color-scheme:dark;--bg:#061827;--panel:#0c2639;--line:#24465b;--gold:#f3c76a;--cyan:#6ce5e8;--muted:#9bb3c1;--good:#71d7a2;--danger:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#17415a 0,#081e30 48%,#04121f 100%);color:#f4f8fa;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(12px,3vw,34px);border-bottom:1px solid #ffffff16;background:#061827d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:3px}.top-actions{display:flex;gap:8px;align-items:center}.ghost,.primary,.secondary{border:1px solid var(--line);border-radius:11px;padding:9px 13px;color:#eaf4f8;background:#102e43}.primary{background:linear-gradient(135deg,#d9ad4f,#f4d58c);color:#1b2630;border:0;font-weight:900}.primary:disabled{opacity:.4;cursor:not-allowed}
+main{width:min(1500px,100%);margin:auto;padding:16px clamp(10px,2vw,24px) 28px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat,.panel{background:linear-gradient(145deg,#102d42eF,#0a2133f5);border:1px solid #ffffff17;border-radius:15px;box-shadow:0 12px 30px #0002}.stat{padding:10px 13px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{display:block;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
+.map-shell{position:relative;border:1px solid #5b91a45a;border-radius:18px;overflow:hidden;background:#08263c;box-shadow:0 18px 50px #0005}.map-topline{position:absolute;z-index:3;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.map-chip{background:#071b2bdc;border:1px solid #8cc9d044;border-radius:999px;padding:7px 11px;font-size:11px;color:#d9edf2;backdrop-filter:blur(8px)}.zoom-tools{display:flex;gap:6px;pointer-events:auto}.zoom-tools button{width:34px;height:34px;border-radius:10px;border:1px solid #8cc9d055;background:#071b2bdc;color:white;font-size:18px}
+.map-frame{height:clamp(270px,52vw,620px);max-height:68vh;position:relative;overflow:hidden;touch-action:pan-y}.map-world{position:absolute;width:100%;aspect-ratio:2/1;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);transform-origin:center;will-change:transform}.map-world img,.map-world svg{position:absolute;inset:0;width:100%;height:100%;display:block}.map-world svg{overflow:visible}.route{fill:none;stroke:#77f0e9;stroke-width:7;stroke-dasharray:20 15;stroke-linecap:round;filter:drop-shadow(0 0 8px #61e9e9);animation:dash 1s linear infinite}.route.return{stroke:var(--gold)}@keyframes dash{to{stroke-dashoffset:-70}}
+.site{cursor:pointer;outline:none}.site .halo{fill:#071c2b;fill-opacity:.55;stroke:#f3c76a;stroke-width:6;transition:.18s}.site .dot{fill:#f5d58b;stroke:#fff4d2;stroke-width:3}.site.owned .halo{stroke:var(--good);fill:#174d3b;fill-opacity:.75}.site.selected .halo{stroke:#fff;stroke-width:12;fill:#d7ad4d;fill-opacity:.5}.site text{font-family:Tahoma,Arial,sans-serif;font-size:29px;font-weight:bold;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#071b2b;stroke-width:8px;stroke-linejoin:round;pointer-events:none}.ship{fill:#69edf0;stroke:#eaffff;stroke-width:5;filter:drop-shadow(0 0 13px #67e8e8)}.map-legend{display:flex;gap:14px;flex-wrap:wrap;padding:9px 13px;background:#071b2bd9;color:#b8cbd3;font-size:10px;border-top:1px solid #ffffff12}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px;background:var(--gold)}.legend-dot.green{background:var(--good)}.legend-dot.cyan{background:var(--cyan)}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:12px;margin-top:12px}.panel{padding:15px}.panel h2{font-size:14px;margin:0 0 12px}.muted{color:var(--muted)}.target-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.target{border:1px solid #315269;background:#0a2133;border-radius:11px;padding:9px 10px;text-align:right;color:#eef6f8;display:flex;justify-content:space-between;gap:8px;align-items:center}.target.active{border-color:var(--gold);background:#47391d66}.target.owned{border-color:#3e8b6a}.target small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.target em{font-size:10px;color:var(--gold);font-style:normal}.target.owned em{color:var(--good)}
+.action-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.status{font-size:11px;color:var(--muted);line-height:1.8}.progress-wrap{height:7px;border-radius:9px;background:#061522;overflow:hidden;margin-top:8px}.progress{height:100%;width:0;background:linear-gradient(90deg,#4ecbd1,#f3c76a);transition:width .12s linear}.log{max-height:155px;overflow:auto;display:flex;flex-direction:column;gap:7px;font-size:11px;color:#c1d4dc}.log div{padding-bottom:7px;border-bottom:1px solid #ffffff10}.notice{font-size:11px;color:#9eb6c1;line-height:1.9;margin-top:12px}
+footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
+@media(max-width:760px){header{padding:10px 12px}.brand{font-size:13px}.top-actions .ghost{font-size:10px;padding:8px}.stats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:17px}.map-frame{height:clamp(245px,68vw,420px);max-height:52vh}.layout{grid-template-columns:1fr}.target-list{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">FARAKHKART <small>نسخه‌ی آزمایشی دنیای جدید · FK-MAP-021</small></div>
+ <div class="top-actions"><button class="ghost" id="resetBtn">شروع دوباره</button><button class="ghost" id="helpBtn">راهنما</button></div>
+</header>
+<main>
+ <section class="stats" aria-label="منابع">
+  <div class="stat"><span>طلا</span><b id="gold">۵۰۰</b></div>
+  <div class="stat"><span>آذوقه</span><b id="food">۳۰۰</b></div>
+  <div class="stat"><span>ناوگان</span><b id="ships">۱ کشتی</b></div>
+  <div class="stat"><span>سرزمین‌های تحت اختیار</span><b id="ownedCount">۱ / ۱۲</b></div>
+ </section>
+ <section class="map-shell">
+  <div class="map-topline"><span class="map-chip">جهان ۴۰۹۶ × ۲۰۴۸ · ۴ قاره · ۸ جزیره</span><div class="zoom-tools"><button id="zoomOut" aria-label="کوچک‌نمایی">−</button><button id="zoomIn" aria-label="بزرگ‌نمایی">+</button></div></div>
+  <div class="map-frame" id="mapFrame">
+   <div class="map-world" id="mapWorld">
+    <img src="./world.svg" alt="نقشه‌ی جهان جدید FarakhKart">
+    <svg id="mapOverlay" viewBox="0 0 4096 2048" role="img" aria-label="بنادر و مسیرهای دریایی">
+     <path id="routePath" class="route" d="" style="display:none"/>
+     <g id="sites"></g><circle id="shipMarker" class="ship" r="20" cx="850" cy="700"/>
+    </svg>
+   </div>
+  </div>
+  <div class="map-legend"><span><i class="legend-dot green"></i>سرزمین تحت اختیار</span><span><i class="legend-dot"></i>مقصد آزاد</span><span><i class="legend-dot cyan"></i>کشتی شما</span><span>برای جابه‌جایی نقشه، آن را بکشید.</span></div>
+ </section>
+ <section class="layout">
+  <div class="panel">
+   <h2>انتخاب مقصد دریایی</h2>
+   <div class="target-list" id="targetList"></div>
+   <div class="action-row"><button class="primary" id="sendBtn" disabled>ارسال کشتی</button><button class="secondary" id="returnBtn">بازگشت به پایتخت</button></div>
+   <div class="status" id="travelStatus" aria-live="polite">یک مقصد را انتخاب کن و کشتی را بفرست.</div>
+   <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+   <p class="notice">هر سفر ۲۰ طلا و ۱۵ آذوقه هزینه دارد. تصرف هر مقصد آزاد ۱۲۰ طلا و ۸۰ آذوقه پاداش می‌دهد. زمان سفر در این نسخه کوتاه شده تا حلقه‌ی اصلی بازی سریع آزمایش شود.</p>
+  </div>
+  <div class="panel">
+   <h2>گزارش سفرها</h2>
+   <div class="log" id="log"><div>ناوگان شما از بندر آغازین آماده‌ی حرکت است.</div></div>
+   <p class="notice">این یک MVP مستقل است؛ داده‌ها در همین مرورگر ذخیره می‌شوند و هنوز به حساب کاربری یا سرور چندنفره وصل نیستند.</p>
+  </div>
+ </section>
+</main>
+<footer>FarakhKart · New World Playable MVP · نقشه‌ی تأییدشده بدون تغییر هندسه</footer>
+<script>
+(() => {
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const locations=[
+  {id:"capital",name:"بندر آغازین",region:"قاره‌ی شمال‌غربی",x:850,y:700,kind:"mainland"},
+  {id:"north_port",name:"بندر شمال‌شرقی",region:"قاره‌ی شمال‌شرقی",x:2800,y:800,kind:"mainland"},
+  {id:"southwest_port",name:"پایگاه جنوب‌غرب",region:"قاره‌ی جنوب‌غربی",x:500,y:1650,kind:"mainland"},
+  {id:"southeast_port",name:"بندر جنوب‌شرقی",region:"قاره‌ی جنوب‌شرقی",x:3100,y:1600,kind:"mainland"},
+  {id:"island_w1",name:"جزیره‌ی غربی ۱",region:"مجمع‌الجزایر جنوبی",x:1052,y:1520,kind:"island"},
+  {id:"island_w2",name:"جزیره‌ی غربی ۲",region:"مجمع‌الجزایر جنوبی",x:1335,y:1670,kind:"island"},
+  {id:"island_w3",name:"جزیره‌ی غربی ۳",region:"مجمع‌الجزایر جنوبی",x:1652,y:1850,kind:"island"},
+  {id:"island_w4",name:"جزیره‌ی غربی ۴",region:"مجمع‌الجزایر جنوبی",x:2015,y:1750,kind:"island"},
+  {id:"island_e1",name:"جزیره‌ی شرقی ۱",region:"مجمع‌الجزایر جنوب‌شرقی",x:2610,y:1460,kind:"island"},
+  {id:"island_e2",name:"جزیره‌ی شرقی ۲",region:"مجمع‌الجزایر جنوب‌شرقی",x:3650,y:1470,kind:"island"},
+  {id:"island_e3",name:"جزیره‌ی شرقی ۳",region:"مجمع‌الجزایر جنوب‌شرقی",x:3705,y:1790,kind:"island"},
+  {id:"island_e4",name:"جزیره‌ی شرقی ۴",region:"مجمع‌الجزایر جنوب‌شرقی",x:3900,y:1960,kind:"island"}
+ ];
+ const KEY="fk_new_world_mvp_v1";
+ const initial=()=>({gold:500,food:300,ships:1,current:"capital",owned:["capital"],travel:null,completed:0,log:["ناوگان شما از بندر آغازین آماده‌ی حرکت است."]});
+ let state;
+ try{state=JSON.parse(localStorage.getItem(KEY))||initial()}catch{state=initial()}
+ if(!locations.some(l=>l.id===state.current))state=initial();
+ let selected=null,zoom=1,pan={x:0,y:0},drag=null;
+ const loc=id=>locations.find(l=>l.id===id);
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+ const fmt=n=>new Intl.NumberFormat("fa-IR").format(Math.floor(n));
+ const log=msg=>{state.log.unshift(msg);state.log=state.log.slice(0,12);};
+ function settleTravel(){
+  if(!state.travel)return;
+  const t=state.travel,now=Date.now(),p=Math.min(1,(now-t.startedAt)/t.duration);
+  if(p>=1){
+   state.current=t.to;
+   if(!state.owned.includes(t.to)){state.owned.push(t.to);state.gold+=120;state.food+=80;log("مقصد "+loc(t.to).name+" تصرف شد؛ پاداش دریافت شد.");}
+   else log("کشتی به "+loc(t.to).name+" رسید.");
+   state.completed++;state.travel=null;save();
+  }
+ }
+ function render(){
+  settleTravel();
+  $("gold").textContent=fmt(state.gold);$("food").textContent=fmt(state.food);$("ships").textContent=fmt(state.ships)+" کشتی";
+  $("ownedCount").textContent=fmt(state.owned.length)+" / "+fmt(locations.length);
+  $("targetList").innerHTML=locations.map(l=>{
+   const owned=state.owned.includes(l.id),active=selected===l.id;
+   return '<button class="target '+(owned?'owned ':'')+(active?'active':'')+'" data-target="'+l.id+'" '+(state.travel?'disabled':'')+'><span>'+l.name+'<small>'+l.region+'</small></span><em>'+(owned?'تحت اختیار':'آزاد')+'</em></button>';
+  }).join("");
+  $("sites").innerHTML=locations.map(l=>{
+   const owned=state.owned.includes(l.id),active=selected===l.id;
+   return '<g class="site '+(owned?'owned ':'')+(active?'selected':'')+'" data-site="'+l.id+'" tabindex="0" role="button" aria-label="'+l.name+'"><circle class="halo" cx="'+l.x+'" cy="'+l.y+'" r="'+(l.kind==="island"?34:43)+'"/><circle class="dot" cx="'+l.x+'" cy="'+l.y+'" r="13"/><text x="'+l.x+'" y="'+(l.y-54)+'">'+l.name+'</text></g>';
+  }).join("");
+  const here=loc(state.current);let shipX=here.x,shipY=here.y;
+  if(state.travel){
+   const t=state.travel,a=loc(t.from),b=loc(t.to),p=Math.max(0,Math.min(1,(Date.now()-t.startedAt)/t.duration));
+   shipX=a.x+(b.x-a.x)*p;shipY=a.y+(b.y-a.y)*p;
+   $("routePath").setAttribute("d","M "+a.x+" "+a.y+" L "+b.x+" "+b.y);$("routePath").style.display="";
+   $("progress").style.width=(p*100)+"%";
+   $("travelStatus").textContent="در مسیر "+loc(t.to).name+" · "+fmt(Math.max(0,Math.ceil((t.duration-(Date.now()-t.startedAt))/1000)))+" ثانیه باقی‌مانده";
+  }else{
+   $("routePath").style.display="none";$("progress").style.width="0%";
+   $("travelStatus").textContent="موقعیت فعلی ناوگان: "+here.name+" · مقصد را انتخاب کن.";
+  }
+  $("shipMarker").setAttribute("cx",shipX);$("shipMarker").setAttribute("cy",shipY);
+  $("sendBtn").disabled=!selected||!!state.travel||selected===state.current||state.gold<20||state.food<15;
+  $("sendBtn").textContent=selected&&state.owned.includes(selected)?"حرکت به مقصد":"ارسال کشتی و تصرف";
+  $("returnBtn").disabled=!!state.travel||state.current==="capital";
+  $("targetList").querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.target)));
+  $("sites").querySelectorAll("[data-site]").forEach(g=>{g.addEventListener("click",()=>choose(g.dataset.site));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(g.dataset.site)}})});
+  $("log").innerHTML=state.log.map(s=>"<div>"+s+"</div>").join("");
+  save();
+ }
+ function choose(id){if(state.travel)return;selected=id;render();}
+ function travelTo(id){
+  if(state.travel||!loc(id)||id===state.current||state.gold<20||state.food<15)return;
+  const from=loc(state.current),to=loc(id),distance=Math.hypot(to.x-from.x,to.y-from.y);
+  const seconds=Math.max(7,Math.min(22,Math.round(distance/170)));
+  state.gold-=20;state.food-=15;state.travel={from:from.id,to:id,startedAt:Date.now(),duration:seconds*1000};
+  log("کشتی از "+from.name+" به سمت "+to.name+" حرکت کرد.");selected=id;save();render();
+ }
+ $("sendBtn").addEventListener("click",()=>selected&&travelTo(selected));
+ $("returnBtn").addEventListener("click",()=>travelTo("capital"));
+ $("resetBtn").addEventListener("click",()=>{if(confirm("تمام پیشرفت این نسخه‌ی آزمایشی پاک شود؟")){state=initial();selected=null;save();render();}});
+ $("helpBtn").addEventListener("click",()=>alert("یک مقصد روی نقشه یا فهرست انتخاب کن، سپس «ارسال کشتی» را بزن. پس از رسیدن، مقصد آزاد تصرف می‌شود. برای بازگشت از دکمه‌ی «بازگشت به پایتخت» استفاده کن."));
+ function applyTransform(){ $("mapWorld").style.transform="translate(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px)) scale("+zoom+")";}
+ $("zoomIn").addEventListener("click",()=>{zoom=Math.min(2.4,zoom+.2);applyTransform()});
+ $("zoomOut").addEventListener("click",()=>{zoom=Math.max(1,zoom-.2);if(zoom===1)pan={x:0,y:0};applyTransform()});
+ $("mapFrame").addEventListener("pointerdown",e=>{if(e.target.closest(".zoom-tools"))return;drag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false};$("mapFrame").setPointerCapture(e.pointerId)});
+ $("mapFrame").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(zoom>1){pan.x=drag.px+dx;pan.y=drag.py+dy;applyTransform()}});
+ $("mapFrame").addEventListener("pointerup",()=>{drag=null});
+ $("mapFrame").addEventListener("pointercancel",()=>{drag=null});
+ render();setInterval(render,250);
+})();
+</script>
+</body>
+</html>
