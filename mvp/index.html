@@ -283,6 +283,8 @@ footer{display:none}
   // Played cards cycle to the back of the hand after resolution.
   for(const o of playerOrders){const ix=state.hand.indexOf(o.cardId);if(ix>=0){state.hand.splice(ix,1);state.hand.push(o.cardId)}}
   state.orders=[];state.round++;state.command=2;selected=null;selectedCard=null;
+  // Visual ocean-current cycle: direction shifts every three completed rounds.
+  if(state.round%3===0){const phase=Math.floor(state.round/3)%8,angle=phase*Math.PI/4;window.dispatchEvent(new CustomEvent("meridian:currents",{detail:{dx:Math.cos(angle),dy:Math.sin(angle),strength:.55+(phase%3)*.18}}));}
   log("دور "+fmt(state.round-1)+" حل شد؛ برنامه‌ریزی دور بعد آغاز شد.");save();render();
   $("cardStatus").textContent="دور حل شد. فرمان‌های بعدی را برنامه‌ریزی کن.";
  }
