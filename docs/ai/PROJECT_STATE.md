@@ -14,7 +14,7 @@ Project type: browser-based fantasy game
 - An older `world.html` was identified as obsolete and should not be used as the source of truth without explicit confirmation.
 
 ## Current development focus
-Geography/world-map implementation only.
+Build a small, independently playable new-world MVP on the approved FK-MAP-021 geometry. The MVP lives at `mvp/` and deliberately does not replace the legacy root `index.html` or integrate legacy saves.
 
 The next geography task is to replace rounded/blob-like continent silhouettes with explicit irregular polygon landmasses while preserving existing interactions and integrations. First inspect the actual checked-in implementation and reconcile it with the previously identified world-only source file.
 
