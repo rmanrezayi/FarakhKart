@@ -1,17 +1,17 @@
 # FARAKHKART — Task Tracker
 
 ## In progress / next
-- [ ] Replace the simplified MVP screen with the new game's original visual identity and map-first command-card HUD; preserve only proven interaction patterns from the legacy game.
-- [ ] Build and visually validate a sparse FK-MAP-021 sea/coastal navigation graph from the checked strategic anchors and candidate offshore approaches; do not assume island size classes or unverified choke points.
+- [ ] Refine the original MERIDIAN map-first HUD; the first forest/stone and copper skin, WEGO controls, and route-preview layer exist, but scaffold-era destination panels and final art direction remain.
+- [x] Implement geometry-derived offshore approaches and a 48-WU water-grid routefinder; all 132 directed site-to-site routes are reachable and tested for land-free sea segments. Remaining: visual review, narrow-channel quality, and explicit navigation constraints.
 - [x] Implement the first WEGO planning shell: queued orders, two-command allowance, lock/resolve, undo-before-lock, deterministic resolution subphases, and round feedback. Remaining: simultaneous conflict resolution against a shared snapshot and meaningful AI orders.
 - [x] Add four original order cards, resource costs, drag/drop and tap-to-target queueing, undo-before-lock, card cycling, and separate harbor establishment (prototype only; not dual-use).
 - [ ] Implement the complete slice with one Harbor, one Scout, one Convoy, two validated test islands, supplies/materials/intel, and an AI that can move, expand, and contest. Current AI only chooses a basic survey/supply action.
 - [ ] Validate a complete explore → route → order → resolve → discover/contest → supply loop before expanding card, unit, AI, or victory content.
 - [ ] Add stale-chart fog and deterministic current preview; defer storm/fauna agents until the core loop is fun.
-- [ ] Run real browser/mobile acceptance tests; request user access if a new browser automation tool is needed.\n- [ ] Add WEGO phase/round UI and AI planning; current card actions still resolve immediately.
+- [ ] Run real browser/mobile acceptance tests; request user access if a new browser automation tool is needed.
 
-- [ ] Verify the new-world MVP in a real browser at desktop and mobile sizes; check map loading, marker selection, planning/undo/lock/resolve, persistence, and reset.
-- [x] Verify all 12 strategic location centers lie inside their intended SVG land polygons and derive a candidate offshore approach point for each (automated geometry test); human review of candidate docks and sea corridors remains open.
+- [ ] Verify the new-world MVP in a real browser at desktop and mobile sizes; check map loading, route preview, legal movement, planning/undo/lock/resolve, persistence, and reset.
+- [x] Verify all 12 strategic location centers lie inside their intended SVG land polygons, derive offshore approaches, and test all 132 directed routes for water-only segments (automated geometry test); human review of dock quality and sea corridors remains open.
 - [ ] Keep legacy save migration and multiplayer/server persistence out of MVP until independently validated.
 
 ## Historical geography tasks (retained; not silently discarded)
