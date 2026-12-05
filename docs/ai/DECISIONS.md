@@ -28,3 +28,7 @@ This file records confirmed decisions. New agents must not silently override the
 
 ## Decision changes
 Add a dated entry with the reason and the user approval reference whenever one of these decisions changes.
+
+
+## New-world MVP scope (2026-12-05)
+8. At the user's explicit request, an isolated basic gameplay MVP may include temporary location labels, port markers, a ship route, simple resource costs/rewards, and local-browser save data on the approved FK-MAP-021 map. This exception applies only to `mvp/`; it does not authorize replacing the legacy root game, changing FK-MAP-021 geometry, migrating the renderer, or connecting unverified legacy saves.

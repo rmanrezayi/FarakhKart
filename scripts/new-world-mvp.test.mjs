@@ -1,0 +1,239 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import navigation from "../mvp/navigation.js";
+
+const html = readFileSync(new URL("../mvp/index.html", import.meta.url), "utf8");
+const svg = readFileSync(new URL("../mvp/world.svg", import.meta.url), "utf8");
+
+test("new world SVG keeps the approved 2:1 world plane", () => {
+  assert.match(svg, /width="4096" height="2048" viewBox="0 0 4096 2048"/);
+});
+
+test("new world SVG contains exactly four continents and eight islands", () => {
+  const ids = [...svg.matchAll(/data-id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(ids.filter((id) => id.startsWith("continent_")).length, 4);
+  assert.equal(ids.filter((id) => id.startsWith("island_arch_")).length, 8);
+  assert.equal(new Set(ids).size, 12);
+});
+
+test("MVP has all twelve selectable destinations and versioned local save", () => {
+  for (const id of [
+    "capital", "north_port", "southwest_port", "southeast_port",
+    "island_w1", "island_w2", "island_w3", "island_w4",
+    "island_e1", "island_e2", "island_e3", "island_e4"
+  ]) assert.match(html, new RegExp('id:"' + id + '"'));
+  assert.match(html, /fk_meridian_wego_v1/);
+  assert.match(html, /function resolveRound/);
+  assert.match(html, /function queueCard/);
+});
+
+test("MVP inline JavaScript parses without syntax errors", () => {
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1);
+  assert.doesNotThrow(() => new vm.Script(scripts[0][1], { filename: "mvp/index.html" }));
+});
+
+test("MVP references its colocated world map asset", () => {
+  assert.match(html, /src="\.\.\/mvp\/world\.svg"|src="\.\/world\.svg"/);
+});
+
+test("MVP exposes original command cards and map-target drag interaction", () => {
+  for (const cardName of ["اعزام اکتشاف", "خوانش ساحل", "کاروان پشتیبانی", "ساخت لنگرگاه"]) {
+    assert.ok(html.includes(cardName), "missing command card: " + cardName);
+  }
+  assert.match(html, /function queueCard/);
+  assert.match(html, /state\.orders\.push/);
+  assert.match(html, /dataTransfer\.setData/);
+  assert.match(html, /addEventListener\("drop"/);
+  assert.match(html, /fk_meridian_wego_v1/);
+});
+
+test("WEGO orders are queued before resolution and locked as a round", () => {
+  assert.match(html, /id="lockBtn"/);
+  assert.match(html, /id="queueList"/);
+  assert.match(html, /id="undoOrderBtn"/);
+  assert.ok(html.includes('undoOrderBtn").addEventListener("click"'));
+  assert.match(html, /state\.orders\.push/);
+  assert.ok(html.includes('$("lockBtn").addEventListener("click",resolveRound)'));
+  assert.match(html, /state\.orders=\[\]/);
+  assert.match(html, /state\.round\+\+/);
+  assert.match(html, /state\.command=2/);
+  assert.match(html, /resolutionOrder=playerOrders\.slice\(\)\.sort/);
+});
+
+test("WEGO prototype uses three resources and a bounded command allowance", () => {
+  assert.match(html, /materials:8,supplies:6,intel:0,command:2/);
+  assert.match(html, /state\.materials/);
+  assert.match(html, /state\.supplies/);
+  assert.match(html, /state\.intel/);
+  assert.match(html, /state\.orders\.length>=state\.command/);
+});
+
+test("arrival and ownership remain separate actions", () => {
+  assert.match(html, /state\.current=o\.targetId/);
+  assert.match(html, /state\.owned\.push\(here\)/);
+  assert.match(html, /if\(!state\.owned\.includes\(here\)/);
+});
+
+
+function parseMapGeometry() {
+  const polygons = [...svg.matchAll(/<polygon data-id="([^"]+)" points="([^"]+)"/g)].map((m) => ({
+    id: m[1],
+    points: m[2].trim().split(/\s+/).map((pair) => pair.split(",").map(Number))
+  }));
+  const locationBlock = html.slice(html.indexOf(" const locations=["), html.indexOf(" ];", html.indexOf(" const locations=[")) + 3);
+  const locations = [...locationBlock.matchAll(/\{id:"([^"]+)",name:"([^"]+)"[^}]*x:(\d+),y:(\d+),kind:"([^"]+)"\}/g)].map((m) => ({
+    id: m[1], x: Number(m[3]), y: Number(m[4])
+  }));
+  return { polygons, locations };
+}
+
+function pointInPolygon(point, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i], [xj, yj] = polygon[j];
+    if ((yi > point.y) !== (yj > point.y) &&
+      point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function polygonCentroid(points) {
+  let area = 0, x = 0, y = 0;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [x0, y0] = points[j], [x1, y1] = points[i];
+    const cross = x0 * y1 - x1 * y0;
+    area += cross; x += (x0 + x1) * cross; y += (y0 + y1) * cross;
+  }
+  return { x: x / (3 * area), y: y / (3 * area) };
+}
+
+function nearestCoastPoint(point, polygon) {
+  let best = null;
+  for (let i = 0; i < polygon.length; i++) {
+    const a = polygon[i], b = polygon[(i + 1) % polygon.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((point.x - a[0]) * dx + (point.y - a[1]) * dy) / (dx * dx + dy * dy)));
+    const candidate = { x: a[0] + t * dx, y: a[1] + t * dy };
+    const distance = Math.hypot(point.x - candidate.x, point.y - candidate.y);
+    if (!best || distance < best.distance) best = { ...candidate, distance };
+  }
+  return best;
+}
+
+test("all twelve strategic anchors are inside their intended land polygons", () => {
+  const { polygons, locations } = parseMapGeometry();
+  assert.equal(locations.length, 12);
+  for (const location of locations) {
+    const containing = polygons.filter((polygon) => pointInPolygon(location, polygon.points));
+    assert.equal(containing.length, 1, location.id + " must be inside exactly one land polygon");
+    const expected = location.id === "capital" ? "continent_nw"
+      : location.id === "north_port" ? "continent_ne"
+      : location.id === "southwest_port" ? "continent_sw"
+      : location.id === "southeast_port" ? "continent_se"
+      : "island_arch_" + location.id.replace("island_", "");
+    assert.equal(containing[0].id, expected, location.id + " is mapped to the intended polygon");
+  }
+});
+
+test("each strategic anchor has a candidate offshore approach point", () => {
+  const { polygons, locations } = parseMapGeometry();
+  for (const location of locations) {
+    const land = polygons.find((polygon) => pointInPolygon(location, polygon.points));
+    const center = polygonCentroid(land.points);
+    const coast = nearestCoastPoint(location, land.points);
+    const vx = coast.x - center.x, vy = coast.y - center.y;
+    const length = Math.hypot(vx, vy);
+    const approach = { x: coast.x + (vx / length) * 45, y: coast.y + (vy / length) * 45 };
+    assert.ok(!polygons.some((polygon) => pointInPolygon(approach, polygon.points)),
+      location.id + " offshore candidate must be outside all land polygons");
+  }
+});
+
+
+test("navigation exposes a safe offshore approach for every strategic site", () => {
+  for (const id of navigation.siteIds) {
+    const dock = navigation.dockFor(id);
+    assert.ok(dock && Number.isFinite(dock.x) && Number.isFinite(dock.y), id + " needs a valid offshore approach");
+  }
+});
+
+test("all strategic ports are connected by water-only navigable routes", () => {
+  for (const from of navigation.siteIds) {
+    for (const to of navigation.siteIds) {
+      if (from === to) continue;
+      const voyage = navigation.route(from, to);
+      assert.ok(voyage, from + " must have a sea route to " + to);
+      assert.ok(voyage.distance > 0);
+      assert.ok(voyage.points.length >= 4);
+      for (let i = 1; i < voyage.points.length - 2; i++) {
+        assert.ok(navigation.isNavigableSegment(voyage.points[i], voyage.points[i + 1]),
+          from + " -> " + to + " route segment must not cross land");
+      }
+    }
+  }
+});
+
+test("navigation rejects invalid and same-site voyages", () => {
+  assert.equal(navigation.route("unknown", "capital"), null);
+  assert.equal(navigation.route("capital", "capital"), null);
+});
+
+
+test("AI plans legal voyages and can expand to neutral sites", () => {
+  assert.match(html, /function planAiOrder\(\)/);
+  assert.match(html, /function resolveAiOrder\(order\)/);
+  assert.match(html, /action:"move",targetId:next\.id/);
+  assert.match(html, /action:"claim",targetId:ai\.current/);
+  assert.match(html, /ai\.owned\.push\(ai\.current\)/);
+  assert.match(html, /state\.owned\.includes\(order\.targetId\)/);
+  assert.match(html, /id="aiOwnedCount"/);
+});
+
+
+test("unexplored sites stay unnamed until survey or arrival reveals them", () => {
+  assert.match(html, /discovered:\["capital"\]/);
+  assert.match(html, /state\.discovered\.push\(o\.targetId\)/);
+  assert.match(html, /label=!known\?"؟":stale\?"≈":l\.name/);
+  assert.match(html, /known\?l\.name:"ساحل ناشناخته"/);
+  assert.match(html, /ai\.discovered\.push\(ai\.current\)/);
+  assert.match(html, /if\(!Array\.isArray\(state\.discovered\)\)/);
+});
+
+
+test("charted sites age into stale intel while current and owned sites stay fresh", () => {
+  assert.match(html, /chartedAt:\{capital:1\}/);
+  assert.match(html, /state\.round-\(state\.chartedAt\[l\.id\]\|\|0\)>=3/);
+  assert.match(html, /owned\?'پایگاه شما':stale\?'نیازمند بازبینی'/);
+  assert.match(html, /label=!known\?"؟":stale\?"≈":l\.name/);
+  assert.match(html, /state\.chartedAt\[o\.targetId\]=state\.round/);
+  assert.match(html, /state\.ai\.chartedAt/);
+});
+
+
+test("living world map includes shore shallows, vegetation, wildlife, clouds, and moving currents", () => {
+  for (const token of ['id="shoreGlow"', 'id="tree"', 'id="palm"', 'id="deer"', 'id="bird"', 'id="whale"', '<animateTransform', 'stroke="#9be6df"']) {
+    assert.ok(svg.includes(token), "world should include " + token);
+  }
+  assert.match(svg, /filter="url\(#shoreGlow\)"/);
+});
+
+test("game presentation is immersive and map-first rather than a dashboard page", () => {
+  assert.match(html, /\.map-shell\{position:fixed;inset:0/);
+  assert.match(html, /\.map-frame\{height:100dvh/);
+  assert.match(html, /\.deck-panel\{position:fixed/);
+  assert.match(html, /\.stats\{position:fixed/);
+  assert.match(html, /\.phase-panel\{position:fixed/);
+});
+
+
+test("map zoom uses two-pointer pinch and wheel focal zoom without plus/minus controls", () => {
+  assert.match(html, /activePointers=new Map\(\)/);
+  assert.match(html, /pointerCenter=\(\)=>/);
+  assert.match(html, /activePointers\.size===2/);
+  assert.match(html, /frame\.addEventListener\("wheel"/);
+  assert.match(html, /const next=Math\.max\(\.82,Math\.min\(3\.4/);
+  assert.doesNotMatch(html, /id="zoomIn"|id="zoomOut"/);
+});
