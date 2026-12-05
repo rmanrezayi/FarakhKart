@@ -53,7 +53,7 @@ test("WEGO orders are queued before resolution and locked as a round", () => {
   assert.match(html, /id="lockBtn"/);
   assert.match(html, /id="queueList"/);
   assert.match(html, /state\.orders\.push/);
-  assert.match(html, /$("lockBtn")\.addEventListener\("click",resolveRound\)/);
+  assert.ok(html.includes('$("lockBtn").addEventListener("click",resolveRound)'));
   assert.match(html, /state\.orders=\[\]/);
   assert.match(html, /state\.round\+\+/);
   assert.match(html, /state\.command=2/);
