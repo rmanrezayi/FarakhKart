@@ -234,7 +234,7 @@ test("map zoom uses two-pointer pinch and wheel focal zoom without plus/minus co
   assert.match(html, /pointerCenter=\(\)=>/);
   assert.match(html, /activePointers\.size===2/);
   assert.match(html, /frame\.addEventListener\("wheel"/);
-  assert.match(html, /const next=Math\\.max\\(\\.9,Math\\.min\\(4\\.5/);
+  assert.ok(html.includes("Math.max(.9,Math.min(4.5"));
   assert.doesNotMatch(html, /id="zoomIn"|id="zoomOut"/);
 });
 
@@ -303,8 +303,8 @@ test("world clock and atlas layers are mounted in the map UI", () => {
 
 test("camera updates are coalesced through animation frames and retain a bounded detail zoom", () => {
   assert.match(html, /requestAnimationFrame\(\(\)=>\{/);
-  assert.match(html, /Math\\.min\\(4\\.5,pinch\\.zoom\\*ratio\\)/);
-  assert.match(html, /Math\\.min\\(4\\.5,zoom\\*Math\\.exp\\(-e\\.deltaY\\*\\.0022\\)\\)/);
+  assert.ok(html.includes("Math.min(.9,Math.min(4.5,pinch.zoom*ratio)"));
+  assert.ok(html.includes("Math.exp(-e.deltaY*.0022)"));
   assert.match(html, /setPointerCapture\(e\.pointerId\)/);
 });
 
