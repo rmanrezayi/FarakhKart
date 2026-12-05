@@ -387,3 +387,24 @@ test("diplomatic statements require every named signatory before ratification", 
   const signed=politics.signStatement(doc.state,{documentId:doc.documentId,playerId:"b"});
   assert.equal(signed.statements[0].status,"ratified");
 });
+
+test("ratified city-transfer agreements can transfer a city without a war", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>a.neighbors.includes(c.id));
+  world=politics.join(world,{playerId:"buyer",displayName:"Buyer",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"seller",displayName:"Seller",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  const proposed=politics.proposeTreaty(world,{fromId:"seller",toId:"buyer",kind:"city_transfer",terms:[b.cities[0].id]});
+  world=politics.acceptTreaty(proposed.state,{treatyId:proposed.treatyId,playerId:"buyer"});
+  assert.equal(world.cities[b.cities[0].id].ownerId,"buyer");
+  assert.equal(world.players.seller.status,"eliminated");
+});
+
+test("active non-aggression pacts prevent war declarations", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>c.id!==a.id&&c.continent===a.continent);
+  world=politics.join(world,{playerId:"pactA",displayName:"A",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"pactB",displayName:"B",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  const proposed=politics.proposeTreaty(world,{fromId:"pactA",toId:"pactB",kind:"non_aggression",terms:["10 rounds"]});
+  world=politics.acceptTreaty(proposed.state,{treatyId:proposed.treatyId,playerId:"pactB"});
+  assert.throws(()=>politics.declareWar(world,{fromId:"pactA",toId:"pactB"}),/پیمان فعال/);
+});
