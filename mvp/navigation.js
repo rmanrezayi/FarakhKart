@@ -1,19 +1,287 @@
-(function(root,factory){const api=factory();if(typeof module!=="undefined"&&module.exports)module.exports=api;root.MeridianNavigation=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){
-"use strict";
-const POLYGONS=[{"id":"continent_nw","points":[[311,587],[312,523],[354,476],[382,432],[422,398],[455,346],[516,338],[573,309],[636,304],[702,274],[774,287],[844,297],[911,321],[956,283],[1014,296],[1071,309],[1116,347],[1175,375],[1202,433],[1235,481],[1254,536],[1296,588],[1300,640],[1350,670],[1405,715],[1450,770],[1490,820],[1550,850],[1600,900],[1630,950],[1620,980],[1575,1000],[1510,990],[1450,965],[1405,930],[1360,895],[1320,855],[1260,825],[1215,875],[1180,920],[1145,940],[1116,947],[1088,995],[1048,1033],[1035,1099],[979,1136],[932,1165],[876,1170],[815,1164],[774,1118],[745,1158],[705,1187],[645,1195],[602,1153],[566,1190],[516,1204],[465,1175],[448,1118],[415,1070],[396,1016],[354,963],[420,950],[500,930],[565,895],[590,850],[565,810],[510,790],[450,800],[395,830],[350,870],[332,839],[328,776],[290,731],[294,673],[295,628]]},{"id":"continent_ne","points":[[1949,934],[1908,896],[1870,850],[1825,805],[1795,760],[1810,720],[1880,715],[1944,671],[1996,637],[2026,590],[2074,559],[2110,511],[2167,497],[2219,459],[2277,434],[2331,388],[2375,410],[2420,470],[2480,515],[2550,530],[2610,510],[2660,465],[2705,420],[2744,390],[2744,365],[2808,356],[2879,357],[2933,403],[2994,424],[3042,465],[3102,489],[3136,543],[3180,586],[3214,637],[3260,682],[3261,746],[3257,804],[3230,856],[3271,894],[3277,950],[3306,985],[3323,1028],[3309,1076],[3261,1090],[3203,1086],[3152,1059],[3105,1092],[3040,1110],[2985,1078],[2925,1064],[2870,1090],[2825,1140],[2750,1150],[2690,1112],[2635,1070],[2575,1100],[2525,1160],[2450,1172],[2389,1156],[2339,1121],[2281,1107],[2246,1059],[2202,1025],[2167,981],[2143,1031],[2089,1043],[2050,1021],[2027,981],[1978,974]]},{"id":"continent_sw","points":[[366,1300],[400,1270],[450,1275],[503,1289],[553,1315],[612,1343],[635,1399],[670,1444],[678,1498],[691,1543],[657,1596],[640,1643],[641,1685],[671,1734],[648,1760],[653,1801],[632,1834],[675,1862],[684,1908],[721,1936],[747,1972],[732,2014],[682,2022],[632,2030],[579,2017],[521,2008],[480,1967],[434,1932],[400,1888],[344,1855],[335,1799],[320,1751],[340,1695],[329,1644],[298,1587],[253,1532],[240,1478],[227,1423],[263,1384],[270,1348],[300,1325],[324,1295]]},{"id":"continent_se","points":[[2779,1298],[2854,1280],[2922,1241],[2999,1259],[3075,1266],[3144,1301],[3218,1316],[3268,1373],[3325,1413],[3371,1466],[3442,1491],[3475,1559],[3518,1603],[3537,1663],[3526,1722],[3475,1756],[3428,1799],[3371,1828],[3310,1886],[3226,1890],[3157,1920],[3082,1921],[3003,1923],[2937,1880],[2871,1851],[2813,1807],[2742,1782],[2709,1714],[2675,1750],[2640,1820],[2600,1900],[2560,1930],[2540,1890],[2540,1830],[2560,1760],[2530,1700],[2505,1665],[2555,1635],[2630,1565],[2700,1535],[2760,1505],[2810,1470],[2840,1440],[2820,1405]]},{"id":"island_arch_w1","points":[[1014,1488],[1050,1471],[1093,1488],[1112,1530],[1081,1571],[1031,1561],[999,1522]]},{"id":"island_arch_w2","points":[[1277,1616],[1339,1597],[1405,1634],[1427,1706],[1367,1766],[1287,1738],[1245,1667]]},{"id":"island_arch_w3","points":[[1612,1823],[1645,1801],[1690,1813],[1714,1852],[1688,1897],[1637,1893],[1601,1858]]},{"id":"island_arch_w4","points":[[1954,1699],[2016,1676],[2083,1710],[2109,1781],[2052,1844],[1971,1820],[1925,1752]]},{"id":"island_arch_e1","points":[[2536,1424],[2590,1387],[2664,1404],[2706,1466],[2666,1541],[2581,1537],[2521,1482]]},{"id":"island_arch_e2","points":[[3617,1435],[3654,1421],[3695,1443],[3710,1486],[3675,1524],[3625,1508],[3598,1466]]},{"id":"island_arch_e3","points":[[3662,1761],[3697,1741],[3741,1755],[3764,1794],[3736,1838],[3685,1832],[3651,1796]]},{"id":"island_arch_e4","points":[[3868,1922],[3907,1912],[3946,1936],[3958,1980],[3920,2015],[3872,1997],[3848,1953]]}];
-const SITES=[{"id":"capital","x":850,"y":700},{"id":"north_port","x":2800,"y":800},{"id":"southwest_port","x":500,"y":1650},{"id":"southeast_port","x":3100,"y":1600},{"id":"island_w1","x":1052,"y":1520},{"id":"island_w2","x":1335,"y":1670},{"id":"island_w3","x":1652,"y":1850},{"id":"island_w4","x":2015,"y":1750},{"id":"island_e1","x":2610,"y":1460},{"id":"island_e2","x":3650,"y":1470},{"id":"island_e3","x":3705,"y":1790},{"id":"island_e4","x":3900,"y":1960}];
-const SIZE=48, COLS=Math.ceil(4096/SIZE), ROWS=Math.ceil(2048/SIZE);
-const pointIn=(p,poly)=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>p.y)!==(yj>p.y)&&p.x<(xj-xi)*(p.y-yi)/(yj-yi)+xi)inside=!inside;}return inside;};
-const landAt=p=>POLYGONS.some(poly=>pointIn(p,poly.points));
-const clear=(a,b)=>{const n=Math.max(2,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/12));for(let i=1;i<n;i++){const t=i/n;if(landAt({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}))return false;}return true;};
-function centroid(points){let area=0,x=0,y=0;for(let i=0,j=points.length-1;i<points.length;j=i++){const [x0,y0]=points[j],[x1,y1]=points[i],c=x0*y1-x1*y0;area+=c;x+=(x0+x1)*c;y+=(y0+y1)*c;}return{x:x/(3*area),y:y/(3*area)};}
-function coastDock(site){const poly=POLYGONS.find(p=>pointIn(site,p.points));if(!poly)return null;const center=centroid(poly.points);let best=null;for(let i=0;i<poly.points.length;i++){const a=poly.points[i],b=poly.points[(i+1)%poly.points.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((site.x-a[0])*dx+(site.y-a[1])*dy)/(dx*dx+dy*dy))),q={x:a[0]+t*dx,y:a[1]+t*dy},d=Math.hypot(site.x-q.x,site.y-q.y);if(!best||d<best.d)best={...q,d};}const vx=best.x-center.x,vy=best.y-center.y,n=Math.hypot(vx,vy)||1;for(const offset of [48,64,80,100,130,165]){const p={x:Math.round(best.x+vx/n*offset),y:Math.round(best.y+vy/n*offset)};if(!landAt(p))return p;}return null;}
-const DOCKS=Object.fromEntries(SITES.map(s=>[s.id,coastDock(s)]));
-const water=new Uint8Array(COLS*ROWS);
-for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const p={x:x*SIZE+SIZE/2,y:y*SIZE+SIZE/2};if(!landAt(p))water[y*COLS+x]=1;}
-function nearestCell(p){let best=-1,score=Infinity;const cx=Math.floor(p.x/SIZE),cy=Math.floor(p.y/SIZE);for(let r=0;r<=5;r++)for(let y=Math.max(0,cy-r);y<=Math.min(ROWS-1,cy+r);y++)for(let x=Math.max(0,cx-r);x<=Math.min(COLS-1,cx+r);x++){const id=y*COLS+x;if(!water[id])continue;const q={x:x*SIZE+SIZE/2,y:y*SIZE+SIZE/2},d=Math.hypot(q.x-p.x,q.y-p.y);if(d<score&&clear(p,q)){score=d;best=id;}}return best;}
-const DELTAS=[[-1,0],[1,0],[0,-1],[0,1]];
-function route(fromId,toId){const a=SITES.find(s=>s.id===fromId),b=SITES.find(s=>s.id===toId),da=DOCKS[fromId],db=DOCKS[toId];if(!a||!b||!da||!db||fromId===toId)return null;const start=nearestCell(da),goal=nearestCell(db);if(start<0||goal<0)return null;const prev=new Int32Array(COLS*ROWS);prev.fill(-2);prev[start]=-1;const queue=new Int32Array(COLS*ROWS);let head=0,tail=0;queue[tail++]=start;while(head<tail&&prev[goal]===-2){const id=queue[head++],x=id%COLS,y=Math.floor(id/COLS);for(const [dx,dy] of DELTAS){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;const ni=ny*COLS+nx;if(!water[ni]||prev[ni]!==-2)continue;const p={x:x*SIZE+SIZE/2,y:y*SIZE+SIZE/2},q={x:nx*SIZE+SIZE/2,y:ny*SIZE+SIZE/2};if(!clear(p,q))continue;prev[ni]=id;queue[tail++]=ni;}}
-if(prev[goal]===-2)return null;const cells=[];for(let id=goal;id!==-1;id=prev[id])cells.push({x:id%COLS*SIZE+SIZE/2,y:Math.floor(id/COLS)*SIZE+SIZE/2});cells.reverse();const points=[{x:a.x,y:a.y},da,...cells,db,{x:b.x,y:b.y}];const compact=[];for(const p of points){const n=compact.length;if(n>=2){const u=compact[n-2],v=compact[n-1],cross=(v.x-u.x)*(p.y-v.y)-(v.y-u.y)*(p.x-v.x);if(Math.abs(cross)<1){compact[n-1]=p;continue;}}compact.push(p);}let distance=0;for(let i=1;i<compact.length;i++)distance+=Math.hypot(compact[i].x-compact[i-1].x,compact[i].y-compact[i-1].y);return{points:compact,distance:Math.round(distance),cells:cells.length};}
-return{route,dockFor:id=>DOCKS[id]||null,siteIds:SITES.map(s=>s.id),isNavigableSegment:clear,grid:{size:SIZE,cols:COLS,rows:ROWS}};
+(function(root, factory){
+  const api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.MeridianNavigation = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function(){
+  "use strict";
+  const WORLD = (typeof window !== "undefined" && window.MERIDIAN_WORLD) ? window.MERIDIAN_WORLD : null;
+  const W = WORLD ? WORLD.width : 4096;
+  const H = WORLD ? WORLD.height : 2048;
+  const POLYGONS = WORLD ? WORLD.landPolygons : [];
+  const COUNTRIES = WORLD ? WORLD.countries : [];
+  const COUNTRY_BY_ID = new Map(COUNTRIES.map(c => [c.id, c]));
+
+  const SIZE = 32;
+  const COLS = Math.ceil(W / SIZE);
+  const ROWS = Math.ceil(H / SIZE);
+
+  function pointIn(px, py, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], yi = poly[i][1];
+      const xj = poly[j][0], yj = poly[j][1];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  function landAt(x, y) {
+    if (x < 0 || x > W || y < 0 || y > H) return true;
+    for (let i = 0; i < POLYGONS.length; i++) {
+      if (pointIn(x, y, POLYGONS[i].points)) return true;
+    }
+    return false;
+  }
+
+  const water = new Uint8Array(COLS * ROWS);
+  const costPenalty = new Float32Array(COLS * ROWS);
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const cx = x * SIZE + SIZE * 0.5, cy = y * SIZE + SIZE * 0.5;
+      if (!landAt(cx, cy)) water[y * COLS + x] = 1;
+    }
+  }
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const idx = y * COLS + x;
+      if (!water[idx]) continue;
+      let nearLand = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS || !water[ny * COLS + nx]) nearLand++;
+        }
+      }
+      costPenalty[idx] = nearLand > 0 ? 1.55 : 1.0;
+    }
+  }
+
+  function clearWaterSegment(a, b, step = 10) {
+    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    const n = Math.max(2, Math.ceil(dist / step));
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      if (landAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return false;
+    }
+    return true;
+  }
+
+  const dockCache = new Map();
+  function dockForCountry(countryId) {
+    if (dockCache.has(countryId)) return dockCache.get(countryId);
+    const c = COUNTRY_BY_ID.get(countryId);
+    if (!c) return null;
+    const dock = findNearestWaterPoint(c.x, c.y, 460);
+    dockCache.set(countryId, dock);
+    return dock;
+  }
+
+  function findNearestWaterPoint(sx, sy, maxRadius = 460) {
+    if (!landAt(sx, sy)) return { x: sx, y: sy };
+    for (let r = 20; r <= maxRadius; r += 16) {
+      const steps = Math.max(12, Math.round((2 * Math.PI * r) / 28));
+      let best = null, bestScore = Infinity;
+      for (let k = 0; k < steps; k++) {
+        const ang = (k / steps) * Math.PI * 2;
+        const px = sx + Math.cos(ang) * r, py = sy + Math.sin(ang) * r;
+        if (px < 16 || px > W - 16 || py < 16 || py > H - 16) continue;
+        if (!landAt(px, py)) {
+          const openBonus = (!landAt(px + 14, py) && !landAt(px - 14, py) && !landAt(px, py + 14) && !landAt(px, py - 14)) ? 0 : 14;
+          const sc = r + openBonus;
+          if (sc < bestScore) { bestScore = sc; best = { x: Math.round(px), y: Math.round(py) }; }
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+
+  function nearestWaterCell(p) {
+    const cx = Math.floor(p.x / SIZE), cy = Math.floor(p.y / SIZE);
+    let best = -1, bestD = Infinity;
+    for (let r = 0; r <= 6; r++) {
+      for (let y = Math.max(0, cy - r); y <= Math.min(ROWS - 1, cy + r); y++) {
+        for (let x = Math.max(0, cx - r); x <= Math.min(COLS - 1, cx + r); x++) {
+          const id = y * COLS + x;
+          if (!water[id]) continue;
+          const q = { x: x * SIZE + SIZE * 0.5, y: y * SIZE + SIZE * 0.5 };
+          const d = Math.hypot(q.x - p.x, q.y - p.y);
+          if (d < bestD && clearWaterSegment(p, q, 10)) { bestD = d; best = id; }
+        }
+      }
+      if (best >= 0) return best;
+    }
+    return best;
+  }
+
+  function smoothCurve(pts, samplesPerSeg = 6) {
+    if (pts.length <= 2) return pts;
+    const out = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const segDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const steps = Math.max(2, Math.min(samplesPerSeg, Math.ceil(segDist / 65)));
+      let segOk = true;
+      const cand = [];
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps, t2 = t * t, t3 = t2 * t;
+        const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+        const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+        if (i > 0 && i < pts.length - 2 && landAt(x, y)) { segOk = false; break; }
+        cand.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
+      }
+      if (segOk) out.push(...cand);
+      else out.push(p2);
+    }
+    return out;
+  }
+
+  function aStarWater(startCell, goalCell) {
+    const N = COLS * ROWS;
+    const gScore = new Float32Array(N); gScore.fill(1e9);
+    const parent = new Int32Array(N); parent.fill(-1);
+    const closed = new Uint8Array(N);
+    const gx = goalCell % COLS, gy = Math.floor(goalCell / COLS);
+    const heapNodes = [startCell], heapF = [0];
+    gScore[startCell] = 0;
+
+    const push = (node, f) => {
+      let i = heapNodes.length;
+      heapNodes.push(node); heapF.push(f);
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heapF[p] <= heapF[i]) break;
+        const tn = heapNodes[p]; heapNodes[p] = heapNodes[i]; heapNodes[i] = tn;
+        const tf = heapF[p]; heapF[p] = heapF[i]; heapF[i] = tf;
+        i = p;
+      }
+    };
+    const pop = () => {
+      const top = heapNodes[0];
+      const lastN = heapNodes.pop(), lastF = heapF.pop();
+      if (heapNodes.length) {
+        heapNodes[0] = lastN; heapF[0] = lastF;
+        let i = 0, len = heapNodes.length;
+        while (true) {
+          let l = i * 2 + 1, r = l + 1, sm = i;
+          if (l < len && heapF[l] < heapF[sm]) sm = l;
+          if (r < len && heapF[r] < heapF[sm]) sm = r;
+          if (sm === i) break;
+          const tn = heapNodes[sm]; heapNodes[sm] = heapNodes[i]; heapNodes[i] = tn;
+          const tf = heapF[sm]; heapF[sm] = heapF[i]; heapF[i] = tf;
+          i = sm;
+        }
+      }
+      return top;
+    };
+
+    const DIRS = [[-1,0,1],[1,0,1],[0,-1,1],[0,1,1],[-1,-1,1.4142],[1,-1,1.4142],[-1,1,1.4142],[1,1,1.4142]];
+    while (heapNodes.length) {
+      const cur = pop();
+      if (cur === goalCell) break;
+      if (closed[cur]) continue;
+      closed[cur] = 1;
+      const cx = cur % COLS, cy = Math.floor(cur / COLS), baseG = gScore[cur];
+      for (let d = 0; d < 8; d++) {
+        const dx = DIRS[d][0], dy = DIRS[d][1], stepC = DIRS[d][2];
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+        const ni = ny * COLS + nx;
+        if (!water[ni] || closed[ni]) continue;
+        if (dx !== 0 && dy !== 0 && (!water[cy * COLS + nx] || !water[ny * COLS + cx])) continue;
+        const ng = baseG + stepC * costPenalty[ni];
+        if (ng < gScore[ni]) { gScore[ni] = ng; parent[ni] = cur; push(ni, ng + Math.hypot(nx - gx, ny - gy)); }
+      }
+    }
+    if (parent[goalCell] === -1 && startCell !== goalCell) return null;
+    const raw = [];
+    for (let cur = goalCell; cur !== -1; cur = parent[cur]) {
+      raw.push({ x: (cur % COLS) * SIZE + SIZE * 0.5, y: Math.floor(cur / COLS) * SIZE + SIZE * 0.5 });
+      if (cur === startCell) break;
+    }
+    raw.reverse();
+    return raw;
+  }
+
+  function stringPull(pts) {
+    if (pts.length <= 2) return pts;
+    const out = [pts[0]];
+    let i = 0;
+    while (i < pts.length - 1) {
+      let best = i + 1;
+      for (let j = pts.length - 1; j > i + 1; j--) {
+        if (clearWaterSegment(pts[i], pts[j], 10)) { best = j; break; }
+      }
+      out.push(pts[best]);
+      i = best;
+    }
+    return out;
+  }
+
+  function routeSeaPoints(fromPt, toPt) {
+    const da = findNearestWaterPoint(fromPt.x, fromPt.y, 460);
+    const db = findNearestWaterPoint(toPt.x, toPt.y, 460);
+    if (!da || !db) return null;
+    let waterPts;
+    if (clearWaterSegment(da, db, 12)) waterPts = [da, db];
+    else {
+      const sc = nearestWaterCell(da), gc = nearestWaterCell(db);
+      if (sc < 0 || gc < 0) return null;
+      const raw = aStarWater(sc, gc);
+      if (!raw) return null;
+      waterPts = stringPull([da, ...raw, db]);
+    }
+    const smoothed = smoothCurve(waterPts, 6);
+    let distance = 0;
+    for (let i = 1; i < smoothed.length; i++) distance += Math.hypot(smoothed[i].x - smoothed[i - 1].x, smoothed[i].y - smoothed[i - 1].y);
+    return { points: smoothed, distance: Math.round(distance), kind: "sea" };
+  }
+
+  const routeCache = new Map();
+  function route(fromId, toId) {
+    if (fromId === toId) return null;
+    const key = fromId + ">" + toId;
+    if (routeCache.has(key)) return routeCache.get(key);
+    const a = COUNTRY_BY_ID.get(fromId), b = COUNTRY_BY_ID.get(toId);
+    if (!a || !b) return null;
+    const res = routeSeaPoints({ x: a.x, y: a.y }, { x: b.x, y: b.y });
+    if (res) routeCache.set(key, res);
+    return res;
+  }
+
+  function routeLand(fromId, toId) {
+    if (fromId === toId) return null;
+    const a = COUNTRY_BY_ID.get(fromId), b = COUNTRY_BY_ID.get(toId);
+    if (!a || !b || a.isIsland || b.isIsland || a.continent !== b.continent) return null;
+    const distMap = new Map([[fromId, 0]]), prev = new Map(), open = [fromId], visited = new Set();
+    while (open.length) {
+      open.sort((u, v) => (distMap.get(u) + Math.hypot(COUNTRY_BY_ID.get(u).x - b.x, COUNTRY_BY_ID.get(u).y - b.y))
+        - (distMap.get(v) + Math.hypot(COUNTRY_BY_ID.get(v).x - b.x, COUNTRY_BY_ID.get(v).y - b.y)));
+      const curId = open.shift();
+      if (curId === toId) break;
+      if (visited.has(curId)) continue;
+      visited.add(curId);
+      const cur = COUNTRY_BY_ID.get(curId), baseD = distMap.get(curId);
+      for (const nid of (cur.neighbors || [])) {
+        if (visited.has(nid)) continue;
+        const nb = COUNTRY_BY_ID.get(nid);
+        if (!nb) continue;
+        const nd = baseD + Math.hypot(nb.x - cur.x, nb.y - cur.y);
+        if (!distMap.has(nid) || nd < distMap.get(nid)) { distMap.set(nid, nd); prev.set(nid, curId); open.push(nid); }
+      }
+    }
+    if (!prev.has(toId)) return null;
+    const chain = [];
+    for (let cur = toId; cur; cur = prev.get(cur)) {
+      const c = COUNTRY_BY_ID.get(cur);
+      chain.push({ x: c.x, y: c.y, id: c.id });
+      if (cur === fromId) break;
+    }
+    chain.reverse();
+    let total = 0;
+    for (let i = 1; i < chain.length; i++) total += Math.hypot(chain[i].x - chain[i - 1].x, chain[i].y - chain[i - 1].y);
+    return { points: chain, distance: Math.round(total), kind: "land", hops: chain.length - 1 };
+  }
+
+  return { route, routeSeaPoints, routeLand, dockFor: dockForCountry, findNearestWaterPoint, isLandPoint: landAt, isNavigableSegment: clearWaterSegment, landPolygons: POLYGONS, grid: { size: SIZE, cols: COLS, rows: ROWS } };
 });

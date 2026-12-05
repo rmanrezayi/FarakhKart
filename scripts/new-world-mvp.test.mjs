@@ -234,6 +234,263 @@ test("map zoom uses two-pointer pinch and wheel focal zoom without plus/minus co
   assert.match(html, /pointerCenter=\(\)=>/);
   assert.match(html, /activePointers\.size===2/);
   assert.match(html, /frame\.addEventListener\("wheel"/);
-  assert.match(html, /const next=Math\.max\(\.82,Math\.min\(3\.4/);
+  assert.ok(html.includes("Math.max(.9,Math.min(4.5"));
   assert.doesNotMatch(html, /id="zoomIn"|id="zoomOut"/);
+});
+
+const atlasSource = readFileSync(new URL("../mvp/world-atlas.js", import.meta.url), "utf8");
+const atlasSandbox = { window: {}, document: { getElementById: () => null }, ResizeObserver: undefined, MutationObserver: undefined };
+vm.runInNewContext(atlasSource, atlasSandbox);
+const atlas = atlasSandbox.window.MeridianAtlas;
+
+test("expanded world atlas preserves all four continents and original founding realms", () => {
+  assert.equal(atlas.countries.length, 200);
+  assert.equal(new Set(atlas.countries.map(c => c.continent)).size, 4);
+  assert.equal(atlas.cities.length, 600);
+  assert.ok(["vaelor","orsai","kharad","edras","merovar","sahrin","talar","namar","veyra","iskala","arveth","solkar"].every(id => atlas.countries.some(c => c.id === id)));
+  assert.ok(atlas.countries.every(c => c.biome && c.climate && c.cities.length === 3));
+  assert.ok(atlas.relief.some(r => r.kind === "ridge"));
+  assert.ok(atlas.relief.some(r => r.kind === "river"));
+});
+
+test("world clock uses longitude-based local solar time against a stable UTC reference", () => {
+  assert.equal(atlas.longitudeAt(0), -180);
+  assert.equal(atlas.longitudeAt(2048), 0);
+  assert.equal(atlas.longitudeAt(4096), 180);
+  const west = atlas.solarTime(0, 720);
+  const center = atlas.solarTime(2048, 720);
+  const east = atlas.solarTime(4096, 720);
+  assert.equal(west.hour, 0);
+  assert.equal(center.hour, 12);
+  assert.equal(east.hour, 0);
+  assert.equal(west.day, 1);
+  assert.equal(east.day, 2);
+  assert.equal(west.minute, 0);
+  assert.equal(atlas.latitudeAt(1024), 0);
+});
+
+test("apparent solar clock corrects longitude time with the equation of time", () => {
+  for (const day of [1, 80, 172, 266, 355]) {
+    const correction = atlas.equationOfTime(day);
+    assert.ok(correction > -20 && correction < 20, "equation of time remains within physical bounds");
+  }
+  const mean = atlas.solarTime(2048, 720);
+  const apparent = atlas.apparentSolarTime(2048, 720, 172);
+  assert.equal(mean.hour, 12);
+  assert.ok(apparent.equationOfTimeMinutes !== 0);
+  assert.equal(atlas.apparentSolarTime(0, 720, 80).longitude, -180);
+});
+
+test("latitude drives seasonal daylight while the equator stays near twelve hours", () => {
+  const equator = atlas.seasonalDaylight(1024, 172);
+  const northPole = atlas.seasonalDaylight(0, 172);
+  const southPole = atlas.seasonalDaylight(2048, 172);
+  assert.ok(Math.abs(equator.hours - 12) < 0.1);
+  assert.equal(northPole.polarDay, true);
+  assert.equal(southPole.polarNight, true);
+  assert.equal(atlas.seasonalDaylight(1024, 172).latitude, 0);
+});
+
+test("world clock and atlas layers are mounted in the map UI", () => {
+  assert.match(html, /id="worldClock"/);
+  assert.match(html, /id="atlasBorders"/);
+  assert.match(html, /id="atlasLabels"/);
+  assert.match(html, /id="atlasCities"/);
+  assert.match(html, /id="atlasRelief"/);
+  assert.match(html, /world-atlas\.js/);
+  assert.match(html, /atlas-detail/);
+});
+
+test("camera updates are coalesced through animation frames and retain a bounded detail zoom", () => {
+  assert.match(html, /requestAnimationFrame\(\(\)=>\{/);
+  assert.ok(html.includes("Math.min(4.5,pinch.zoom*ratio)"));
+  assert.ok(html.includes("Math.exp(-e.deltaY*.0022)"));
+  assert.match(html, /setPointerCapture\(e\.pointerId\)/);
+});
+
+test("atlas cities remain inside their assigned continent landmasses", () => {
+  const { polygons } = parseMapGeometry();
+  for (const country of atlas.countries) {
+    const land = polygons.find(p => p.id === country.continent);
+    assert.ok(land, country.id + " must reference a real continent");
+    for (const city of country.cities) {
+      assert.ok(pointInPolygon(city, land.points), city.id + " must be on its assigned continent");
+    }
+  }
+});
+
+const empireSource = readFileSync(new URL("../mvp/empire-atlas.js", import.meta.url), "utf8");
+const empireSandbox = {
+  window: { MeridianAtlas: atlas },
+  document: {
+    getElementById: () => null,
+    createElement: () => ({}),
+    head: { appendChild: () => {} },
+    dispatchEvent: () => {}
+  },
+  CustomEvent: function(name, options) { this.type = name; this.detail = options?.detail; },
+  ResizeObserver: undefined,
+  MutationObserver: undefined
+};
+vm.runInNewContext(empireSource, empireSandbox);
+const empire = empireSandbox.window.MeridianEmpire;
+
+test("world atlas expands to 200 original countries and 600 settlements", () => {
+  assert.equal(empire.countries.length, 200);
+  assert.equal(empire.cities.length, 600);
+  assert.equal(new Set(empire.countries.map(c => c.id)).size, 200);
+  assert.equal(new Set(empire.countries.map(c => c.name)).size, 200);
+  for (const continent of empire.continents) {
+    assert.equal(empire.countries.filter(c => c.continent === continent.id).length, 50);
+  }
+  assert.ok(empire.countries.every(c => c.ethnicity && c.ethnicities.length === 3 && c.language && c.government && c.resources.length));
+  assert.equal(new Set(empire.cities.map(c => c.id)).size, 600);
+  assert.ok(empire.countries.every(c => c.neighbors.length >= 1));
+});
+
+test("country borders define symmetric land neighbors and narrow settlement border crossings", () => {
+  const byId=new Map(empire.countries.map(c=>[c.id,c]));
+  for(const country of empire.countries){
+    assert.ok(country.neighbors.length>0,country.id+" must share at least one real border");
+    for(const neighborId of country.neighbors){
+      const neighbor=byId.get(neighborId);
+      assert.ok(neighbor,"neighbor must exist");
+      assert.equal(neighbor.continent,country.continent,"land neighbors must share a continent");
+      assert.ok(neighbor.neighbors.includes(country.id),"country adjacency must be symmetric");
+    }
+    for(const city of country.cities){
+      assert.ok(city.neighbors.includes(country.cities.find(x=>x.id!==city.id).id),"local settlements must connect");
+      const crossBorder=city.neighbors.map(id=>empire.cities.find(x=>x.id===id)).filter(x=>x&&x.countryId!==country.id);
+      assert.ok(crossBorder.length<=country.neighbors.length,"a settlement may only cross borders to actual neighboring realms");
+      assert.ok(crossBorder.every(x=>country.neighbors.includes(x.countryId)),"settlement links must follow shared national borders");
+    }
+  }
+});
+
+test("200 country Voronoi territories are clipped to their continent coast polygons", () => {
+  const { polygons } = parseMapGeometry();
+  for (const country of empire.countries) {
+    const land = polygons.find(p => p.id === country.continent);
+    assert.ok(land, country.id + " must belong to a real continent");
+    assert.ok(country.polygon.split(" ").length >= 3, country.id + " must have a territory polygon");
+    assert.ok(pointInPolygon(country.center, land.points), country.id + " must be located on its continent");
+    assert.ok(pointInPolygon(country.center, country.polygon.split(" ").map(v => v.split(",").map(Number))), country.id + " seed must lie in its clipped country cell");
+  }
+});
+
+const politicsSource = readFileSync(new URL("../mvp/world-politics.js", import.meta.url), "utf8");
+const politicsSandbox = { window: {} };
+vm.runInNewContext(politicsSource, politicsSandbox);
+const politics = politicsSandbox.window.MeridianPolitics;
+
+test("political engine supports country-city-ethnicity onboarding and multiple city starts", () => {
+  let world = politics.createWorld(empire);
+  const c1 = empire.countries[0], c2 = empire.countries.find(c => c.id !== c1.id && c.continent === c1.continent);
+  world = politics.join(world, {playerId:"p1",displayName:"Player One",polityName:"Crown One",continent:c1.continent,countryId:c1.id,cityId:c1.cities[0].id,ethnicity:c1.ethnicity});
+  world = politics.join(world, {playerId:"p2",displayName:"Player Two",polityName:"Crown Two",continent:c1.continent,countryId:c1.id,cityId:c1.cities[1].id,ethnicity:c1.ethnicities[1]});
+  assert.equal(world.players.p1.status,"active");
+  assert.equal(world.players.p2.status,"active");
+  assert.equal(world.cities[c1.cities[0].id].ownerId,"p1");
+  assert.equal(world.cities[c1.cities[1].id].ownerId,"p2");
+});
+
+test("political ownership produces a render-ready map state for borders, names, and city markers", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>c.id!==a.id&&c.continent===a.continent);
+  world=politics.join(world,{playerId:"atlas-owner",displayName:"Atlas Owner",polityName:"Copper League",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  const view=empire.politicalView(world);
+  const controlled=view.countries.find(c=>c.id===a.id);
+  const independent=view.countries.find(c=>c.id===b.id);
+  assert.equal(view.revision,world.revision);
+  assert.equal(controlled.name,"Copper League");
+  assert.equal(controlled.controllerId,"atlas-owner");
+  assert.equal(controlled.status,"controlled");
+  assert.equal(controlled.occupiedCities,1);
+  assert.match(controlled.color,/^hsl\(/);
+  assert.equal(controlled.cities.find(c=>c.id===a.cities[0].id).ownerId,"atlas-owner");
+  assert.equal(independent.name,b.name);
+  assert.equal(independent.status,"independent");
+  assert.equal(view.players[0].name,"Copper League");
+});
+
+test("alliances require both signatures and block direct war between allies", () => {
+  let world = politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>c.id!==a.id&&c.continent===a.continent);
+  world=politics.join(world,{playerId:"a",displayName:"A",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"b",displayName:"B",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  const proposed=politics.createAlliance(world,{fromId:"a",toId:"b",name:"Pact of Rivers",terms:["mutual defence"]});
+  world=politics.acceptTreaty(proposed.state,{treatyId:proposed.treatyId,playerId:"b"});
+  assert.equal(world.alliances.length,1);
+  assert.throws(()=>politics.declareWar(world,{fromId:"a",toId:"b"}),/پیمان فعال/);
+});
+
+test("city conquest transfers ownership and eliminates a player after their last city is lost", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0];
+  const startCity=a.cities.find(city=>city.neighbors.some(id=>empire.cities.find(other=>other.id===id)?.countryId!==a.id));
+  assert.ok(startCity,"a settlement on a real border gate is required");
+  const targetId=startCity.neighbors.find(id=>empire.cities.find(other=>other.id===id)?.countryId!==a.id);
+  const targetCity=empire.cities.find(city=>city.id===targetId);
+  const b=empire.countries.find(country=>country.id===targetCity.countryId);
+  world=politics.join(world,{playerId:"attacker",displayName:"A",continent:a.continent,countryId:a.id,cityId:startCity.id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"defender",displayName:"B",continent:b.continent,countryId:b.id,cityId:targetCity.id,ethnicity:b.ethnicity});
+  world=politics.declareWar(world,{fromId:"attacker",toId:"defender"});
+  const result=politics.conquerCity(world,{attackerId:"attacker",cityId:targetCity.id});
+  assert.equal(result.state.cities[targetCity.id].ownerId,"attacker");
+  assert.equal(result.eliminated,true);
+  assert.equal(result.state.players.defender.status,"eliminated");
+});
+
+test("diplomatic statements require every named signatory before ratification", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>c.id!==a.id&&c.continent===a.continent);
+  world=politics.join(world,{playerId:"a",displayName:"A",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"b",displayName:"B",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  const doc=politics.createStatement(world,{authorId:"a",signatories:["a","b"],title:"Treaty",body:"Terms agreed",kind:"treaty"});
+  assert.equal(doc.state.statements[0].status,"awaiting_signatures");
+  const signed=politics.signStatement(doc.state,{documentId:doc.documentId,playerId:"b"});
+  assert.equal(signed.statements[0].status,"ratified");
+});
+
+test("ratified city-transfer agreements can transfer a city without a war", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>a.neighbors.includes(c.id));
+  world=politics.join(world,{playerId:"buyer",displayName:"Buyer",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"seller",displayName:"Seller",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  const proposed=politics.proposeTreaty(world,{fromId:"seller",toId:"buyer",kind:"city_transfer",terms:[b.cities[0].id]});
+  world=politics.acceptTreaty(proposed.state,{treatyId:proposed.treatyId,playerId:"buyer"});
+  assert.equal(world.cities[b.cities[0].id].ownerId,"buyer");
+  assert.equal(world.players.seller.status,"eliminated");
+});
+
+test("active non-aggression pacts prevent war declarations", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>c.id!==a.id&&c.continent===a.continent);
+  world=politics.join(world,{playerId:"pactA",displayName:"A",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"pactB",displayName:"B",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  const proposed=politics.proposeTreaty(world,{fromId:"pactA",toId:"pactB",kind:"non_aggression",terms:["10 rounds"]});
+  world=politics.acceptTreaty(proposed.state,{treatyId:proposed.treatyId,playerId:"pactB"});
+  assert.throws(()=>politics.declareWar(world,{fromId:"pactA",toId:"pactB"}),/پیمان فعال/);
+});
+
+
+test("3D preview uses the same authoritative four-continent, eight-island coastlines", () => {
+  const immersive = readFileSync(new URL("../mvp/immersive-lab.html", import.meta.url), "utf8");
+  assert.equal(navigation.landPolygons.length, 12);
+  assert.equal(navigation.landPolygons.filter((p) => p.id.startsWith("continent_")).length, 4);
+  assert.equal(navigation.landPolygons.filter((p) => p.id.startsWith("island_arch_")).length, 8);
+  assert.ok(navigation.landPolygons.every((p) => p.points.length >= 7));
+  assert.match(immersive, /src="\.\/navigation\.js"/);
+  assert.match(immersive, /window\.MeridianNavigation/);
+  assert.match(immersive, /triangulatePolygon/);
+  assert.doesNotMatch(immersive, /landShapes/);
+});
+
+test("3D preview JavaScript parses and has a graceful fallback", () => {
+  const immersive = readFileSync(new URL("../mvp/immersive-lab.html", import.meta.url), "utf8");
+  const scripts = [...immersive.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1);
+  assert.doesNotThrow(() => new vm.Script(scripts[0][1], { filename: "mvp/immersive-lab.html" }));
+  assert.match(immersive, /3D ENGINE UNAVAILABLE/);
+  assert.match(immersive, /3D IS TAKING TOO LONG/);
 });
