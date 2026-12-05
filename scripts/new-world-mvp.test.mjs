@@ -346,7 +346,7 @@ test("political engine supports country-city-ethnicity onboarding and multiple c
   let world = politics.createWorld(empire);
   const c1 = empire.countries[0], c2 = empire.countries.find(c => c.id !== c1.id && c.continent === c1.continent);
   world = politics.join(world, {playerId:"p1",displayName:"Player One",polityName:"Crown One",continent:c1.continent,countryId:c1.id,cityId:c1.cities[0].id,ethnicity:c1.ethnicity});
-  world = politics.join(world, {playerId:"p2",displayName:"Player Two",polityName:"Crown Two",continent:c1.continent,countryId:c1.id,cityId:c1.cities[1].id,ethnicity:c1.ethnicity+"-branch"});
+  world = politics.join(world, {playerId:"p2",displayName:"Player Two",polityName:"Crown Two",continent:c1.continent,countryId:c1.id,cityId:c1.cities[1].id,ethnicity:c1.ethnicities[1]});
   assert.equal(world.players.p1.status,"active");
   assert.equal(world.players.p2.status,"active");
   assert.equal(world.cities[c1.cities[0].id].ownerId,"p1");
