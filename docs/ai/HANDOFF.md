@@ -32,5 +32,8 @@ An isolated playable new-world MVP has been added under `mvp/` using the approve
 4. Ask for independent visual review only after a stable preview is available.
 5. Keep the MVP isolated until its gameplay loop and location/dock anchors are reviewed; do not merge without user approval.
 
+## Exact next action
+Publish and browser-check the live MVP preview, then refine only gameplay-blocking issues.
+
 ## User decision required
 No new access is currently required if the existing GitHub and Render connections remain active. A user review is needed before merging or integrating this MVP into the legacy game.
