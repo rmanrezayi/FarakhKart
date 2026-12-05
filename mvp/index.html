@@ -11,7 +11,7 @@
 button{font:inherit;cursor:pointer}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(12px,3vw,34px);border-bottom:1px solid #ffffff16;background:#061827d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
 .brand{font-weight:900;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:3px}.top-actions{display:flex;gap:8px;align-items:center}.ghost,.primary,.secondary{border:1px solid var(--line);border-radius:11px;padding:9px 13px;color:#eaf4f8;background:#102e43}.primary{background:linear-gradient(135deg,#d9ad4f,#f4d58c);color:#1b2630;border:0;font-weight:900}.primary:disabled{opacity:.4;cursor:not-allowed}
 main{width:min(1500px,100%);margin:auto;padding:16px clamp(10px,2vw,24px) 28px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat,.panel{background:linear-gradient(145deg,#102d42eF,#0a2133f5);border:1px solid #ffffff17;border-radius:15px;box-shadow:0 12px 30px #0002}.stat{padding:10px 13px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{display:block;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
-.map-shell{position:relative;border:1px solid #5b91a45a;border-radius:18px;overflow:hidden;background:#08263c;box-shadow:0 18px 50px #0005}.map-topline{position:absolute;z-index:3;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.map-chip{background:#071b2bdc;border:1px solid #8cc9d044;border-radius:999px;padding:7px 11px;font-size:11px;color:#d9edf2;backdrop-filter:blur(8px)}.zoom-tools{display:flex;gap:6px;pointer-events:auto}.zoom-tools button{width:34px;height:34px;border-radius:10px;border:1px solid #8cc9d055;background:#071b2bdc;color:white;font-size:18px}
+.phase-panel{margin-bottom:12px}.phase-line{display:flex;justify-content:space-between;align-items:center;gap:12px}.phase-line strong{display:block;font-size:14px;margin-top:4px}.phase-actions{display:flex;align-items:center;gap:10px}.queue-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.queue-chip{border:1px solid #547182;border-radius:9px;padding:7px 10px;font-size:11px;background:#0a2133}.queue-chip b{color:var(--gold)}.map-shell{position:relative;border:1px solid #5b91a45a;border-radius:18px;overflow:hidden;background:#08263c;box-shadow:0 18px 50px #0005}.map-topline{position:absolute;z-index:3;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.map-chip{background:#071b2bdc;border:1px solid #8cc9d044;border-radius:999px;padding:7px 11px;font-size:11px;color:#d9edf2;backdrop-filter:blur(8px)}.zoom-tools{display:flex;gap:6px;pointer-events:auto}.zoom-tools button{width:34px;height:34px;border-radius:10px;border:1px solid #8cc9d055;background:#071b2bdc;color:white;font-size:18px}
 .map-frame{height:clamp(270px,52vw,620px);max-height:68vh;position:relative;overflow:hidden;touch-action:none}.map-world{position:absolute;width:100%;aspect-ratio:2/1;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);transform-origin:center;will-change:transform}.map-world img,.map-world svg{position:absolute;inset:0;width:100%;height:100%;display:block}.map-world svg{overflow:visible}.route{fill:none;stroke:#77f0e9;stroke-width:7;stroke-dasharray:20 15;stroke-linecap:round;filter:drop-shadow(0 0 8px #61e9e9);animation:dash 1s linear infinite}.route.return{stroke:var(--gold)}@keyframes dash{to{stroke-dashoffset:-70}}
 .site{cursor:pointer;outline:none}.site .halo{fill:#071c2b;fill-opacity:.55;stroke:#f3c76a;stroke-width:6;transition:.18s}.site .dot{fill:#f5d58b;stroke:#fff4d2;stroke-width:3}.site.owned .halo{stroke:var(--good);fill:#174d3b;fill-opacity:.75}.site.selected .halo{stroke:#fff;stroke-width:12;fill:#d7ad4d;fill-opacity:.5}.site text{font-family:Tahoma,Arial,sans-serif;font-size:29px;font-weight:bold;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#071b2b;stroke-width:8px;stroke-linejoin:round;pointer-events:none}.ship{fill:#69edf0;stroke:#eaffff;stroke-width:5;filter:drop-shadow(0 0 13px #67e8e8)}.map-legend{display:flex;gap:14px;flex-wrap:wrap;padding:9px 13px;background:#071b2bd9;color:#b8cbd3;font-size:10px;border-top:1px solid #ffffff12}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px;background:var(--gold)}.legend-dot.green{background:var(--good)}.legend-dot.cyan{background:var(--cyan)}
 .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:12px;margin-top:12px}.panel{padding:15px}.panel h2{font-size:14px;margin:0 0 12px}.muted{color:var(--muted)}.target-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.target{border:1px solid #315269;background:#0a2133;border-radius:11px;padding:9px 10px;text-align:right;color:#eef6f8;display:flex;justify-content:space-between;gap:8px;align-items:center}.target.active{border-color:var(--gold);background:#47391d66}.target.owned{border-color:#3e8b6a}.target small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.target em{font-size:10px;color:var(--gold);font-style:normal}.target.owned em{color:var(--good)}
@@ -24,7 +24,7 @@ main{width:min(1500px,100%);margin:auto;padding:16px clamp(10px,2vw,24px) 28px}.
 .map-frame.drop-ready{outline:2px dashed var(--gold);outline-offset:-5px}
 @media(max-width:760px){.hand{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:116px}}
 footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
-@media(max-width:760px){header{padding:10px 12px}.brand{font-size:13px}.top-actions .ghost{font-size:10px;padding:8px}.stats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:17px}.map-frame{height:clamp(245px,68vw,420px);max-height:52vh}.layout{grid-template-columns:1fr}.target-list{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:12px}}
+@media(max-width:760px){.phase-line{align-items:flex-start;flex-direction:column}.phase-actions{width:100%;justify-content:space-between}.phase-actions button{white-space:nowrap}header{padding:10px 12px}.brand{font-size:13px}.top-actions .ghost{font-size:10px;padding:8px}.stats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:17px}.map-frame{height:clamp(245px,68vw,420px);max-height:52vh}.layout{grid-template-columns:1fr}.target-list{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:12px}}
 </style>
 </head>
 <body>
@@ -34,12 +34,12 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
 </header>
 <main>
  <section class="stats" aria-label="منابع">
-  <div class="stat"><span>طلا</span><b id="gold">۵۰۰</b></div>
-  <div class="stat"><span>آذوقه</span><b id="food">۳۰۰</b></div>
-  <div class="stat"><span>ناوگان</span><b id="ships">۱ کشتی</b></div>
-  <div class="stat"><span>سرزمین‌های تحت اختیار</span><b id="ownedCount">۱ / ۱۲</b></div>
+  <div class="stat"><span>مواد</span><b id="gold">۵۰۰</b></div>
+  <div class="stat"><span>تدارکات</span><b id="food">۳۰۰</b></div>
+  <div class="stat"><span>اطلاعات</span><b id="intel">۰</b></div>
+  <div class="stat"><span>فرمان این دور</span><b id="commandCount">۲ / ۲</b></div><div class="stat"><span>پایگاه‌های شما</span><b id="ownedCount">۱ / ۱۲</b></div>
  </section>
- <section class="map-shell">
+ <section class="panel phase-panel"><div class="phase-line"><div><span class="muted" id="roundLabel">دور ۱ · برنامه‌ریزی</span><strong id="phaseLabel">فرمان‌ها را آماده کن</strong></div><div class="phase-actions"><span class="status" id="phaseStatus">۲ ظرفیت فرمان در این دور</span><button class="primary" id="lockBtn">قفل فرمان‌ها و حل دور</button></div></div><div class="queue-list" id="queueList"><span class="muted">هنوز فرمانی در صف نیست.</span></div></section>\n <section class="map-shell">
   <div class="map-topline"><span class="map-chip">جهان ۴۰۹۶ × ۲۰۴۸ · ۴ قاره · ۸ جزیره</span><div class="zoom-tools"><button id="zoomOut" aria-label="کوچک‌نمایی">−</button><button id="zoomIn" aria-label="بزرگ‌نمایی">+</button></div></div>
   <div class="map-frame" id="mapFrame">
    <div class="map-world" id="mapWorld">
@@ -92,112 +92,104 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
   {id:"island_e3",name:"جزیره‌ی شرقی ۳",region:"مجمع‌الجزایر جنوب‌شرقی",x:3705,y:1790,kind:"island"},
   {id:"island_e4",name:"جزیره‌ی شرقی ۴",region:"مجمع‌الجزایر جنوب‌شرقی",x:3900,y:1960,kind:"island"}
  ];
- const KEY="fk_meridian_mvp_v2";
- const CARD_LIBRARY=[
-  {id:"chart",name:"ترسیم گذرگاه",type:"فرمان ناوبری",desc:"ناوگان را به مقصد انتخاب‌شده اعزام کن.",cost:"۲۰ اعتبار · ۱۵ آذوقه",action:"travel"},
-  {id:"survey",name:"پویش ساحلی",type:"شناسایی",desc:"موقعیت فعلی را بررسی کن و اعتبار به‌دست آور.",cost:"بدون هزینه",action:"survey"},
-  {id:"supply",name:"کاروان تدارکات",type:"لجستیک",desc:"۶۰ آذوقه به ذخایر اضافه کن.",cost:"۱۵ اعتبار",action:"supply"},
-  {id:"harbor",name:"استقرار فانوس دریایی",type:"توسعه",desc:"در محل فعلی یک بندرگاه ایجاد و آن را به شبکه وصل کن.",cost:"۴۵ اعتبار · ۳۰ آذوقه",action:"claim"}
+ const KEY="fk_meridian_wego_v1";
+ const CARDS=[
+  {id:"chart",name:"اعزام اکتشاف",type:"ناوبری",desc:"گروه اکتشافی را به یک موقعیت اعزام کن.",cost:"۱ مواد · ۱ تدارکات",action:"move",command:1},
+  {id:"survey",name:"خوانش ساحل",type:"اطلاعات",desc:"اطلاعات موقعیت انتخابی را به‌دست آور.",cost:"بدون هزینه",action:"survey",command:1},
+  {id:"supply",name:"کاروان پشتیبانی",type:"لجستیک",desc:"۲ تدارکات دریافت کن.",cost:"۱ مواد",action:"supply",command:1},
+  {id:"harbor",name:"ساخت لنگرگاه",type:"زیرساخت",desc:"موقعیت فعلی را به شبکه‌ی پایگاه‌ها اضافه کن.",cost:"۲ مواد · ۱ تدارکات",action:"claim",command:1}
  ];
- const initial=()=>({gold:500,food:300,ships:1,current:"capital",owned:["capital"],travel:null,completed:0,hand:["chart","survey","supply","harbor"],draws:0,log:["ناوگان شما از بندر آغازین آماده‌ی حرکت است."]});
- let state;
- try{state=JSON.parse(localStorage.getItem(KEY))||initial()}catch{state=initial()}
- if(!locations.some(l=>l.id===state.current))state=initial();
+ const initial=()=>({materials:8,supplies:6,intel:0,command:2,round:1,current:"capital",owned:["capital"],hand:["chart","survey","supply","harbor"],draws:0,orders:[],log:["ناوگان اکتشافی آماده‌ی برنامه‌ریزی است."],ai:{current:"north_port",owned:["north_port"],materials:8,supplies:6,intel:0}});
+ let state;try{state=JSON.parse(localStorage.getItem(KEY))||initial()}catch{state=initial()}
+ if(!locations.some(l=>l.id===state.current)||!Array.isArray(state.orders))state=initial();
  let selected=null,selectedCard=null,zoom=1,pan={x:0,y:0},drag=null;
- const loc=id=>locations.find(l=>l.id===id);
+ const loc=id=>locations.find(l=>l.id===id), card=id=>CARDS.find(c=>c.id===id);
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
  const fmt=n=>new Intl.NumberFormat("fa-IR").format(Math.floor(n));
- const log=msg=>{state.log.unshift(msg);state.log=state.log.slice(0,12);};
- function settleTravel(){
-  if(!state.travel)return;
-  const t=state.travel,now=Date.now(),p=Math.min(1,(now-t.startedAt)/t.duration);
-  if(p>=1){
-   state.current=t.to;
-   if(!state.owned.includes(t.to)){log("ناوگان به "+loc(t.to).name+" رسید. برای پیوستن این موقعیت به شبکه، کارت «استقرار فانوس دریایی» را اجرا کن.");}
-   else log("کشتی به "+loc(t.to).name+" رسید.");
-   state.completed++;state.travel=null;save();
+ const log=s=>{state.log.unshift(s);state.log=state.log.slice(0,12)};
+ function queueCard(i,targetId){
+  if(state.orders.length>=state.command){$("cardStatus").textContent="ظرفیت فرمان این دور پر شده است.";return}
+  const c=card(state.hand[i]);if(!c)return;
+  const target=targetId||state.current;
+  if(c.action==="move"&&(target===state.current||!loc(target))){$("cardStatus").textContent="برای اعزام، یک موقعیت دیگر انتخاب کن.";return}
+  if(c.action==="claim"&&state.owned.includes(state.current)){$("cardStatus").textContent="برای ساخت لنگرگاه باید ابتدا در موقعیت آزاد مستقر شوی.";return}
+  if(c.action==="survey"&&!loc(target))return;
+  if(c.action==="supply"&&state.materials<1){$("cardStatus").textContent="مواد کافی برای کاروان پشتیبانی نداری.";return}
+  if(c.action==="move"&&(state.materials<1||state.supplies<1)){$("cardStatus").textContent="مواد یا تدارکات کافی برای اعزام نداری.";return}
+  if(c.action==="claim"&&(state.materials<2||state.supplies<1)){$("cardStatus").textContent="برای ساخت لنگرگاه به ۲ مواد و ۱ تدارکات نیاز داری.";return}
+  state.orders.push({cardId:c.id,targetId:target,cardIndex:i,side:"player"});
+  selectedCard=null;selected=target;log("فرمان «"+c.name+"» برای "+loc(target).name+" در صف قرار گرفت.");render();
+  $("cardStatus").textContent="فرمان ثبت شد؛ تا قفل دور قابل لغو است.";
+ }
+ function resolveRound(){
+  if(!state.orders.length){$("cardStatus").textContent="حداقل یک فرمان در صف قرار بده.";return}
+  const playerOrders=state.orders.slice();
+  const aiOrder=state.ai.supplies<4?{action:"supply"}:{action:"survey",targetId:state.ai.current};
+  // Both sides commit against the same planning snapshot; deterministic effects resolve together.
+  for(const o of playerOrders){
+   const c=card(o.cardId);if(!c)continue;
+   if(c.action==="move"){
+    if(state.materials>=1&&state.supplies>=1){state.materials--;state.supplies--;const from=state.current;state.current=o.targetId;log("گروه اکتشافی از "+loc(from).name+" به "+loc(o.targetId).name+" رسید. مسیر هنوز آزمایشی است.");}
+   }else if(c.action==="survey"){
+    state.intel+=2;log("خوانش ساحلی در "+loc(o.targetId).name+" انجام شد؛ ۲ اطلاعات به‌دست آمد.");
+   }else if(c.action==="supply"){
+    if(state.materials>=1){state.materials--;state.supplies+=2;log("کاروان پشتیبانی رسید؛ ۲ تدارکات افزوده شد.");}
+   }else if(c.action==="claim"){
+    const here=state.current;
+    if(!state.owned.includes(here)&&state.materials>=2&&state.supplies>=1){state.materials-=2;state.supplies--;state.owned.push(here);log("لنگرگاه "+loc(here).name+" ساخته شد و به شبکه پیوست.");}
+    else log("ساخت لنگرگاه انجام نشد؛ موقعیت یا منابع کافی نبود.");
+   }
   }
+  if(aiOrder.action==="supply"){state.ai.materials=Math.max(0,state.ai.materials-1);state.ai.supplies+=2;log("حریف: کاروان پشتیبانی را اجرا کرد.");}
+  else {state.ai.intel+=1;log("حریف: یک خوانش ساحلی انجام داد.");}
+  // Played cards cycle to the back of the hand after resolution.
+  for(const o of playerOrders){const ix=state.hand.indexOf(o.cardId);if(ix>=0){state.hand.splice(ix,1);state.hand.push(o.cardId)}}
+  state.orders=[];state.round++;state.command=2;selected=null;selectedCard=null;
+  log("دور "+fmt(state.round-1)+" حل شد؛ برنامه‌ریزی دور بعد آغاز شد.");save();render();
+  $("cardStatus").textContent="دور حل شد. فرمان‌های بعدی را برنامه‌ریزی کن.";
  }
  function render(){
-  settleTravel();
-  $("gold").textContent=fmt(state.gold);$("food").textContent=fmt(state.food);$("ships").textContent=fmt(state.ships)+" کشتی";
+  $("gold").textContent=fmt(state.materials);$("food").textContent=fmt(state.supplies);$("intel").textContent=fmt(state.intel);
+  $("commandCount").textContent=fmt(Math.max(0,state.command-state.orders.length))+" / "+fmt(state.command);
   $("ownedCount").textContent=fmt(state.owned.length)+" / "+fmt(locations.length);
-  $("hand").innerHTML=state.hand.map((id,i)=>{const c=CARD_LIBRARY.find(x=>x.id===id);return '<button class="card" draggable="true" data-card="'+i+'" aria-pressed="'+(selectedCard===i)+'" '+(state.travel?'disabled':'')+'><span class="type">'+c.type+'</span><strong>'+c.name+'</strong><small>'+c.desc+'</small><span class="cost">'+c.cost+'</span></button>'}).join("");
+  $("roundLabel").textContent="دور "+fmt(state.round)+" · برنامه‌ریزی";
+  $("phaseLabel").textContent="فرمان‌ها را آماده کن";
+  $("phaseStatus").textContent=fmt(state.orders.length)+" از "+fmt(state.command)+" فرمان ثبت شده";
+  $("lockBtn").disabled=state.orders.length===0;
+  $("hand").innerHTML=state.hand.map((id,i)=>{const c=card(id);return '<button class="card" draggable="true" data-card="'+i+'" aria-pressed="'+(selectedCard===i)+'"><span class="type">'+c.type+'</span><strong>'+c.name+'</strong><small>'+c.desc+'</small><span class="cost">'+c.cost+'</span></button>'}).join("");
   $("hand").querySelectorAll("[data-card]").forEach(b=>{b.addEventListener("click",()=>selectCard(Number(b.dataset.card)));b.addEventListener("dragstart",e=>{selectedCard=Number(b.dataset.card);e.dataTransfer.setData("text/plain",String(selectedCard));$("mapFrame").classList.add("drop-ready")});b.addEventListener("dragend",()=>$("mapFrame").classList.remove("drop-ready"))});
-  $("handHint").textContent=selectedCard===null?"کارت را انتخاب یا روی مقصد نقشه رها کن.":"کارت انتخاب‌شده: "+CARD_LIBRARY.find(c=>c.id===state.hand[selectedCard])?.name;
-  $("targetList").innerHTML=locations.map(l=>{
-   const owned=state.owned.includes(l.id),active=selected===l.id;
-   return '<button class="target '+(owned?'owned ':'')+(active?'active':'')+'" data-target="'+l.id+'" '+(state.travel?'disabled':'')+'><span>'+l.name+'<small>'+l.region+'</small></span><em>'+(owned?'تحت اختیار':'آزاد')+'</em></button>';
-  }).join("");
-  $("sites").innerHTML=locations.map(l=>{
-   const owned=state.owned.includes(l.id),active=selected===l.id;
-   return '<g class="site '+(owned?'owned ':'')+(active?'selected':'')+'" data-site="'+l.id+'" tabindex="0" role="button" aria-label="'+l.name+'"><circle class="halo" cx="'+l.x+'" cy="'+l.y+'" r="'+(l.kind==="island"?34:43)+'"/><circle class="dot" cx="'+l.x+'" cy="'+l.y+'" r="13"/><text x="'+l.x+'" y="'+(l.y-54)+'">'+l.name+'</text></g>';
-  }).join("");
-  const here=loc(state.current);let shipX=here.x,shipY=here.y;
-  if(state.travel){
-   const t=state.travel,a=loc(t.from),b=loc(t.to),p=Math.max(0,Math.min(1,(Date.now()-t.startedAt)/t.duration));
-   shipX=a.x+(b.x-a.x)*p;shipY=a.y+(b.y-a.y)*p;
-   $("routePath").setAttribute("d","M "+a.x+" "+a.y+" L "+b.x+" "+b.y);$("routePath").style.display="";
-   $("progress").style.width=(p*100)+"%";
-   $("travelStatus").textContent="در مسیر "+loc(t.to).name+" · "+fmt(Math.max(0,Math.ceil((t.duration-(Date.now()-t.startedAt))/1000)))+" ثانیه باقی‌مانده";
-  }else{
-   $("routePath").style.display="none";$("progress").style.width="0%";
-   $("travelStatus").textContent="موقعیت فعلی ناوگان: "+here.name+" · مقصد را انتخاب کن.";
-  }
-  $("shipMarker").setAttribute("cx",shipX);$("shipMarker").setAttribute("cy",shipY);
-  $("sendBtn").disabled=!selected||selectedCard===null||state.hand[selectedCard]!=="chart"||!!state.travel||selected===state.current||state.gold<20||state.food<15;
-  $("sendBtn").textContent="اجرای فرمان ناوبری";
-  $("returnBtn").disabled=!!state.travel||state.current==="capital";
+  $("handHint").textContent=selectedCard===null?"کارت را انتخاب کن، سپس هدف را روی نقشه بزن.":"کارت انتخاب‌شده: "+card(state.hand[selectedCard])?.name;
+  $("queueList").innerHTML=state.orders.length?state.orders.map((o,i)=>'<span class="queue-chip"><b>'+fmt(i+1)+'.</b> '+card(o.cardId).name+' ← '+loc(o.targetId).name+'</span>').join(""):'<span class="muted">هنوز فرمانی در صف نیست.</span>';
+  $("targetList").innerHTML=locations.map(l=>{const owned=state.owned.includes(l.id),active=selected===l.id;return '<button class="target '+(owned?'owned ':'')+(active?'active':'')+'" data-target="'+l.id+'"><span>'+l.name+'<small>'+l.region+'</small></span><em>'+(owned?'پایگاه شما':'موقعیت آزاد')+'</em></button>'}).join("");
+  $("sites").innerHTML=locations.map(l=>{const owned=state.owned.includes(l.id),active=selected===l.id;return '<g class="site '+(owned?'owned ':'')+(active?'selected':'')+'" data-site="'+l.id+'" tabindex="0" role="button" aria-label="'+l.name+'"><circle class="halo" cx="'+l.x+'" cy="'+l.y+'" r="'+(l.kind==="island"?34:43)+'"/><circle class="dot" cx="'+l.x+'" cy="'+l.y+'" r="13"/><text x="'+l.x+'" y="'+(l.y-54)+'">'+l.name+'</text></g>'}).join("");
+  const here=loc(state.current);$("shipMarker").setAttribute("cx",here.x);$("shipMarker").setAttribute("cy",here.y);
+  $("routePath").style.display="none";$("progress").style.width="0%";
+  $("travelStatus").textContent="موقعیت فعلی گروه اکتشافی: "+here.name+" · فرمان‌ها در مرحله‌ی برنامه‌ریزی اجرا نمی‌شوند.";
+  $("sendBtn").disabled=selectedCard===null||!selected||state.orders.length>=state.command;
+  $("sendBtn").textContent="افزودن فرمان به صف";
+  $("returnBtn").disabled=true;
   $("targetList").querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.target)));
   $("sites").querySelectorAll("[data-site]").forEach(g=>{g.addEventListener("click",()=>choose(g.dataset.site));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(g.dataset.site)}})});
-  $("log").innerHTML=state.log.map(s=>"<div>"+s+"</div>").join("");
-  save();
+  $("log").innerHTML=state.log.map(s=>"<div>"+s+"</div>").join("");save();
  }
- function choose(id){if(state.travel)return;selected=id;if(selectedCard!==null)playCard(selectedCard,id);else render();}
- function selectCard(i){if(state.travel)return;selectedCard=selectedCard===i?null:i;if(selected!==null&&selectedCard!==null)playCard(selectedCard,selected);else render();}
- function consumeCard(i){state.hand.splice(i,1);selectedCard=null;state.draws++;const next=CARD_LIBRARY[state.draws%CARD_LIBRARY.length].id;state.hand.push(next);save();}
- function playCard(i,targetId){
-  const card=CARD_LIBRARY.find(c=>c.id===state.hand[i]);if(!card)return;
-  if(card.action==="travel"){
-   if(!targetId||targetId===state.current||state.gold<20||state.food<15){$("cardStatus").textContent="برای این فرمان مقصد دیگری و دست‌کم ۲۰ اعتبار و ۱۵ آذوقه لازم است.";render();return;}
-   selected=targetId;consumeCard(i);travelTo(targetId);$("cardStatus").textContent="فرمان ناوبری اجرا شد.";return;
-  }
-  if(card.action==="survey"){
-   state.gold+=35;log("پویش ساحلی انجام شد؛ ۳۵ اعتبار از داده‌های مسیر به‌دست آمد.");consumeCard(i);$("cardStatus").textContent="پویش کامل شد: ۳۵ اعتبار دریافت کردی.";render();return;
-  }
-  if(card.action==="supply"){
-   if(state.gold<15){$("cardStatus").textContent="اعتبار کافی برای تدارکات نداری.";return;}
-   state.gold-=15;state.food+=60;log("کاروان تدارکات رسید؛ ۶۰ آذوقه به ذخایر افزوده شد.");consumeCard(i);$("cardStatus").textContent="۶۰ آذوقه به ذخایر اضافه شد.";render();return;
-  }
-  if(card.action==="claim"){
-   const here=state.current;if(state.owned.includes(here)){$("cardStatus").textContent="این بندر از قبل در شبکه‌ی توست؛ به یک موقعیت آزاد برو.";return;}
-   if(state.gold<45||state.food<30){$("cardStatus").textContent="برای استقرار به ۴۵ اعتبار و ۳۰ آذوقه نیاز داری.";return;}
-   state.gold-=45;state.food-=30;state.owned.push(here);log("فانوس دریایی در "+loc(here).name+" نصب شد؛ بندر به شبکه پیوست.");consumeCard(i);$("cardStatus").textContent="بندرگاه جدید ایجاد شد و به شبکه‌ی تو پیوست.";render();return;
-  }
- }
- function travelTo(id){
-  if(state.travel||!loc(id)||id===state.current||state.gold<20||state.food<15)return;
-  const from=loc(state.current),to=loc(id),distance=Math.hypot(to.x-from.x,to.y-from.y);
-  const seconds=Math.max(7,Math.min(22,Math.round(distance/170)));
-  state.gold-=20;state.food-=15;state.travel={from:from.id,to:id,startedAt:Date.now(),duration:seconds*1000};
-  log("کشتی از "+from.name+" به سمت "+to.name+" حرکت کرد.");selected=id;save();render();
- }
- $("sendBtn").addEventListener("click",()=>selected&&selectedCard!==null&&playCard(selectedCard,selected));
- $("drawBtn").addEventListener("click",()=>{if(state.hand.length>=5){$("cardStatus").textContent="دست کارت‌ها پر است؛ ابتدا یک فرمان اجرا کن.";return;}state.draws++;state.hand.push(CARD_LIBRARY[state.draws%CARD_LIBRARY.length].id);log("یک فرمان تازه به دستت اضافه شد.");render();});
- $("cancelCardBtn").addEventListener("click",()=>{selectedCard=null;selected=null;render();$("cardStatus").textContent="انتخاب کارت لغو شد.";});
+ function choose(id){selected=id;if(selectedCard!==null)queueCard(selectedCard,id);else render()}
+ function selectCard(i){selectedCard=selectedCard===i?null:i;if(selected!==null&&selectedCard!==null)queueCard(selectedCard,selected);else render()}
+ $("sendBtn").addEventListener("click",()=>selectedCard!==null&&selected&&queueCard(selectedCard,selected));
+ $("lockBtn").addEventListener("click",resolveRound);
+ $("drawBtn").addEventListener("click",()=>{if(state.hand.length>=5){$("cardStatus").textContent="دست فرمان‌ها پر است.";return}state.draws++;state.hand.push(CARDS[state.draws%CARDS.length].id);render()});
+ $("cancelCardBtn").addEventListener("click",()=>{selectedCard=null;selected=null;render();$("cardStatus").textContent="انتخاب لغو شد."});
  $("mapFrame").addEventListener("dragover",e=>{if(selectedCard!==null)e.preventDefault()});
- $("mapFrame").addEventListener("drop",e=>{e.preventDefault();$("mapFrame").classList.remove("drop-ready");const el=e.target.closest("[data-site]");if(el&&selectedCard!==null)playCard(selectedCard,el.dataset.site);});
- $("returnBtn").addEventListener("click",()=>travelTo("capital"));
- $("resetBtn").addEventListener("click",()=>{if(confirm("تمام پیشرفت این نسخه‌ی آزمایشی پاک شود؟")){state=initial();selected=null;save();render();}});
- $("helpBtn").addEventListener("click",()=>alert("کارت را انتخاب کن و سپس مقصد را روی نقشه یا فهرست لمس کن. ترسیم گذرگاه ناوگان را اعزام می‌کند؛ برای ایجاد بندرگاه باید پس از رسیدن کارت استقرار فانوس دریایی را اجرا کنی. برخی فرمان‌ها بدون هدف اجرا می‌شوند."));
- function applyTransform(){ $("mapWorld").style.transform="translate(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px)) scale("+zoom+")";}
+ $("mapFrame").addEventListener("drop",e=>{e.preventDefault();$("mapFrame").classList.remove("drop-ready");const el=e.target.closest("[data-site]");if(el&&selectedCard!==null)queueCard(selectedCard,el.dataset.site)});
+ $("returnBtn").addEventListener("click",()=>{});
+ $("resetBtn").addEventListener("click",()=>{if(confirm("تمام پیشرفت این نسخه‌ی آزمایشی پاک شود؟")){state=initial();selected=null;selectedCard=null;save();render()}});
+ $("helpBtn").addEventListener("click",()=>alert("کارت را انتخاب و روی هدف رها کن تا فرمان در صف قرار گیرد. فرمان‌ها بلافاصله اجرا نمی‌شوند؛ با «قفل فرمان‌ها و حل دور» نوبت هم‌زمان حل می‌شود. حرکت‌ها در این نسخه هنوز بر پایه‌ی فاصله‌ی مستقیم آزمایشی‌اند و شبکه‌ی دریایی نهایی نیست."));
+ function applyTransform(){$("mapWorld").style.transform="translate(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px)) scale("+zoom+")"}
  $("zoomIn").addEventListener("click",()=>{zoom=Math.min(2.4,zoom+.2);applyTransform()});
  $("zoomOut").addEventListener("click",()=>{zoom=Math.max(1,zoom-.2);if(zoom===1)pan={x:0,y:0};applyTransform()});
- $("mapFrame").addEventListener("pointerdown",e=>{if(e.target.closest(".zoom-tools"))return;drag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false}});
- $("mapFrame").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(zoom>1){pan.x=drag.px+dx;pan.y=drag.py+dy;applyTransform()}});
- $("mapFrame").addEventListener("pointerup",()=>{drag=null});
- $("mapFrame").addEventListener("pointercancel",()=>{drag=null});
- render();setInterval(render,250);
+ $("mapFrame").addEventListener("pointerdown",e=>{if(e.target.closest(".zoom-tools"))return;drag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y}});
+ $("mapFrame").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(zoom>1){pan.x=drag.px+dx;pan.y=drag.py+dy;applyTransform()}});
+ $("mapFrame").addEventListener("pointerup",()=>{drag=null});$("mapFrame").addEventListener("pointercancel",()=>{drag=null});
+ render();
 })();
 </script>
 </body>
