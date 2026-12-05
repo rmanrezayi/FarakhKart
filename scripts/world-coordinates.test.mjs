@@ -78,6 +78,7 @@ const legacySnapshot = () => ({
 const mapping = {
   mapId: 'farakhkart-canonical',
   geometryVersion: 1,
+  sourceMode: 'portrait',
   mapLegacyPoint: ([x, y]) => ({ x: x * 10, y: y * 10 }),
   mapDestination: ({ id }) => ({
     emerald_city: { x: 3000, y: 600 },
@@ -132,6 +133,8 @@ test('failed or incomplete mappings reject migration without mutating the v2 sna
   assert.equal(legacy.saveSchemaVersion, undefined);
 });
 
-test('unknown save versions are rejected rather than guessed', () => {
+test('unknown save versions and unverified legacy display modes are rejected', () => {
   assert.throws(() => migrateWorldSnapshotV2ToV3({ saveSchemaVersion: 9 }, mapping));
+  const { sourceMode, ...withoutMode } = mapping;
+  assert.throws(() => migrateWorldSnapshotV2ToV3(legacySnapshot(), withoutMode), /sourceMode/);
 });
