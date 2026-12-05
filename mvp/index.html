@@ -100,9 +100,12 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
   {id:"supply",name:"کاروان پشتیبانی",type:"لجستیک",desc:"۲ تدارکات دریافت کن.",cost:"۱ مواد",action:"supply",command:1},
   {id:"harbor",name:"ساخت لنگرگاه",type:"زیرساخت",desc:"موقعیت فعلی را به شبکه‌ی پایگاه‌ها اضافه کن.",cost:"۲ مواد · ۱ تدارکات",action:"claim",command:1}
  ];
- const initial=()=>({materials:8,supplies:6,intel:0,command:2,round:1,current:"capital",owned:["capital"],hand:["chart","survey","supply","harbor"],draws:0,orders:[],log:["ناوگان اکتشافی آماده‌ی برنامه‌ریزی است."],ai:{current:"north_port",owned:["north_port"],materials:8,supplies:6,intel:0}});
+ const initial=()=>({materials:8,supplies:6,intel:0,command:2,round:1,current:"capital",owned:["capital"],hand:["chart","survey","supply","harbor"],draws:0,orders:[],discovered:["capital"],log:["ناوگان اکتشافی آماده‌ی برنامه‌ریزی است."],ai:{current:"north_port",owned:["north_port"],discovered:["north_port"],materials:8,supplies:6,intel:0}});
  let state;try{state=JSON.parse(localStorage.getItem(KEY))||initial()}catch{state=initial()}
  if(!locations.some(l=>l.id===state.current)||!Array.isArray(state.orders))state=initial();
+ if(!Array.isArray(state.discovered))state.discovered=[state.current];
+ if(!state.ai||!Array.isArray(state.ai.owned))state.ai=initial().ai;
+ if(!Array.isArray(state.ai.discovered))state.ai.discovered=[state.ai.current];
  let selected=null,selectedCard=null,zoom=1,pan={x:0,y:0},drag=null;
  const loc=id=>locations.find(l=>l.id===id), card=id=>CARDS.find(c=>c.id===id);
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
@@ -133,10 +136,10 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
    const c=card(o.cardId);if(!c)continue;
    if(c.action==="move"){
     const voyage=window.MeridianNavigation.route(state.current,o.targetId);const supplyCost=voyage?Math.min(4,1+Math.floor(voyage.distance/1800)):99;
-    if(voyage&&state.materials>=1&&state.supplies>=supplyCost){state.materials--;state.supplies-=supplyCost;const from=state.current;state.current=o.targetId;log("گروه اکتشافی از "+loc(from).name+" به "+loc(o.targetId).name+" رسید؛ مسیر دریایی "+fmt(voyage.distance)+" واحد، هزینه "+fmt(supplyCost)+" تدارکات.");}
+    if(voyage&&state.materials>=1&&state.supplies>=supplyCost){state.materials--;state.supplies-=supplyCost;const from=state.current;state.current=o.targetId;if(!state.discovered.includes(o.targetId))state.discovered.push(o.targetId);log("گروه اکتشافی از "+loc(from).name+" به "+loc(o.targetId).name+" رسید؛ مسیر دریایی "+fmt(voyage.distance)+" واحد، هزینه "+fmt(supplyCost)+" تدارکات.");}
     else log("اعزام لغو شد؛ مسیر امن یا تدارکات کافی در زمان حل دور موجود نبود.");
    }else if(c.action==="survey"){
-    state.intel+=2;log("خوانش ساحلی در "+loc(o.targetId).name+" انجام شد؛ ۲ اطلاعات به‌دست آمد.");
+    state.intel+=2;if(!state.discovered.includes(o.targetId))state.discovered.push(o.targetId);log("خوانش ساحلی در "+loc(o.targetId).name+" انجام شد؛ ساحل نقشه‌برداری و ۲ اطلاعات به‌دست آمد.");
    }else if(c.action==="supply"){
     if(state.materials>=1){state.materials--;state.supplies+=2;log("کاروان پشتیبانی رسید؛ ۲ تدارکات افزوده شد.");}
    }else if(c.action==="claim"){
@@ -165,7 +168,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
   const ai=state.ai;
   if(order.action==="move"){
    const voyage=window.MeridianNavigation.route(ai.current,order.targetId),cost=voyage?Math.min(4,1+Math.floor(voyage.distance/1800)):99;
-   if(voyage&&!state.owned.includes(order.targetId)&&ai.materials>=1&&ai.supplies>=cost){const from=ai.current;ai.materials--;ai.supplies-=cost;ai.current=order.targetId;log("حریف از "+loc(from).name+" به "+loc(ai.current).name+" اعزام شد؛ "+fmt(cost)+" تدارکات مصرف کرد.");}
+   if(voyage&&!state.owned.includes(order.targetId)&&ai.materials>=1&&ai.supplies>=cost){const from=ai.current;ai.materials--;ai.supplies-=cost;ai.current=order.targetId;if(!ai.discovered.includes(ai.current))ai.discovered.push(ai.current);log("حریف از "+loc(from).name+" به "+loc(ai.current).name+" اعزام شد؛ "+fmt(cost)+" تدارکات مصرف کرد.");}
    else log("حریف: مسیر انتخابی در حل دور مسدود یا متصرف شد؛ فرمان لغو شد.");
   }else if(order.action==="claim"){
    if(ai.current===order.targetId&&!ai.owned.includes(ai.current)&&!state.owned.includes(ai.current)&&ai.materials>=2&&ai.supplies>=1){ai.materials-=2;ai.supplies--;ai.owned.push(ai.current);log("حریف در "+loc(ai.current).name+" یک لنگرگاه ساخت.");}
@@ -174,7 +177,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
    if(ai.materials>0){ai.materials--;ai.supplies+=2;log("حریف: کاروان پشتیبانی اجرا کرد و ۲ تدارکات گرفت.");}
    else log("حریف: منابع کافی برای پشتیبانی ندارد.");
   }else{
-   ai.intel+=1;log("حریف: خوانش ساحلی انجام داد.");
+   ai.intel+=1;if(!ai.discovered.includes(ai.current))ai.discovered.push(ai.current);log("حریف: خوانش ساحلی انجام داد.");
   }
  }
  function render(){
@@ -187,10 +190,10 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
   $("lockBtn").disabled=state.orders.length===0;
   $("hand").innerHTML=state.hand.map((id,i)=>{const c=card(id);return '<button class="card" draggable="true" data-card="'+i+'" aria-pressed="'+(selectedCard===i)+'"><span class="type">'+c.type+'</span><strong>'+c.name+'</strong><small>'+c.desc+'</small><span class="cost">'+c.cost+'</span></button>'}).join("");
   $("hand").querySelectorAll("[data-card]").forEach(b=>{b.addEventListener("click",()=>selectCard(Number(b.dataset.card)));b.addEventListener("dragstart",e=>{selectedCard=Number(b.dataset.card);e.dataTransfer.setData("text/plain",String(selectedCard));$("mapFrame").classList.add("drop-ready")});b.addEventListener("dragend",()=>$("mapFrame").classList.remove("drop-ready"))});
-  $("handHint").textContent=selectedCard===null?"کارت را انتخاب کن، سپس هدف را روی نقشه بزن.":"کارت انتخاب‌شده: "+card(state.hand[selectedCard])?.name;
+  $("handHint").textContent=selectedCard===null?"کارت و مقصد را انتخاب کن؛ مسیر را ببین و سپس فرمان را به صف اضافه کن.":"کارت انتخاب‌شده: "+card(state.hand[selectedCard])?.name;
   $("queueList").innerHTML=state.orders.length?state.orders.map((o,i)=>'<span class="queue-chip"><b>'+fmt(i+1)+'.</b> '+card(o.cardId).name+' ← '+loc(o.targetId).name+'</span>').join(""):'<span class="muted">هنوز فرمانی در صف نیست.</span>';
-  $("targetList").innerHTML=locations.map(l=>{const owned=state.owned.includes(l.id),active=selected===l.id;return '<button class="target '+(owned?'owned ':'')+(active?'active':'')+'" data-target="'+l.id+'"><span>'+l.name+'<small>'+l.region+'</small></span><em>'+(owned?'پایگاه شما':'موقعیت آزاد')+'</em></button>'}).join("");
-  $("sites").innerHTML=locations.map(l=>{const owned=state.owned.includes(l.id),active=selected===l.id;return '<g class="site '+(owned?'owned ':'')+(active?'selected':'')+'" data-site="'+l.id+'" tabindex="0" role="button" aria-label="'+l.name+'"><circle class="halo" cx="'+l.x+'" cy="'+l.y+'" r="'+(l.kind==="island"?34:43)+'"/><circle class="dot" cx="'+l.x+'" cy="'+l.y+'" r="13"/><text x="'+l.x+'" y="'+(l.y-54)+'">'+l.name+'</text></g>'}).join("");
+  $("targetList").innerHTML=locations.map(l=>{const owned=state.owned.includes(l.id),known=state.discovered.includes(l.id),active=selected===l.id;return '<button class="target '+(owned?'owned ':'')+(active?'active':'')+'" data-target="'+l.id+'"><span>'+(known?l.name:"ساحل ناشناخته")+'<small>'+(known?l.region:"مختصات نامشخص") +'</small></span><em>'+(owned?'پایگاه شما':known?'شناخته‌شده':'ناشناخته')+'</em></button>'}).join("");
+  $("sites").innerHTML=locations.map(l=>{const owned=state.owned.includes(l.id),known=state.discovered.includes(l.id),active=selected===l.id,label=known?l.name:"؟";return '<g class="site '+(owned?'owned ':'')+(active?'selected':'')+'" data-site="'+l.id+'" tabindex="0" role="button" aria-label="'+(known?l.name:"ساحل ناشناخته") +'"><circle class="halo" cx="'+l.x+'" cy="'+l.y+'" r="'+(l.kind==="island"?34:43)+'"/><circle class="dot" cx="'+l.x+'" cy="'+l.y+'" r="13"/><text x="'+l.x+'" y="'+(l.y-54)+'">'+label+'</text></g>'}).join("");
   const here=loc(state.current);$("shipMarker").setAttribute("cx",here.x);$("shipMarker").setAttribute("cy",here.y);
   $("routePath").style.display="none";$("progress").style.width="0%";
   let preview=null;if(selectedCard!==null&&card(state.hand[selectedCard])?.action==="move"&&selected&&selected!==state.current){preview=window.MeridianNavigation.route(state.current,selected);if(preview){$("routePath").setAttribute("d",preview.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "));$("routePath").style.display="";$("travelStatus").textContent="مسیر امن پیدا شد · "+fmt(preview.distance)+" واحد دریایی · هزینه‌ی تدارکات: "+fmt(Math.min(4,1+Math.floor(preview.distance/1800)))+" · برای ثبت، «افزودن فرمان به صف» را بزن.";}else $("travelStatus").textContent="مسیر دریایی امنی برای این مقصد وجود ندارد."; }
