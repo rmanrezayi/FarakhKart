@@ -266,3 +266,14 @@ The AI now uses the same geometry-based routefinder as the player:
 This is a greedy baseline AI, not a full strategic opponent: it does not reason about future network connectivity, defend holdings, attack player ports, use fog/current information, or adapt its card/command economy.
 
 CI run 47487759862 passed all 15 tests on commit 65762ee43504d99396e4f439f7622b36e90b49c9. Browser/mobile playtesting and balance validation remain open.
+
+
+## 19. First exploration fog layer — 2026-12-05
+
+- The player's chart begins with only the starting harbor known. Unsurveyed strategic sites display an unknown marker/name rather than their full place name and region.
+- A survey order reveals the selected site and awards Intel; arriving at a site also reveals it.
+- AI discovery is tracked separately and its own movement/survey reveals sites for the AI. (The current prototype does not yet render a separate AI information view.)
+- Existing local saves are given a safe discovery default on load, including the player's current site and the AI's current site.
+- Stale-chart aging, visibility radius, current information, and hidden enemy orders are not implemented yet.
+
+GitHub Actions run 47488519770 passed all 16 tests on commit 7e1952b2cd9d98ff94498cec9df39268012c0b6e. This is a basic exploration-information layer, not a complete fog-of-war system.
