@@ -34,11 +34,12 @@
     const country=state.countries[countryId],city=state.cities[cityId];
     ok(country&&city&&city.countryId===countryId,"کشور یا شهر انتخاب‌شده معتبر نیست");
     ok(country.continent===continent,"شهر انتخابی در قاره‌ی انتخاب‌شده نیست");
-    ok(!city.ownerId&&!country.sovereignPlayerId,"این جایگاه قبلاً انتخاب شده است");
+    ok(!city.ownerId,"این شهر قبلاً انتخاب شده است");
     ok(ethnicity&&String(ethnicity).trim().length>1,"قومیت باید مشخص شود");
     const next=clone(state);
     next.players[playerId]={id:playerId,displayName,polityName:polityName||country.name,status:"active",homeCountryId:countryId,capitalCityId:cityId,ethnicity,joinedAtRevision:state.revision+1};
     next.cities[cityId].ownerId=playerId;
+    if(!next.countries[countryId].sovereignPlayerId)next.countries[countryId].capitalCityId=cityId;
     recomputeCountry(next,countryId);
     next.revision++;next.events.push({type:"player_joined",playerId,countryId,cityId,revision:next.revision});
     return next;
