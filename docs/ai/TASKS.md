@@ -1,6 +1,11 @@
 # FARAKHKART — Task Tracker
 
 ## In progress / next
+- [ ] Verify the new-world MVP in a real browser at desktop and mobile sizes; check map loading, marker selection, ship travel, capture rewards, refresh persistence, and reset.
+- [ ] Refine MVP location anchors against reviewed land/dock mapping before connecting to the full game engine.
+- [ ] Keep legacy save migration and multiplayer/server persistence out of MVP until independently validated.
+
+## Historical geography tasks (retained; not silently discarded)
 - [ ] Inspect `main` and identify the authoritative world-map source file.
 - [ ] Compare checked-in `index.html` with the previously identified `FARAKHKART_WORLD_ONLY_v1.html`; do not assume they are identical.
 - [ ] Confirm the current map coordinate system and rendering pipeline.
@@ -11,6 +16,7 @@
 - [ ] Record screenshots or visual evidence and update the handoff.
 
 ## Completed
+- [x] Add an isolated playable MVP route using FK-MAP-021: map view, 12 selectable destinations, basic ship travel/capture loop, resource costs/rewards, local persistence, and regression tests (pending CI/browser verification).
 - [x] Establish shared AI-agent instructions and central handoff documentation (merged into main via PR #1).
 
 ## Backlog
