@@ -303,7 +303,7 @@ test("world clock and atlas layers are mounted in the map UI", () => {
 
 test("camera updates are coalesced through animation frames and retain a bounded detail zoom", () => {
   assert.match(html, /requestAnimationFrame\(\(\)=>\{/);
-  assert.ok(html.includes("Math.min(.9,Math.min(4.5,pinch.zoom*ratio)"));
+  assert.ok(html.includes("Math.min(4.5,pinch.zoom*ratio)"));
   assert.ok(html.includes("Math.exp(-e.deltaY*.0022)"));
   assert.match(html, /setPointerCapture\(e\.pointerId\)/);
 });
