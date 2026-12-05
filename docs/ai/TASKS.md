@@ -7,7 +7,7 @@
 - [x] Add four original order cards, resource costs, drag/drop and tap-to-target queueing, undo-before-lock, card cycling, and separate harbor establishment (prototype only; not dual-use).
 - [ ] Complete the slice with one Harbor, Scout, Convoy, two validated test islands, supplies/materials/intel, and an AI that can move, expand, and contest. A first greedy AI voyage/claim loop now exists; it still needs balancing and tactical behavior.
 - [ ] Validate the complete explore → route → order → resolve → discover/contest → supply loop in real browser play; current route/AI logic is automated-test covered but not yet human-playtested.
-- [ ] Extend the initial unexplored-chart fog into unexplored / stale-chart / currently-visible states; survey and arrival reveal sites today, but chart aging and currents remain open.
+- [x] Extend exploration fog into unexplored / charted / stale states: survey and arrival refresh chart age; sites become stale after three rounds unless occupied/owned. Remaining: distinct AI information view and environmental currents.
 - [ ] Run real browser/mobile acceptance tests; request user access if a new browser automation tool is needed.
 
 - [ ] Verify the new-world MVP in a real browser at desktop and mobile sizes; check map loading, route preview, legal movement, planning/undo/lock/resolve, persistence, and reset.
