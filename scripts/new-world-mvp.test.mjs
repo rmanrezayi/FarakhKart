@@ -387,7 +387,7 @@ test("political ownership produces a render-ready map state for borders, names, 
   assert.equal(controlled.controllerId,"atlas-owner");
   assert.equal(controlled.status,"controlled");
   assert.equal(controlled.occupiedCities,1);
-  assert.match(controlled.color,/^hsl\\(/);
+  assert.match(controlled.color,/^hsl\(/);
   assert.equal(controlled.cities.find(c=>c.id===a.cities[0].id).ownerId,"atlas-owner");
   assert.equal(independent.name,b.name);
   assert.equal(independent.status,"independent");
