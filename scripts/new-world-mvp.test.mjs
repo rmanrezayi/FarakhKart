@@ -80,10 +80,10 @@ test("arrival and ownership remain separate actions", () => {
 function parseMapGeometry() {
   const polygons = [...svg.matchAll(/<polygon data-id="([^"]+)" points="([^"]+)"/g)].map((m) => ({
     id: m[1],
-    points: m[2].trim().split(/\\s+/).map((pair) => pair.split(",").map(Number))
+    points: m[2].trim().split(/\s+/).map((pair) => pair.split(",").map(Number))
   }));
   const locationBlock = html.slice(html.indexOf(" const locations=["), html.indexOf(" ];", html.indexOf(" const locations=[")) + 3);
-  const locations = [...locationBlock.matchAll(/\\{id:"([^"]+)",name:"([^"]+)"[^}]*x:(\\d+),y:(\\d+),kind:"([^"]+)"\\}/g)].map((m) => ({
+  const locations = [...locationBlock.matchAll(/\{id:"([^"]+)",name:"([^"]+)"[^}]*x:(\d+),y:(\d+),kind:"([^"]+)"\}/g)].map((m) => ({
     id: m[1], x: Number(m[3]), y: Number(m[4])
   }));
   return { polygons, locations };
