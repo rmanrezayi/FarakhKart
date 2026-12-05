@@ -88,15 +88,60 @@
       path.setAttribute("d","M"+c.polygon.replace(/ /g," L")+" Z");path.setAttribute("class","country-cell");path.dataset.country=c.id;path.dataset.continent=c.continent;
       path.addEventListener("click",()=>window.MeridianAtlasSelect?.(c.center.x,c.center.y,c.cities[0]));
       borderLayer.appendChild(path);
-      const label=document.createElementNS("http://www.w3.org/2000/svg","text");label.setAttribute("x",c.center.x);label.setAttribute("y",c.center.y);label.setAttribute("class","country-label");label.textContent=c.name;labelLayer.appendChild(label);
+      const label=document.createElementNS("http://www.w3.org/2000/svg","text");label.setAttribute("x",c.center.x);label.setAttribute("y",c.center.y);label.setAttribute("class","country-label");label.dataset.country=c.id;label.textContent=c.name;labelLayer.appendChild(label);
       const group=document.createElementNS("http://www.w3.org/2000/svg","g");group.setAttribute("data-country",c.id);
       for(const city of c.cities){const marker=document.createElementNS("http://www.w3.org/2000/svg","g");marker.setAttribute("class","atlas-city");marker.setAttribute("data-city",city.id);marker.innerHTML='<circle cx="'+city.x+'" cy="'+city.y+'" r="'+(city.capital?9:6)+'" class="city-dot '+(city.capital?"capital":"")+'"/><text x="'+(city.x+13)+'" y="'+(city.y-12)+'" class="city-label">'+city.name+'</text>';marker.addEventListener("click",e=>{e.stopPropagation();window.MeridianAtlasSelect?.(city.x,city.y,allCities.find(v=>v.id===city.id));});group.appendChild(marker);}
       cityLayer.appendChild(group);
     }
   }
   atlas.countries=countries;atlas.cities=allCities;atlas.nearestCity=nearestCity;
-  window.MeridianEmpire={countries,cities:allCities,continents,nearestCity,version:"200-states-v1",neighbors:id=>byId.get(id)?.neighbors||[],country:id=>byId.get(id)||null};
-  const style=document.createElement("style");style.textContent='.country-cell{fill:#fff;fill-opacity:.012;stroke:#e9dfc2;stroke-width:4;stroke-dasharray:13 13;stroke-linejoin:round;opacity:.72;cursor:pointer}.country-cell:hover{fill:#e9d8ad;fill-opacity:.16;stroke-opacity:1}.country-label{font:700 22px Tahoma,Arial,sans-serif;letter-spacing:1px;text-anchor:middle;fill:#fff0c8;paint-order:stroke;stroke:#1b342c;stroke-width:7px;stroke-linejoin:round;opacity:0;pointer-events:none}.atlas-national .country-label{opacity:.82}.atlas-city-close .city-label{opacity:.9}.atlas-national .atlas-city{opacity:.6}';document.head.appendChild(style);
+  const playerColor=id=>{
+    let hash=2166136261;for(const ch of String(id)){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619);}
+    const hue=(hash>>>0)%360;return "hsl("+hue+" 58% 52%)";
+  };
+  const politicalView=world=>{
+    const countriesView=countries.map(c=>{
+      const political=world?.countries?.[c.id];
+      const citiesView=c.cities.map(city=>{
+        const ownerId=world?.cities?.[city.id]?.ownerId||null;
+        return {id:city.id,ownerId,color:ownerId?playerColor(ownerId):null};
+      });
+      const occupied=citiesView.filter(city=>city.ownerId).length;
+      const controllerId=political?.controllerId||null;
+      return {id:c.id,name:political?.displayName||c.name,originalName:c.name,controllerId,status:political?.status||"independent",occupiedCities:occupied,totalCities:citiesView.length,color:controllerId?playerColor(controllerId):null,cities:citiesView};
+    });
+    return {revision:world?.revision??0,countries:countriesView,players:Object.values(world?.players||{}).map(p=>({id:p.id,name:p.polityName,status:p.status,color:playerColor(p.id)}))};
+  };
+  const applyPoliticalState=world=>{
+    const view=politicalView(world);
+    const border=document.getElementById("atlasBorders"),labels=document.getElementById("atlasLabels"),cityLayer=document.getElementById("atlasCities");
+    if(border&&labels&&cityLayer){
+      const countryViews=new Map(view.countries.map(c=>[c.id,c]));
+      border.querySelectorAll(".country-cell").forEach(path=>{
+        const c=countryViews.get(path.dataset.country);if(!c)return;
+        path.dataset.controller=c.controllerId||"";path.dataset.status=c.status;
+        path.setAttribute("fill",c.color||"transparent");path.setAttribute("fill-opacity",c.controllerId?".24":c.occupiedCities?".10":".012");
+        path.setAttribute("stroke",c.color||"#e9dfc2");path.setAttribute("stroke-width",c.controllerId?"7":"4");
+      });
+      labels.querySelectorAll(".country-label").forEach(label=>{
+        const c=countryViews.get(label.dataset.country);if(!c)return;
+        label.textContent=c.name;label.setAttribute("fill",c.color||"#fff0c8");
+      });
+      cityLayer.querySelectorAll(".atlas-city").forEach(marker=>{
+        const ownerId=world?.cities?.[marker.dataset.city]?.ownerId||null;
+        marker.dataset.owner=ownerId||"";
+        marker.classList.toggle("city-owned",!!ownerId);
+        marker.setAttribute("opacity",ownerId?"1":".82");
+        const dot=marker.querySelector(".city-dot");
+        if(dot){dot.setAttribute("fill",ownerId?playerColor(ownerId):"#f4dfaa");dot.setAttribute("stroke",ownerId?"#fff1c8":"#5c4934");}
+      });
+    }
+    window.MeridianEmpire.lastPoliticalView=view;
+    document.documentElement?.classList.toggle("politics-active",!!world);
+    return view;
+  };
+  window.MeridianEmpire={countries,cities:allCities,continents,nearestCity,version:"200-states-v1",neighbors:id=>byId.get(id)?.neighbors||[],country:id=>byId.get(id)||null,politicalView,applyPoliticalState};
+  const style=document.createElement("style");style.textContent='.country-cell{fill:#fff;fill-opacity:.012;stroke:#e9dfc2;stroke-width:4;stroke-dasharray:13 13;stroke-linejoin:round;opacity:.72;cursor:pointer;transition:fill-opacity .22s ease,stroke .22s ease,stroke-width .22s ease}.country-cell:hover{fill:#e9d8ad;fill-opacity:.16;stroke-opacity:1}.country-label{font:700 22px Tahoma,Arial,sans-serif;letter-spacing:1px;text-anchor:middle;fill:#fff0c8;paint-order:stroke;stroke:#1b342c;stroke-width:7px;stroke-linejoin:round;opacity:0;pointer-events:none;transition:fill .22s ease}.atlas-national .country-label{opacity:.82}.atlas-city-close .city-label{opacity:.9}.atlas-national .atlas-city{opacity:.6}.atlas-city .city-dot{transition:fill .2s ease,stroke .2s ease}.politics-active .country-cell{stroke-dasharray:0}.atlas-city.city-owned .city-label{font-weight:800}';document.head.appendChild(style);
   const frame=document.getElementById("mapFrame"),world=document.getElementById("mapWorld");
   if(frame&&world){const sync=()=>{const scale=world.getBoundingClientRect().width/Math.max(window.innerWidth,window.innerHeight*2);document.documentElement.classList.toggle("atlas-national",scale>=1.22);document.documentElement.classList.toggle("atlas-city-close",scale>=2.15);};new ResizeObserver(sync).observe(frame);new MutationObserver(sync).observe(world,{attributes:true,attributeFilter:["style"]});window.addEventListener("resize",sync,{passive:true});sync();}
   document.dispatchEvent(new CustomEvent("meridian:atlas-ready",{detail:{countryCount:countries.length,cityCount:allCities.length}}));
