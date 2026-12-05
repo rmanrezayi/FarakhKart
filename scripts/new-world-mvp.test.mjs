@@ -227,3 +227,13 @@ test("game presentation is immersive and map-first rather than a dashboard page"
   assert.match(html, /\.stats\{position:fixed/);
   assert.match(html, /\.phase-panel\{position:fixed/);
 });
+
+
+test("map zoom uses two-pointer pinch and wheel focal zoom without plus/minus controls", () => {
+  assert.match(html, /activePointers=new Map\(\)/);
+  assert.match(html, /pointerCenter=\(\)=>/);
+  assert.match(html, /activePointers\.size===2/);
+  assert.match(html, /frame\.addEventListener\("wheel"/);
+  assert.match(html, /const next=Math\.max\(\.82,Math\.min\(3\.4/);
+  assert.doesNotMatch(html, /id="zoomIn"|id="zoomOut"/);
+});
