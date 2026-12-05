@@ -472,3 +472,25 @@ test("active non-aggression pacts prevent war declarations", () => {
   world=politics.acceptTreaty(proposed.state,{treatyId:proposed.treatyId,playerId:"pactB"});
   assert.throws(()=>politics.declareWar(world,{fromId:"pactA",toId:"pactB"}),/پیمان فعال/);
 });
+
+
+test("3D preview uses the same authoritative four-continent, eight-island coastlines", () => {
+  const immersive = readFileSync(new URL("../mvp/immersive-lab.html", import.meta.url), "utf8");
+  assert.equal(navigation.landPolygons.length, 12);
+  assert.equal(navigation.landPolygons.filter((p) => p.id.startsWith("continent_")).length, 4);
+  assert.equal(navigation.landPolygons.filter((p) => p.id.startsWith("island_arch_")).length, 8);
+  assert.ok(navigation.landPolygons.every((p) => p.points.length >= 7));
+  assert.match(immersive, /src="\.\/navigation\.js"/);
+  assert.match(immersive, /window\.MeridianNavigation/);
+  assert.match(immersive, /triangulatePolygon/);
+  assert.doesNotMatch(immersive, /landShapes/);
+});
+
+test("3D preview JavaScript parses and has a graceful fallback", () => {
+  const immersive = readFileSync(new URL("../mvp/immersive-lab.html", import.meta.url), "utf8");
+  const scripts = [...immersive.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+  assert.equal(scripts.length, 1);
+  assert.doesNotThrow(() => new vm.Script(scripts[0][1], { filename: "mvp/immersive-lab.html" }));
+  assert.match(immersive, /3D ENGINE UNAVAILABLE/);
+  assert.match(immersive, /3D IS TAKING TOO LONG/);
+});
