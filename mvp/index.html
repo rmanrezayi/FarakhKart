@@ -62,7 +62,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
    <h2>انتخاب مقصد دریایی</h2>
    <div class="target-list" id="targetList"></div>
    <div class="action-row"><button class="primary" id="sendBtn" disabled>ارسال کشتی</button></div>
-   <div class="status" id="travelStatus" aria-live="polite">یک کارت فرمان را انتخاب کن و آن را روی هدف مجاز اجرا کن.</div>
+   <div class="status" id="travelStatus" aria-live="polite">یک کارت فرمان را انتخاب کن؛ مقصدهای بدون مسیر دریایی امن قابل انتخاب نیستند.</div>
    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
    <p class="notice">فرمان ناوبری ۲۰ اعتبار و ۱۵ آذوقه مصرف می‌کند. رسیدن به موقعیت آزاد به‌تنهایی مالکیت ایجاد نمی‌کند؛ برای پیوستن آن به شبکه باید کارت استقرار فانوس دریایی را در همان موقعیت اجرا کنی.</p>
   </div>
@@ -74,6 +74,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
  </section>
 </main>
 <footer>FarakhKart · New World Playable MVP · نقشه‌ی تأییدشده بدون تغییر هندسه</footer>
+<script src="./navigation.js"></script>
 <script>
 (() => {
  "use strict";
@@ -112,6 +113,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
   const c=card(state.hand[i]);if(!c)return;
   const target=targetId||state.current;
   if(c.action==="move"&&(target===state.current||!loc(target))){$("cardStatus").textContent="برای اعزام، یک موقعیت دیگر انتخاب کن.";return}
+  if(c.action==="move"){const voyage=window.MeridianNavigation.route(state.current,target);if(!voyage){$("cardStatus").textContent="مسیر دریایی امنی میان این دو بندر پیدا نشد.";return}const supplyCost=Math.min(4,1+Math.floor(voyage.distance/1800));if(state.materials<1||state.supplies<supplyCost){$("cardStatus").textContent="برای این مسیر به ۱ ماده و "+fmt(supplyCost)+" تدارکات نیاز داری.";return}}
   if(c.action==="claim"&&state.owned.includes(state.current)){$("cardStatus").textContent="برای ساخت لنگرگاه باید ابتدا در موقعیت آزاد مستقر شوی.";return}
   if(c.action==="survey"&&!loc(target))return;
   if(c.action==="supply"&&state.materials<1){$("cardStatus").textContent="مواد کافی برای کاروان پشتیبانی نداری.";return}
@@ -130,7 +132,9 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
   for(const o of resolutionOrder){
    const c=card(o.cardId);if(!c)continue;
    if(c.action==="move"){
-    if(state.materials>=1&&state.supplies>=1){state.materials--;state.supplies--;const from=state.current;state.current=o.targetId;log("گروه اکتشافی از "+loc(from).name+" به "+loc(o.targetId).name+" رسید. مسیر هنوز آزمایشی است.");}
+    const voyage=window.MeridianNavigation.route(state.current,o.targetId);const supplyCost=voyage?Math.min(4,1+Math.floor(voyage.distance/1800)):99;
+    if(voyage&&state.materials>=1&&state.supplies>=supplyCost){state.materials--;state.supplies-=supplyCost;const from=state.current;state.current=o.targetId;log("گروه اکتشافی از "+loc(from).name+" به "+loc(o.targetId).name+" رسید؛ مسیر دریایی "+fmt(voyage.distance)+" واحد، هزینه "+fmt(supplyCost)+" تدارکات.");}
+    else log("اعزام لغو شد؛ مسیر امن یا تدارکات کافی در زمان حل دور موجود نبود.");
    }else if(c.action==="survey"){
     state.intel+=2;log("خوانش ساحلی در "+loc(o.targetId).name+" انجام شد؛ ۲ اطلاعات به‌دست آمد.");
    }else if(c.action==="supply"){
@@ -165,8 +169,9 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
   $("sites").innerHTML=locations.map(l=>{const owned=state.owned.includes(l.id),active=selected===l.id;return '<g class="site '+(owned?'owned ':'')+(active?'selected':'')+'" data-site="'+l.id+'" tabindex="0" role="button" aria-label="'+l.name+'"><circle class="halo" cx="'+l.x+'" cy="'+l.y+'" r="'+(l.kind==="island"?34:43)+'"/><circle class="dot" cx="'+l.x+'" cy="'+l.y+'" r="13"/><text x="'+l.x+'" y="'+(l.y-54)+'">'+l.name+'</text></g>'}).join("");
   const here=loc(state.current);$("shipMarker").setAttribute("cx",here.x);$("shipMarker").setAttribute("cy",here.y);
   $("routePath").style.display="none";$("progress").style.width="0%";
-  $("travelStatus").textContent="موقعیت فعلی گروه اکتشافی: "+here.name+" · فرمان‌ها در مرحله‌ی برنامه‌ریزی اجرا نمی‌شوند.";
-  $("sendBtn").disabled=selectedCard===null||!selected||state.orders.length>=state.command;
+  let preview=null;if(selectedCard!==null&&card(state.hand[selectedCard])?.action==="move"&&selected&&selected!==state.current){preview=window.MeridianNavigation.route(state.current,selected);if(preview){$("routePath").setAttribute("d",preview.points.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "));$("routePath").style.display="";$("travelStatus").textContent="مسیر امن پیدا شد · "+fmt(preview.distance)+" واحد دریایی · هزینه‌ی تدارکات: "+fmt(Math.min(4,1+Math.floor(preview.distance/1800)));}else $("travelStatus").textContent="مسیر دریایی امنی برای این مقصد وجود ندارد."; }
+  $("travelStatus").textContent="موقعیت فعلی گروه اکتشافی: "+here.name+" · مسیر‌یابی فقط روی آب مجاز است.";
+  $("sendBtn").disabled=selectedCard===null||!selected||state.orders.length>=state.command||(card(state.hand[selectedCard])?.action==="move"&&!preview);
   $("sendBtn").textContent="افزودن فرمان به صف";
   $("targetList").querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.target)));
   $("sites").querySelectorAll("[data-site]").forEach(g=>{g.addEventListener("click",()=>choose(g.dataset.site));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(g.dataset.site)}})});
@@ -182,7 +187,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
  $("mapFrame").addEventListener("drop",e=>{e.preventDefault();$("mapFrame").classList.remove("drop-ready");const el=e.target.closest("[data-site]");if(el&&selectedCard!==null)queueCard(selectedCard,el.dataset.site)});
  $("undoOrderBtn").addEventListener("click",()=>{if(state.orders.length){const removed=state.orders.pop();log("فرمان «"+card(removed.cardId).name+"» از صف حذف شد.");render()} });
  $("resetBtn").addEventListener("click",()=>{if(confirm("تمام پیشرفت این نسخه‌ی آزمایشی پاک شود؟")){state=initial();selected=null;selectedCard=null;save();render()}});
- $("helpBtn").addEventListener("click",()=>alert("کارت را انتخاب و روی هدف رها کن تا فرمان در صف قرار گیرد. فرمان‌ها بلافاصله اجرا نمی‌شوند؛ با «قفل فرمان‌ها و حل دور» نوبت هم‌زمان حل می‌شود. حرکت‌ها در این نسخه هنوز بر پایه‌ی فاصله‌ی مستقیم آزمایشی‌اند و شبکه‌ی دریایی نهایی نیست."));
+ $("helpBtn").addEventListener("click",()=>alert("کارت را انتخاب و روی هدف رها کن تا فرمان در صف قرار گیرد. فرمان‌ها بلافاصله اجرا نمی‌شوند؛ با «قفل فرمان‌ها و حل دور» نوبت هم‌زمان حل می‌شود. مسیرهای حرکت با شبکه‌ی دریایی و عبور ممنوع از خشکی محاسبه می‌شوند؛ تدارکات بر اساس طول مسیر مصرف می‌شود."));
  function applyTransform(){$("mapWorld").style.transform="translate(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px)) scale("+zoom+")"}
  $("zoomIn").addEventListener("click",()=>{zoom=Math.min(2.4,zoom+.2);applyTransform()});
  $("zoomOut").addEventListener("click",()=>{zoom=Math.max(1,zoom-.2);if(zoom===1)pan={x:0,y:0};applyTransform()});
