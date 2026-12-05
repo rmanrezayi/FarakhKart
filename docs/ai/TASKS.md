@@ -2,7 +2,7 @@
 
 ## In progress / next
 - [ ] Replace the simplified MVP screen with the new game's original visual identity and map-first command-card HUD; preserve only proven interaction patterns from the legacy game.
-- [ ] Build and validate the FK-MAP-021 sea/coastal navigation graph, docks, strategic anchors, and route corridors; do not assume island size classes or unverified choke points.
+- [ ] Build and visually validate a sparse FK-MAP-021 sea/coastal navigation graph from the checked strategic anchors and candidate offshore approaches; do not assume island size classes or unverified choke points.
 - [x] Implement the first WEGO planning shell: queued orders, two-command allowance, lock/resolve, undo-before-lock, deterministic resolution subphases, and round feedback. Remaining: simultaneous conflict resolution against a shared snapshot and meaningful AI orders.
 - [x] Add four original order cards, resource costs, drag/drop and tap-to-target queueing, undo-before-lock, card cycling, and separate harbor establishment (prototype only; not dual-use).
 - [ ] Implement the complete slice with one Harbor, one Scout, one Convoy, two validated test islands, supplies/materials/intel, and an AI that can move, expand, and contest. Current AI only chooses a basic survey/supply action.
@@ -11,7 +11,7 @@
 - [ ] Run real browser/mobile acceptance tests; request user access if a new browser automation tool is needed.\n- [ ] Add WEGO phase/round UI and AI planning; current card actions still resolve immediately.
 
 - [ ] Verify the new-world MVP in a real browser at desktop and mobile sizes; check map loading, marker selection, planning/undo/lock/resolve, persistence, and reset.
-- [ ] Refine MVP location anchors against reviewed land/dock mapping before connecting to the full game engine.
+- [x] Verify all 12 strategic location centers lie inside their intended SVG land polygons and derive a candidate offshore approach point for each (automated geometry test); human review of candidate docks and sea corridors remains open.
 - [ ] Keep legacy save migration and multiplayer/server persistence out of MVP until independently validated.
 
 ## Historical geography tasks (retained; not silently discarded)
