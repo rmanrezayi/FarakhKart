@@ -73,11 +73,36 @@
   const countries=generated;
   const allCities=countries.flatMap(c=>c.cities.map(city=>({...city,countryId:c.id,country:c.name,continent:c.continent,countryInfo:c})));
   const byId=new Map(countries.map(c=>[c.id,c]));
+  // Country adjacency comes from shared Voronoi border edges, not nearest-centre guesses.
+  const edgeOwners=new Map();
   for(const c of countries){
-    const same=countries.filter(q=>q.continent===c.continent&&q.id!==c.id).map(q=>({id:q.id,d:Math.hypot(q.center.x-c.center.x,q.center.y-c.center.y)})).sort((a,b)=>a.d-b.d);
-    c.neighbors=same.slice(0,6).map(q=>q.id);
+    const vertices=c.polygon.split(" ").map(pair=>pair.split(",").map(Number));
+    for(let i=0;i<vertices.length;i++){
+      const a=vertices[i],b=vertices[(i+1)%vertices.length];
+      const ak=a[0].toFixed(1)+","+a[1].toFixed(1),bk=b[0].toFixed(1)+","+b[1].toFixed(1);
+      const key=ak<bk?ak+"|"+bk:bk+"|"+ak;
+      if(!edgeOwners.has(key))edgeOwners.set(key,[]);
+      edgeOwners.get(key).push(c.id);
+    }
+    c.neighbors=[];
   }
-  for(const c of countries)for(const n of c.neighbors){const q=byId.get(n);if(q&&!q.neighbors.includes(c.id))q.neighbors.push(c.id);}
+  for(const owners of edgeOwners.values())if(owners.length===2){
+    const [a,b]=owners;if(a!==b){byId.get(a).neighbors.push(b);byId.get(b).neighbors.push(a);}
+  }
+  for(const c of countries)c.neighbors=[...new Set(c.neighbors)].sort();
+  // Three settlements are linked locally; each shared country border creates one
+  // nearest settlement crossing, avoiding the old all-to-all cross-border shortcut.
+  for(const c of countries)for(const city of c.cities)city.neighbors=c.cities.filter(other=>other.id!==city.id).map(other=>other.id);
+  const cityById=new Map(allCities.map(city=>[city.id,city]));
+  for(const c of countries)for(const neighborId of c.neighbors){
+    const neighbor=byId.get(neighborId);if(!neighbor||c.id>neighbor.id)continue;
+    let best=null;
+    for(const a of c.cities)for(const b of neighbor.cities){
+      const distance=Math.hypot(a.x-b.x,a.y-b.y);
+      if(!best||distance<best.distance)best={a,b,distance};
+    }
+    if(best){cityById.get(best.a.id).neighbors.push(best.b.id);cityById.get(best.b.id).neighbors.push(best.a.id);}
+  }
   const nearestCity=(x,y)=>{let best=null,dmin=Infinity;for(const c of allCities){const d=Math.hypot(c.x-x,c.y-y);if(d<dmin){dmin=d;best=c;}}return dmin<160?best:null;};
   const borderLayer=document.getElementById("atlasBorders"),labelLayer=document.getElementById("atlasLabels"),cityLayer=document.getElementById("atlasCities");
   if(borderLayer&&labelLayer&&cityLayer){
