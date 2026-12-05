@@ -23,7 +23,7 @@ test("MVP has all twelve selectable destinations and versioned local save", () =
     "island_w1", "island_w2", "island_w3", "island_w4",
     "island_e1", "island_e2", "island_e3", "island_e4"
   ]) assert.match(html, new RegExp('id:"' + id + '"'));
-  assert.match(html, /fk_new_world_mvp_v1/);
+  assert.match(html, /fk_meridian_mvp_v2/);
   assert.match(html, /function travelTo/);
   assert.match(html, /function settleTravel/);
 });
