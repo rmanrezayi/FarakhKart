@@ -51,5 +51,8 @@ The hosted MVP is still an early scaffold: 12 provisional clickable locations, s
 ## External review requested
 A ready-to-send prompt for Gemini or another model is in the current ChatGPT conversation. Treat external feedback as suggestions to test, not authority to change scope.
 
+## Exact next action
+Implement the original command-card HUD and first command-resolution loop on this branch, then validate the map anchors and run browser tests.
+
 ## User approval boundary
 No new access is currently required. Ask before installing/connecting a new paid service or tool, enabling third-party access, or making production changes.
