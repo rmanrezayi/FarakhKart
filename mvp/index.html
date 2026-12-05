@@ -324,7 +324,7 @@ footer{display:none}
   $("hand").querySelectorAll("[data-card]").forEach(b=>{
    let start=null,moved=false,ghost=null,suppressClick=false;
    b.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}},true);
-   b.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;start={x:e.clientX,y:e.clientY,index:Number(b.dataset.card)};moved=false;selectedCard=start.index;b.setPointerCapture?.(e.pointerId)});
+   b.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;start={x:e.clientX,y:e.clientY,index:Number(b.dataset.card)};moved=false;selectedCard=start.index;b.setPointerCapture?.(e.pointerId)});
    b.addEventListener("pointermove",e=>{if(!start)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>8){moved=true;if(!ghost){ghost=b.cloneNode(true);ghost.classList.add("card-ghost");document.body.appendChild(ghost);b.classList.add("dragging");$("mapFrame").classList.add("drop-ready")}ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px"}});
    const finish=e=>{if(!start)return;const wasDrag=moved,index=start.index;start=null;if(wasDrag)suppressClick=true;b.classList.remove("dragging");$("mapFrame").classList.remove("drop-ready");if(ghost){ghost.remove();ghost=null}if(wasDrag){const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-site]");if(target)queueCard(index,target.dataset.site);else $("cardStatus").textContent="کارت را روی یکی از موقعیت‌های نقشه رها کن."}};
    b.addEventListener("pointerup",finish);b.addEventListener("pointercancel",()=>{start=null;b.classList.remove("dragging");$("mapFrame").classList.remove("drop-ready");if(ghost){ghost.remove();ghost=null}});
