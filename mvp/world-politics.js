@@ -21,10 +21,8 @@
       for(const city of c.cities)cities[city.id]={id:city.id,name:city.name,countryId:c.id,ownerId:null,capital:!!city.capital,neighbors:[]};
     }
     for(const c of atlas.countries){
-      const local=c.cities;
-      for(const city of local){
-        const adjacent=(c.neighbors||[]).flatMap(n=>atlas.countries.find(x=>x.id===n)?.cities||[]);
-        cities[city.id].neighbors=[...local.filter(x=>x.id!==city.id),...adjacent].map(x=>x.id);
+      for(const city of c.cities){
+        cities[city.id].neighbors=[...(city.neighbors||[])];
       }
     }
     return {version:1,players:{},countries,cities,alliances:[],wars:[],treaties:[],statements:[],events:[],revision:0};
