@@ -201,3 +201,13 @@ test("unexplored sites stay unnamed until survey or arrival reveals them", () =>
   assert.match(html, /ai\.discovered\.push\(ai\.current\)/);
   assert.match(html, /if\(!Array\.isArray\(state\.discovered\)\)/);
 });
+
+
+test("charted sites age into stale intel while current and owned sites stay fresh", () => {
+  assert.match(html, /chartedAt:\{capital:1\}/);
+  assert.match(html, /state\.round-\(state\.chartedAt\[l\.id\]\|\|0\)>=3/);
+  assert.match(html, /owned\?'پایگاه شما':stale\?'نیازمند بازبینی'/);
+  assert.match(html, /label=!known\?"؟":stale\?"≈":l\.name/);
+  assert.match(html, /state\.chartedAt\[o\.targetId\]=state\.round/);
+  assert.match(html, /state\.ai\.chartedAt/);
+});
