@@ -249,6 +249,8 @@ test("world atlas divides all four continents into distinct countries and cities
   assert.equal(atlas.cities.length, 24);
   assert.ok(atlas.countries.every(c => c.biome && c.climate && c.cities.length >= 2));
   assert.equal(atlas.borders.length, 8);
+  assert.ok(atlas.relief.some(r => r.kind === "ridge"));
+  assert.ok(atlas.relief.some(r => r.kind === "river"));
 });
 
 test("world clock uses longitude-based local solar time against a stable UTC reference", () => {
@@ -258,9 +260,11 @@ test("world clock uses longitude-based local solar time against a stable UTC ref
   const west = atlas.solarTime(0, 360);
   const center = atlas.solarTime(2048, 360);
   const east = atlas.solarTime(4096, 360);
-  assert.equal(west.hour, 18);
-  assert.equal(center.hour, 6);
-  assert.equal(east.hour, 18);
+  assert.equal(west.hour, 0);
+  assert.equal(center.hour, 12);
+  assert.equal(east.hour, 0);
+  assert.equal(west.day, 1);
+  assert.equal(east.day, 2);
   assert.equal(west.minute, 0);
   assert.equal(atlas.latitudeAt(1024), 0);
 });
@@ -270,6 +274,7 @@ test("world clock and atlas layers are mounted in the map UI", () => {
   assert.match(html, /id="atlasBorders"/);
   assert.match(html, /id="atlasLabels"/);
   assert.match(html, /id="atlasCities"/);
+  assert.match(html, /id="atlasRelief"/);
   assert.match(html, /world-atlas\.js/);
   assert.match(html, /atlas-detail/);
 });
