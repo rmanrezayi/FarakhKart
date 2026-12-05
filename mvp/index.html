@@ -62,9 +62,9 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
    <h2>انتخاب مقصد دریایی</h2>
    <div class="target-list" id="targetList"></div>
    <div class="action-row"><button class="primary" id="sendBtn" disabled>ارسال کشتی</button><button class="secondary" id="returnBtn">بازگشت به پایتخت</button></div>
-   <div class="status" id="travelStatus" aria-live="polite">یک مقصد را انتخاب کن و کشتی را بفرست.</div>
+   <div class="status" id="travelStatus" aria-live="polite">یک کارت فرمان را انتخاب کن و آن را روی هدف مجاز اجرا کن.</div>
    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
-   <p class="notice">هر سفر ۲۰ طلا و ۱۵ آذوقه هزینه دارد. تصرف هر مقصد آزاد ۱۲۰ طلا و ۸۰ آذوقه پاداش می‌دهد. زمان سفر در این نسخه کوتاه شده تا حلقه‌ی اصلی بازی سریع آزمایش شود.</p>
+   <p class="notice">فرمان ناوبری ۲۰ اعتبار و ۱۵ آذوقه مصرف می‌کند. رسیدن به موقعیت آزاد به‌تنهایی مالکیت ایجاد نمی‌کند؛ برای پیوستن آن به شبکه باید کارت استقرار فانوس دریایی را در همان موقعیت اجرا کنی.</p>
   </div>
   <div class="panel">
    <h2>گزارش سفرها</h2>
@@ -189,7 +189,7 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
  $("mapFrame").addEventListener("drop",e=>{e.preventDefault();$("mapFrame").classList.remove("drop-ready");const el=e.target.closest("[data-site]");if(el&&selectedCard!==null)playCard(selectedCard,el.dataset.site);});
  $("returnBtn").addEventListener("click",()=>travelTo("capital"));
  $("resetBtn").addEventListener("click",()=>{if(confirm("تمام پیشرفت این نسخه‌ی آزمایشی پاک شود؟")){state=initial();selected=null;save();render();}});
- $("helpBtn").addEventListener("click",()=>alert("یک مقصد روی نقشه یا فهرست انتخاب کن، سپس «ارسال کشتی» را بزن. پس از رسیدن، مقصد آزاد تصرف می‌شود. برای بازگشت از دکمه‌ی «بازگشت به پایتخت» استفاده کن."));
+ $("helpBtn").addEventListener("click",()=>alert("کارت را انتخاب کن و سپس مقصد را روی نقشه یا فهرست لمس کن. ترسیم گذرگاه ناوگان را اعزام می‌کند؛ برای ایجاد بندرگاه باید پس از رسیدن کارت استقرار فانوس دریایی را اجرا کنی. برخی فرمان‌ها بدون هدف اجرا می‌شوند."));
  function applyTransform(){ $("mapWorld").style.transform="translate(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px)) scale("+zoom+")";}
  $("zoomIn").addEventListener("click",()=>{zoom=Math.min(2.4,zoom+.2);applyTransform()});
  $("zoomOut").addEventListener("click",()=>{zoom=Math.max(1,zoom-.2);if(zoom===1)pan={x:0,y:0};applyTransform()});
