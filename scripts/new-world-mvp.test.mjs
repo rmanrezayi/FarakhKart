@@ -75,3 +75,78 @@ test("arrival and ownership remain separate actions", () => {
   assert.match(html, /state\.owned\.push\(here\)/);
   assert.match(html, /if\(!state\.owned\.includes\(here\)/);
 });
+
+
+function parseMapGeometry() {
+  const polygons = [...svg.matchAll(/<polygon data-id="([^"]+)" points="([^"]+)"/g)].map((m) => ({
+    id: m[1],
+    points: m[2].trim().split(/\\s+/).map((pair) => pair.split(",").map(Number))
+  }));
+  const locationBlock = html.slice(html.indexOf(" const locations=["), html.indexOf(" ];", html.indexOf(" const locations=[")) + 3);
+  const locations = [...locationBlock.matchAll(/\\{id:"([^"]+)",name:"([^"]+)"[^}]*x:(\\d+),y:(\\d+),kind:"([^"]+)"\\}/g)].map((m) => ({
+    id: m[1], x: Number(m[3]), y: Number(m[4])
+  }));
+  return { polygons, locations };
+}
+
+function pointInPolygon(point, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i], [xj, yj] = polygon[j];
+    if ((yi > point.y) !== (yj > point.y) &&
+      point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function polygonCentroid(points) {
+  let area = 0, x = 0, y = 0;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [x0, y0] = points[j], [x1, y1] = points[i];
+    const cross = x0 * y1 - x1 * y0;
+    area += cross; x += (x0 + x1) * cross; y += (y0 + y1) * cross;
+  }
+  return { x: x / (3 * area), y: y / (3 * area) };
+}
+
+function nearestCoastPoint(point, polygon) {
+  let best = null;
+  for (let i = 0; i < polygon.length; i++) {
+    const a = polygon[i], b = polygon[(i + 1) % polygon.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((point.x - a[0]) * dx + (point.y - a[1]) * dy) / (dx * dx + dy * dy)));
+    const candidate = { x: a[0] + t * dx, y: a[1] + t * dy };
+    const distance = Math.hypot(point.x - candidate.x, point.y - candidate.y);
+    if (!best || distance < best.distance) best = { ...candidate, distance };
+  }
+  return best;
+}
+
+test("all twelve strategic anchors are inside their intended land polygons", () => {
+  const { polygons, locations } = parseMapGeometry();
+  assert.equal(locations.length, 12);
+  for (const location of locations) {
+    const containing = polygons.filter((polygon) => pointInPolygon(location, polygon.points));
+    assert.equal(containing.length, 1, location.id + " must be inside exactly one land polygon");
+    const expected = location.id === "capital" ? "continent_nw"
+      : location.id === "north_port" ? "continent_ne"
+      : location.id === "southwest_port" ? "continent_sw"
+      : location.id === "southeast_port" ? "continent_se"
+      : "island_arch_" + location.id.replace("island_", "");
+    assert.equal(containing[0].id, expected, location.id + " is mapped to the intended polygon");
+  }
+});
+
+test("each strategic anchor has a candidate offshore approach point", () => {
+  const { polygons, locations } = parseMapGeometry();
+  for (const location of locations) {
+    const land = polygons.find((polygon) => pointInPolygon(location, polygon.points));
+    const center = polygonCentroid(land.points);
+    const coast = nearestCoastPoint(location, land.points);
+    const vx = coast.x - center.x, vy = coast.y - center.y;
+    const length = Math.hypot(vx, vy);
+    const approach = { x: coast.x + (vx / length) * 45, y: coast.y + (vy / length) * 45 };
+    assert.ok(!polygons.some((polygon) => pointInPolygon(approach, polygon.points)),
+      location.id + " offshore candidate must be outside all land polygons");
+  }
+});
