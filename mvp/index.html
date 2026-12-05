@@ -103,9 +103,9 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
  const initial=()=>({materials:8,supplies:6,intel:0,command:2,round:1,current:"capital",owned:["capital"],hand:["chart","survey","supply","harbor"],draws:0,orders:[],discovered:["capital"],log:["ناوگان اکتشافی آماده‌ی برنامه‌ریزی است."],ai:{current:"north_port",owned:["north_port"],discovered:["north_port"],materials:8,supplies:6,intel:0}});
  let state;try{state=JSON.parse(localStorage.getItem(KEY))||initial()}catch{state=initial()}
  if(!locations.some(l=>l.id===state.current)||!Array.isArray(state.orders))state=initial();
- if(!Array.isArray(state.discovered))state.discovered=[state.current];
+ if(!Array.isArray(state.discovered))state.discovered=[state.current];if(!state.discovered.includes(state.current))state.discovered.push(state.current);
  if(!state.ai||!Array.isArray(state.ai.owned))state.ai=initial().ai;
- if(!Array.isArray(state.ai.discovered))state.ai.discovered=[state.ai.current];
+ if(!Array.isArray(state.ai.discovered))state.ai.discovered=[state.ai.current];if(!state.ai.discovered.includes(state.ai.current))state.ai.discovered.push(state.ai.current);
  let selected=null,selectedCard=null,zoom=1,pan={x:0,y:0},drag=null;
  const loc=id=>locations.find(l=>l.id===id), card=id=>CARDS.find(c=>c.id===id);
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
