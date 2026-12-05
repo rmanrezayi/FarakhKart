@@ -24,8 +24,8 @@ test("MVP has all twelve selectable destinations and versioned local save", () =
     "island_e1", "island_e2", "island_e3", "island_e4"
   ]) assert.match(html, new RegExp('id:"' + id + '"'));
   assert.match(html, /fk_meridian_mvp_v2/);
-  assert.match(html, /function travelTo/);
-  assert.match(html, /function settleTravel/);
+  assert.match(html, /function resolveRound/);
+  assert.match(html, /function queueCard/);
 });
 
 test("MVP inline JavaScript parses without syntax errors", () => {
@@ -42,14 +42,33 @@ test("MVP exposes original command cards and map-target drag interaction", () =>
   for (const cardName of ["ترسیم گذرگاه", "پویش ساحلی", "کاروان تدارکات", "استقرار فانوس دریایی"]) {
     assert.ok(html.includes(cardName), "missing command card: " + cardName);
   }
-  assert.match(html, /function playCard/);
-  assert.match(html, /function consumeCard/);
+  assert.match(html, /function queueCard/);
+  assert.match(html, /state\.orders\.push/);
   assert.match(html, /dataTransfer\.setData/);
   assert.match(html, /addEventListener\("drop"/);
   assert.match(html, /fk_meridian_mvp_v2/);
 });
 
-test("arriving at an unowned location does not grant instant ownership", () => {
-  assert.match(html, /برای پیوستن این موقعیت به شبکه، کارت «استقرار فانوس دریایی» را اجرا کن/);
-  assert.doesNotMatch(html, /state\.owned\.push\(t\.to\)/);
+test("WEGO orders are queued before resolution and locked as a round", () => {
+  assert.match(html, /id="lockBtn"/);
+  assert.match(html, /id="queueList"/);
+  assert.match(html, /state\.orders\.push/);
+  assert.match(html, /$("lockBtn")\.addEventListener\("click",resolveRound\)/);
+  assert.match(html, /state\.orders=\[\]/);
+  assert.match(html, /state\.round\+\+/);
+  assert.match(html, /state\.command=2/);
+});
+
+test("WEGO prototype uses three resources and a bounded command allowance", () => {
+  assert.match(html, /materials:8,supplies:6,intel:0,command:2/);
+  assert.match(html, /state\.materials/);
+  assert.match(html, /state\.supplies/);
+  assert.match(html, /state\.intel/);
+  assert.match(html, /state\.orders\.length>=state\.command/);
+});
+
+test("arrival and ownership remain separate actions", () => {
+  assert.match(html, /state\.current=o\.targetId/);
+  assert.match(html, /state\.owned\.push\(here\)/);
+  assert.match(html, /if\(!state\.owned\.includes\(here\)/);
 });
