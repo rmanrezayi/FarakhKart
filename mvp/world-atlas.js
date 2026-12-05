@@ -33,10 +33,27 @@
   const mod = (n,m) => ((n % m) + m) % m;
   const longitudeAt = x => (x / W) * 360 - 180;
   const latitudeAt = y => 90 - (y / H) * 180;
-  const solarTime = (x, utcMinutes) => {
+  // Apparent solar time: longitude sets the local mean-time offset; the equation
+  // of time accounts for Earth's orbital eccentricity and axial tilt.
+  const equationOfTime = dayOfYear => {
+    const gamma = 2 * Math.PI / 365 * (Math.max(1, Math.min(365, dayOfYear)) - 1);
+    return 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+      - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+  };
+  const solarTime = (x, utcMinutes, dayOfYear = 80) => {
     const longitude = longitudeAt(x);
-    const total = utcMinutes + longitude * 4;
-    return {longitude, day:Math.floor(total / 1440) + 1,hour:Math.floor(mod(total,1440) / 60),minute:Math.floor(mod(total,60))};
+    const total = utcMinutes + longitude * 4 + equationOfTime(dayOfYear);
+    const normalized = mod(total, 1440);
+    return {longitude, day:Math.floor(total / 1440) + 1,hour:Math.floor(normalized / 60),minute:Math.floor(normalized % 60),equationOfTimeMinutes:equationOfTime(dayOfYear)};
+  };
+  // Latitude affects daylight and climate, not longitude-based clock offsets.
+  const seasonalDaylight = (y, dayOfYear = 80) => {
+    const latitude = latitudeAt(y) * Math.PI / 180;
+    const declination = 0.4091 * Math.sin(2 * Math.PI / 365 * (dayOfYear - 80));
+    const cosineHourAngle = -Math.tan(latitude) * Math.tan(declination);
+    if (cosineHourAngle <= -1) return {latitude:latitudeAt(y),hours:24,polarDay:true,polarNight:false};
+    if (cosineHourAngle >= 1) return {latitude:latitudeAt(y),hours:0,polarDay:false,polarNight:true};
+    return {latitude:latitudeAt(y),hours:24 * Math.acos(cosineHourAngle) / Math.PI,polarDay:false,polarNight:false};
   };
   const allCities = countries.flatMap(c => c.cities.map(city => ({...city,countryId:c.id,country:c.name,continent:c.continent})));
   const nearestCity = (x,y) => {
@@ -44,7 +61,7 @@
     for(const city of allCities){const d=Math.hypot(city.x-x,city.y-y);if(d<dist){best=city;dist=d;}}
     return dist<=420?best:null;
   };
-  const api = {width:W,height:H,equatorY:H/2,primeMeridianX:W/2,countries,borders,relief,cities:allCities,longitudeAt,latitudeAt,solarTime,nearestCity};
+  const api = {width:W,height:H,equatorY:H/2,primeMeridianX:W/2,countries,borders,relief,cities:allCities,longitudeAt,latitudeAt,equationOfTime,solarTime,seasonalDaylight,nearestCity};
   window.MeridianAtlas = api;
 
   const svgNS = "http://www.w3.org/2000/svg";
