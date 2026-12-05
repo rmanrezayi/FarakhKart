@@ -36,6 +36,7 @@
     ok(country.continent===continent,"شهر انتخابی در قاره‌ی انتخاب‌شده نیست");
     ok(!city.ownerId,"این شهر قبلاً انتخاب شده است");
     ok(ethnicity&&String(ethnicity).trim().length>1,"قومیت باید مشخص شود");
+    ok(!country.ethnicities||country.ethnicities.includes(ethnicity),"قومیت انتخاب‌شده برای این کشور معتبر نیست");
     const next=clone(state);
     next.players[playerId]={id:playerId,displayName,polityName:polityName||country.name,status:"active",homeCountryId:countryId,capitalCityId:cityId,ethnicity,joinedAtRevision:state.revision+1};
     next.cities[cityId].ownerId=playerId;
