@@ -80,6 +80,22 @@ footer{display:none}
  .layout{left:8px;bottom:145px;width:145px}.layout .panel{padding:7px}.layout .panel:first-child .action-row button{font-size:8px;padding:6px 7px}#travelStatus{font-size:8px}
 }
 
+
+/* Atlas geography and simulation clock */
+.country-border{fill:none;stroke:#e6d9b8;stroke-width:7;stroke-dasharray:20 18;stroke-linecap:round;stroke-linejoin:round;opacity:.72;filter:drop-shadow(0 1px 3px #16251d)}
+.atlas-meridians path{fill:none;stroke:#c8e1df;stroke-width:3;stroke-dasharray:9 24;opacity:.13}
+.country-label{font:700 40px Tahoma,Arial,sans-serif;letter-spacing:3px;text-anchor:middle;fill:#fff0c8;paint-order:stroke;stroke:#1b342c;stroke-width:9px;stroke-linejoin:round;opacity:.64;pointer-events:none}
+.atlas-city{cursor:pointer;outline:none}.city-dot{fill:#e9d5a5;stroke:#2b3b31;stroke-width:5}.city-dot.capital{fill:#f4bd78;stroke:#fff1d2;stroke-width:6}.city-halo{fill:none;stroke:#f6e8c5;stroke-width:3;opacity:.32}.city-label{font:600 25px Tahoma,Arial,sans-serif;fill:#fff;paint-order:stroke;stroke:#182a26;stroke-width:8px;stroke-linejoin:round;opacity:0;pointer-events:none}
+.atlas-detail .city-label{opacity:.94}.atlas-close .city-label{font-size:30px}
+.atlas-detail .country-label{opacity:.86}
+.atlas-detail .atlas-city{opacity:1}
+.map-world{backface-visibility:hidden;transform:translate3d(-50%,-50%,0) scale(1);contain:layout paint style}
+.map-world img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+.map-frame{overscroll-behavior:contain}
+.world-clock{position:fixed;z-index:18;right:14px;top:142px;min-width:210px;padding:9px 12px;border:1px solid #d5ece23a;border-radius:12px;background:#061923c9;backdrop-filter:blur(14px);box-shadow:0 8px 26px #0005;display:flex;flex-direction:column;gap:3px;color:#eaf3e9;font-size:10px;pointer-events:none;font-variant-numeric:tabular-nums}
+.world-clock strong{font-size:12px;color:#f2d3a2}.world-clock b{font-size:17px;color:#d4e9c5}.world-clock small,.clock-era{font-size:9px;color:#a9c5bd}
+@media(max-width:760px){.world-clock{top:180px;right:8px;min-width:174px;padding:7px 9px;font-size:8px}.world-clock strong{font-size:10px}.world-clock b{font-size:14px}.country-label{font-size:48px}}
+
 </style>
 </head>
 <body>
@@ -87,6 +103,7 @@ footer{display:none}
  <div class="brand">MERIDIAN <small>پروتوتایپ فرماندهی اکتشافی · FK-MAP-021</small></div>
  <div class="top-actions"><button class="ghost" id="resetBtn">شروع دوباره</button><button class="ghost" id="helpBtn">راهنما</button></div>
 </header>
+<div class="world-clock" id="worldClock" aria-live="polite"></div>
 <main>
  <section class="stats" aria-label="منابع">
   <div class="stat"><span>مواد</span><b id="gold">۵۰۰</b></div>
@@ -101,7 +118,7 @@ footer{display:none}
     <img src="./world.svg" alt="نقشه‌ی جهان جدید FarakhKart">
     <svg id="mapOverlay" viewBox="0 0 4096 2048" role="img" aria-label="بنادر و مسیرهای دریایی">
      <path id="routePath" class="route" d="" style="display:none"/>
-     <g id="sites"></g><circle id="shipMarker" class="ship" r="20" cx="850" cy="700"/>
+     <g id="atlasBorders"></g><g id="atlasLabels"></g><g id="atlasCities"></g><g id="sites"></g><circle id="shipMarker" class="ship" r="20" cx="850" cy="700"/>
     </svg>
    </div>
   </div>
@@ -271,12 +288,13 @@ footer{display:none}
  $("undoOrderBtn").addEventListener("click",()=>{if(state.orders.length){const removed=state.orders.pop();log("فرمان «"+card(removed.cardId).name+"» از صف حذف شد.");render()} });
  $("resetBtn").addEventListener("click",()=>{if(confirm("تمام پیشرفت این نسخه‌ی آزمایشی پاک شود؟")){state=initial();selected=null;selectedCard=null;save();render()}});
  $("helpBtn").addEventListener("click",()=>alert("کارت و مقصد را انتخاب کن، مسیر را بررسی کن و فرمان را به صف اضافه کن. با قفل دور، فرمان‌های شما و حریف حل می‌شوند. حریف مسیرهای قانونی را انتخاب می‌کند و برای تصرف موقعیت‌ها رقابت می‌کند."));
- function applyTransform(){$("mapWorld").style.transform="translate(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px)) scale("+zoom+")"}
+ let transformFrame=0;function applyTransform(){if(transformFrame)return;transformFrame=requestAnimationFrame(()=>{transformFrame=0;$("mapWorld").style.transform="translate3d(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px),0) scale3d("+zoom+","+zoom+",1)"})}
  const pointerCenter=()=>{const a=[...activePointers.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
  const frame=$("mapFrame");
  frame.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"&&e.button!==0)return;
   activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{frame.setPointerCapture(e.pointerId)}catch{}
   if(activePointers.size===2){
    drag=null;const c=pointerCenter(),r=frame.getBoundingClientRect();
    pinch={distance:Math.max(1,c.d),zoom,pan:{...pan},center:{x:c.x-r.left-r.width/2,y:c.y-r.top-r.height/2}};
@@ -287,7 +305,7 @@ footer{display:none}
   activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(activePointers.size>=2&&pinch){
    const c=pointerCenter(),r=frame.getBoundingClientRect(),ratio=c.d/pinch.distance;
-   const next=Math.max(.82,Math.min(3.4,pinch.zoom*ratio));
+   const next=Math.max(.82,Math.min(4.2,pinch.zoom*ratio));
    const focus={x:c.x-r.left-r.width/2,y:c.y-r.top-r.height/2};
    pan={x:focus.x-(pinch.center.x-pinch.pan.x)*(next/pinch.zoom),y:focus.y-(pinch.center.y-pinch.pan.y)*(next/pinch.zoom)};
    zoom=next;applyTransform();
@@ -304,11 +322,12 @@ footer{display:none}
  frame.addEventListener("pointerup",releasePointer);frame.addEventListener("pointercancel",releasePointer);frame.addEventListener("lostpointercapture",releasePointer);
  frame.addEventListener("wheel",e=>{
   e.preventDefault();const r=frame.getBoundingClientRect(),focus={x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
-  const next=Math.max(.82,Math.min(3.4,zoom*Math.exp(-e.deltaY*.001)));
+  const next=Math.max(.82,Math.min(4.2,zoom*Math.exp(-e.deltaY*.0015)));
   pan={x:focus.x-(focus.x-pan.x)*(next/zoom),y:focus.y-(focus.y-pan.y)*(next/zoom)};zoom=next;applyTransform();
  },{passive:false});
  render();
 })();
 </script>
+<script src="./world-atlas.js"></script>
 </body>
 </html>
