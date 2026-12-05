@@ -40,11 +40,16 @@
     return 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
       - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
   };
-  const solarTime = (x, utcMinutes, dayOfYear = 80) => {
+  const solarTime = (x, utcMinutes) => {
     const longitude = longitudeAt(x);
-    const total = utcMinutes + longitude * 4 + equationOfTime(dayOfYear);
+    const total = utcMinutes + longitude * 4;
+    return {longitude, day:Math.floor(total / 1440) + 1,hour:Math.floor(mod(total,1440) / 60),minute:Math.floor(mod(total,60))};
+  };
+  const apparentSolarTime = (x, utcMinutes, dayOfYear = 80) => {
+    const mean = solarTime(x, utcMinutes);
+    const total = utcMinutes + mean.longitude * 4 + equationOfTime(dayOfYear);
     const normalized = mod(total, 1440);
-    return {longitude, day:Math.floor(total / 1440) + 1,hour:Math.floor(normalized / 60),minute:Math.floor(normalized % 60),equationOfTimeMinutes:equationOfTime(dayOfYear)};
+    return {longitude:mean.longitude,day:Math.floor(total / 1440) + 1,hour:Math.floor(normalized / 60),minute:Math.floor(normalized % 60),equationOfTimeMinutes:equationOfTime(dayOfYear)};
   };
   // Latitude affects daylight and climate, not longitude-based clock offsets.
   const seasonalDaylight = (y, dayOfYear = 80) => {
@@ -61,7 +66,7 @@
     for(const city of allCities){const d=Math.hypot(city.x-x,city.y-y);if(d<dist){best=city;dist=d;}}
     return dist<=420?best:null;
   };
-  const api = {width:W,height:H,equatorY:H/2,primeMeridianX:W/2,countries,borders,relief,cities:allCities,longitudeAt,latitudeAt,equationOfTime,solarTime,seasonalDaylight,nearestCity};
+  const api = {width:W,height:H,equatorY:H/2,primeMeridianX:W/2,countries,borders,relief,cities:allCities,longitudeAt,latitudeAt,equationOfTime,solarTime,apparentSolarTime,seasonalDaylight,nearestCity};
   window.MeridianAtlas = api;
 
   const svgNS = "http://www.w3.org/2000/svg";
@@ -101,7 +106,7 @@
   };
   const renderClock=()=>{
     if(!clock)return;
-    const utc=gameMinutes(),solar=solarTime(selected.x,utc),city=selected.city;
+    const utc=gameMinutes(),solar=apparentSolarTime(selected.x,utc,80+Math.max(0,Math.floor(utc/1440))%365),city=selected.city;
     const country=city?(countries.find(c=>c.id===city.countryId)||city.countryInfo):null;
     const location=city?city.name+" · "+city.country:"آب‌های آزاد";
     clock.innerHTML='<span class="clock-era">سال ۴۲۷ عصر بادبان‌ها</span><strong>UTC '+clockText(Math.floor(utc/1440)+1,Math.floor(mod(utc,1440)/60),mod(utc,60))+'</strong><span>زمان محلی خورشیدی · '+location+'</span><b>'+clockText(solar.day,solar.hour,solar.minute)+'</b><small>طول جغرافیایی '+(solar.longitude<0?"غربی ":"شرقی ")+persian(Math.abs(solar.longitude).toFixed(1))+'°</small>'+(country?'<small>'+country.climate+' · '+country.biome+'</small>':'');
