@@ -40,7 +40,7 @@ Research links and detailed design implications are in `mvp/GAME_DESIGN.md`.
 ## Current MVP truth
 The hosted MVP is still an early scaffold: 12 provisional clickable locations, simple ship travel, instant capture on arrival, basic resources, and localStorage. It is NOT yet the new card-driven strategy game described by the design direction. Its current location anchors are not validated against map coastlines and must not be used as canonical gameplay locations. No browser/device gameplay test is claimed.
 
-## Next exact actions
+## Next exact steps
 1. Implement a new visual identity and map-first HUD around the new world; keep legacy feature categories but replace all story/content/art.
 2. Build an original command-card loop (recon, logistics, maneuver, infrastructure, tactics) with previewable targets/costs and tap-to-target fallback.
 3. Validate map locations, docks, land/sea corridors before enabling capture/combat.
