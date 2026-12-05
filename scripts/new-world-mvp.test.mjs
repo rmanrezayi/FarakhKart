@@ -234,7 +234,7 @@ test("map zoom uses two-pointer pinch and wheel focal zoom without plus/minus co
   assert.match(html, /pointerCenter=\(\)=>/);
   assert.match(html, /activePointers\.size===2/);
   assert.match(html, /frame\.addEventListener\("wheel"/);
-  assert.match(html, /const next=Math\.max\(\.82,Math\.min\(3\.4/);
+  assert.match(html, /const next=Math\.max\(\.82,Math\.min\(4\.2/);
   assert.doesNotMatch(html, /id="zoomIn"|id="zoomOut"/);
 });
 
@@ -257,9 +257,9 @@ test("world clock uses longitude-based local solar time against a stable UTC ref
   assert.equal(atlas.longitudeAt(0), -180);
   assert.equal(atlas.longitudeAt(2048), 0);
   assert.equal(atlas.longitudeAt(4096), 180);
-  const west = atlas.solarTime(0, 360);
-  const center = atlas.solarTime(2048, 360);
-  const east = atlas.solarTime(4096, 360);
+  const west = atlas.solarTime(0, 720);
+  const center = atlas.solarTime(2048, 720);
+  const east = atlas.solarTime(4096, 720);
   assert.equal(west.hour, 0);
   assert.equal(center.hour, 12);
   assert.equal(east.hour, 0);
@@ -275,6 +275,7 @@ test("world clock and atlas layers are mounted in the map UI", () => {
   assert.match(html, /id="atlasLabels"/);
   assert.match(html, /id="atlasCities"/);
   assert.match(html, /id="atlasRelief"/);
+  assert.match(a.result?.content || "", /country\.climate/);
   assert.match(html, /world-atlas\.js/);
   assert.match(html, /atlas-detail/);
 });
