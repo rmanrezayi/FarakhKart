@@ -25,6 +25,61 @@ main{width:min(1500px,100%);margin:auto;padding:16px clamp(10px,2vw,24px) 28px}.
 @media(max-width:760px){.hand{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:116px}}
 footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
 @media(max-width:760px){.phase-line{align-items:flex-start;flex-direction:column}.phase-actions{width:100%;justify-content:space-between}.phase-actions button{white-space:nowrap}header{padding:10px 12px}.brand{font-size:13px}.top-actions .ghost{font-size:10px;padding:8px}.stats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:17px}.map-frame{height:clamp(245px,68vw,420px);max-height:52vh}.layout{grid-template-columns:1fr}.target-list{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:12px}}
+
+/* IMMERSIVE WORLD PASS — the map is the game space, not a panel */
+html,body{width:100%;height:100%;overflow:hidden;background:#061521}
+body{background:#061521}
+header{position:fixed;inset:0 0 auto 0;height:54px;padding:8px 18px;background:linear-gradient(180deg,#07141de8,#07141d66 76%,transparent);border:0;box-shadow:none;backdrop-filter:blur(8px);z-index:20}
+.brand{font-size:15px;text-shadow:0 2px 8px #000}.brand small{font-size:9px;color:#c0d8d2}
+.top-actions .ghost{background:#071a25a8;border-color:#9bb9b044}
+main{width:100%;height:100dvh;max-width:none;margin:0;padding:0;position:relative}
+.map-shell{position:fixed;inset:0;border:0;border-radius:0;background:#061521;box-shadow:none;z-index:0}
+.map-frame{height:100dvh;max-height:none;min-height:100dvh;border:0;overflow:hidden;background:#09253a}
+.map-world{width:max(100vw,200vh);height:auto;aspect-ratio:2/1;left:50%;top:50%}
+.map-world img{filter:saturate(1.12) contrast(1.06)}
+.map-topline{top:68px;right:50%;left:auto;transform:translateX(50%);width:auto;justify-content:center;gap:8px;opacity:.86}
+.map-chip{font-size:10px;background:#061a25a8;border-color:#d0e7dc35}
+.zoom-tools{position:fixed;right:14px;top:66px}
+.map-legend{position:fixed;top:112px;right:50%;transform:translateX(50%);width:max-content;max-width:90vw;border:1px solid #d5ece22a;border-radius:999px;background:#061a25a8;backdrop-filter:blur(10px);z-index:4;padding:7px 12px}
+.stats{position:fixed;z-index:12;top:62px;right:14px;width:min(460px,calc(100vw - 28px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;pointer-events:none}
+.stat{padding:7px 10px;border:1px solid #d8eee72c;border-radius:10px;background:#061923a8;backdrop-filter:blur(12px);box-shadow:0 5px 16px #0004}
+.stat span{font-size:9px;color:#c1d9d3}.stat b{font-size:15px;margin-top:1px}
+.phase-panel{position:fixed;z-index:12;top:62px;left:14px;width:min(330px,calc(100vw - 28px));margin:0;padding:11px 12px;background:#071923c9;border:1px solid #d8eee733;backdrop-filter:blur(16px);box-shadow:0 12px 30px #0005}
+.phase-line{align-items:flex-start;flex-direction:column;gap:8px}.phase-line strong{font-size:12px}.phase-actions{width:100%;justify-content:space-between;gap:6px}.phase-actions button{font-size:10px;padding:7px 9px}.phase-status{font-size:10px}.queue-list{margin-top:7px;gap:5px}.queue-chip{padding:5px 7px;background:#0d2935bb}
+.deck-panel{position:fixed;z-index:15;bottom:12px;left:50%;transform:translateX(-50%);width:min(920px,calc(100vw - 24px));margin:0;padding:10px 12px 9px;background:linear-gradient(180deg,#071a25d9,#06141ff2);border:1px solid #d4eee53b;backdrop-filter:blur(18px);box-shadow:0 14px 44px #0008}
+.deck-head{margin-bottom:7px}.deck-head h2{font-size:12px}.hand-hint{font-size:9px}.hand{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.card{min-height:92px;padding:9px 10px;border-color:#8bb3a44a;background:linear-gradient(145deg,#24463fd9,#0b2630ed);box-shadow:inset 0 1px #ffffff18,0 6px 16px #0003}
+.card strong{font-size:12px}.card small{font-size:9px}.card .type,.card .cost{font-size:8px}
+.card[aria-pressed=true]{background:linear-gradient(145deg,#735438f0,#24443bdc);border-color:#f1c48b}
+.deck-panel .action-row{margin-top:7px}.deck-panel .action-row button{font-size:9px;padding:6px 9px}.deck-panel .status{font-size:9px}
+.layout{position:fixed;z-index:13;left:14px;bottom:150px;top:auto;width:min(290px,calc(100vw - 28px));display:block;margin:0;pointer-events:none}
+.layout .panel{pointer-events:auto;background:#071923d6;border:1px solid #d4eee533;backdrop-filter:blur(14px);padding:10px 12px}
+.layout .panel h2,.layout .panel:last-child{display:none}
+#targetList{display:none}
+.layout .panel:first-child .action-row{margin:0}
+.layout .panel:first-child .action-row button{font-size:10px;padding:8px 12px}
+#travelStatus{font-size:9px;line-height:1.5;margin-top:5px;color:#d2e7df}
+.layout .notice{display:none}
+.progress-wrap{height:3px;margin-top:5px}
+footer{display:none}
+@media(max-width:760px){
+ header{height:48px;padding:7px 10px}.brand{font-size:12px}.brand small{font-size:8px}
+ .top-actions .ghost{font-size:9px;padding:6px 8px}
+ .stats{top:54px;right:8px;width:calc(100vw - 16px);grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .stat{padding:5px 7px;border-radius:8px}.stat span{font-size:8px}.stat b{font-size:13px}
+ .phase-panel{top:54px;left:8px;width:154px;padding:8px;background:#071923d8}
+ .phase-line{gap:5px}.phase-line strong{font-size:10px}.phase-actions{flex-wrap:wrap;gap:4px}.phase-actions button{font-size:8px;padding:6px}
+ .phase-status{font-size:8px}.queue-list{display:none}
+ .map-topline{top:125px}.map-chip{font-size:8px;padding:5px 8px}.zoom-tools{top:126px;right:8px}.zoom-tools button{width:29px;height:29px}
+ .map-legend{top:auto;bottom:150px;right:50%;font-size:8px;gap:7px;padding:5px 8px;max-width:96vw;white-space:nowrap;overflow:hidden}
+ .deck-panel{bottom:7px;width:calc(100vw - 12px);padding:8px;border-radius:14px}
+ .deck-head h2{font-size:10px}.hand-hint{font-size:8px}
+ .hand{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .card{min-height:82px;padding:7px 6px;border-radius:9px}.card strong{font-size:10px}.card small{font-size:8px;line-height:1.4}.card .type,.card .cost{font-size:7px}
+ .deck-panel .action-row{gap:5px}.deck-panel .action-row button{font-size:8px;padding:5px 7px}.deck-panel .status{font-size:8px}
+ .layout{left:8px;bottom:145px;width:145px}.layout .panel{padding:7px}.layout .panel:first-child .action-row button{font-size:8px;padding:6px 7px}#travelStatus{font-size:8px}
+}
+
 </style>
 </head>
 <body>
@@ -219,7 +274,7 @@ footer{text-align:center;color:#8c9d88;font-size:10px;padding:18px 10px}
  $("zoomIn").addEventListener("click",()=>{zoom=Math.min(2.4,zoom+.2);applyTransform()});
  $("zoomOut").addEventListener("click",()=>{zoom=Math.max(1,zoom-.2);if(zoom===1)pan={x:0,y:0};applyTransform()});
  $("mapFrame").addEventListener("pointerdown",e=>{if(e.target.closest(".zoom-tools"))return;drag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y}});
- $("mapFrame").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(zoom>1){pan.x=drag.px+dx;pan.y=drag.py+dy;applyTransform()}});
+ $("mapFrame").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(zoom>=1){pan.x=drag.px+dx;pan.y=drag.py+dy;applyTransform()}});
  $("mapFrame").addEventListener("pointerup",()=>{drag=null});$("mapFrame").addEventListener("pointercancel",()=>{drag=null});
  render();
 })();
