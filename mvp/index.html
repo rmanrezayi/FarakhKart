@@ -324,44 +324,36 @@ footer{display:none}
  $("undoOrderBtn").addEventListener("click",()=>{if(state.orders.length){const removed=state.orders.pop();log("فرمان «"+card(removed.cardId).name+"» از صف حذف شد.");render()} });
  $("resetBtn").addEventListener("click",()=>{if(confirm("تمام پیشرفت این نسخه‌ی آزمایشی پاک شود؟")){state=initial();selected=null;selectedCard=null;save();render()}});
  $("helpBtn").addEventListener("click",()=>alert("کارت و مقصد را انتخاب کن، مسیر را بررسی کن و فرمان را به صف اضافه کن. با قفل دور، فرمان‌های شما و حریف حل می‌شوند. حریف مسیرهای قانونی را انتخاب می‌کند و برای تصرف موقعیت‌ها رقابت می‌کند."));
- let transformFrame=0,dragMoved=false;function applyTransform(){if(transformFrame)return;transformFrame=requestAnimationFrame(()=>{transformFrame=0;$("mapWorld").style.transform="translate3d(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px),0) scale3d("+zoom+","+zoom+",1)"})}
+ let transformFrame=0,dragMoved=false,inertiaFrame=0,lastTapPoint=null;
+ function clampPan(x,y,z=zoom){const fw=frame.clientWidth,fh=frame.clientHeight,mw=$("mapWorld").offsetWidth*z,mh=$("mapWorld").offsetHeight*z;const maxX=Math.max(0,(mw-fw)*.5),maxY=Math.max(0,(mh-fh)*.5);return{x:Math.max(-maxX,Math.min(maxX,x)),y:Math.max(-maxY,Math.min(maxY,y))}}
+ function applyTransform(){if(transformFrame)return;transformFrame=requestAnimationFrame(()=>{transformFrame=0;$("mapWorld").style.transform="translate3d(calc(-50% + "+pan.x+"px),calc(-50% + "+pan.y+"px),0) scale3d("+zoom+","+zoom+",1)"})}
+ function stopInertia(){if(inertiaFrame){cancelAnimationFrame(inertiaFrame);inertiaFrame=0}}
+ function startInertia(vx,vy){stopInertia();let last=performance.now();const tick=now=>{const dt=Math.min(32,now-last);last=now;const friction=Math.exp(-.006*dt);vx*=friction;vy*=friction;const next=clampPan(pan.x+vx*dt,pan.y+vy*dt);if(next.x!==pan.x)vx=0;if(next.y!==pan.y)vy=0;pan=next;applyTransform();if(Math.hypot(vx,vy)>.018)inertiaFrame=requestAnimationFrame(tick);else inertiaFrame=0};if(Math.hypot(vx,vy)>.08)inertiaFrame=requestAnimationFrame(tick)}
  const pointerCenter=()=>{const a=[...activePointers.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
  const frame=$("mapFrame");
  frame.addEventListener("pointerdown",e=>{
   if(e.pointerType==="mouse"&&e.button!==0)return;
-  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});dragMoved=false;
+  stopInertia();activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});dragMoved=false;
   try{frame.setPointerCapture(e.pointerId)}catch{}
-  if(activePointers.size===2){
-   drag=null;const c=pointerCenter(),r=frame.getBoundingClientRect();
-   pinch={distance:Math.max(1,c.d),zoom,pan:{...pan},center:{x:c.x-r.left-r.width/2,y:c.y-r.top-r.height/2}};
-  }else if(activePointers.size===1){drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:pan.x,py:pan.y}}
+  if(activePointers.size===2){drag=null;const c=pointerCenter(),r=frame.getBoundingClientRect();pinch={distance:Math.max(1,c.d),zoom,pan:{...pan},center:{x:c.x-r.left-r.width/2,y:c.y-r.top-r.height/2}}}
+  else if(activePointers.size===1)drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,vx:0,vy:0,lastX:e.clientX,lastY:e.clientY,lastT:performance.now()};
  });
  frame.addEventListener("pointermove",e=>{
-  if(!activePointers.has(e.pointerId))return;
-  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(drag&&(Math.abs(e.clientX-drag.x)>5||Math.abs(e.clientY-drag.y)>5))dragMoved=true;
-  if(activePointers.size>=2&&pinch){
-   const c=pointerCenter(),r=frame.getBoundingClientRect(),ratio=c.d/pinch.distance;
-   const next=Math.max(.82,Math.min(4.2,pinch.zoom*ratio));
-   const focus={x:c.x-r.left-r.width/2,y:c.y-r.top-r.height/2};
-   pan={x:focus.x-(pinch.center.x-pinch.pan.x)*(next/pinch.zoom),y:focus.y-(pinch.center.y-pinch.pan.y)*(next/pinch.zoom)};
-   zoom=next;applyTransform();
-  }else if(drag&&drag.id===e.pointerId){
-   pan={x:drag.px+e.clientX-drag.x,y:drag.py+e.clientY-drag.y};applyTransform();
-  }
+  if(!activePointers.has(e.pointerId))return;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(drag&&drag.id===e.pointerId&&(Math.abs(e.clientX-drag.x)>4||Math.abs(e.clientY-drag.y)>4))dragMoved=true;
+  if(activePointers.size>=2&&pinch){const c=pointerCenter(),r=frame.getBoundingClientRect(),ratio=c.d/pinch.distance,next=Math.max(.9,Math.min(4.5,pinch.zoom*ratio)),focus={x:c.x-r.left-r.width/2,y:c.y-r.top-r.height/2};pan=clampPan(focus.x-(pinch.center.x-pinch.pan.x)*(next/pinch.zoom),focus.y-(pinch.center.y-pinch.pan.y)*(next/pinch.zoom),next);zoom=next;applyTransform()}
+  else if(drag&&drag.id===e.pointerId){const now=performance.now(),dt=Math.max(1,now-drag.lastT),dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;drag.vx=drag.vx*.55+(dx/dt)*.45;drag.vy=drag.vy*.55+(dy/dt)*.45;drag.lastX=e.clientX;drag.lastY=e.clientY;drag.lastT=now;pan=clampPan(drag.px+e.clientX-drag.x,drag.py+e.clientY-drag.y);applyTransform()}
  });
  const releasePointer=e=>{
-  activePointers.delete(e.pointerId);
-  if(activePointers.size<2)pinch=null;
-  if(activePointers.size===1){const [id,p]=[...activePointers.entries()][0];drag={id,x:p.x,y:p.y,px:pan.x,py:pan.y}}
+  const wasDrag=drag&&drag.id===e.pointerId;const vx=wasDrag?drag.vx:0,vy=wasDrag?drag.vy:0;
+  activePointers.delete(e.pointerId);if(activePointers.size<2)pinch=null;
+  if(activePointers.size===1){const [id,p]=[...activePointers.entries()][0];drag={id,x:p.x,y:p.y,px:pan.x,py:pan.y,vx:0,vy:0,lastX:p.x,lastY:p.y,lastT:performance.now()}}
   else drag=null;
+  if(wasDrag&&dragMoved)startInertia(vx,vy);
  };
  frame.addEventListener("pointerup",releasePointer);frame.addEventListener("pointercancel",releasePointer);frame.addEventListener("lostpointercapture",releasePointer);
- frame.addEventListener("wheel",e=>{
-  e.preventDefault();const r=frame.getBoundingClientRect(),focus={x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
-  const next=Math.max(.82,Math.min(4.2,zoom*Math.exp(-e.deltaY*.0015)));
-  pan={x:focus.x-(focus.x-pan.x)*(next/zoom),y:focus.y-(focus.y-pan.y)*(next/zoom)};zoom=next;applyTransform();
- },{passive:false});
+ frame.addEventListener("wheel",e=>{e.preventDefault();stopInertia();const r=frame.getBoundingClientRect(),focus={x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2},next=Math.max(.9,Math.min(4.5,zoom*Math.exp(-e.deltaY*.0022)));pan=clampPan(focus.x-(focus.x-pan.x)*(next/zoom),focus.y-(focus.y-pan.y)*(next/zoom),next);zoom=next;applyTransform()},{passive:false});
+ window.addEventListener("resize",()=>{pan=clampPan(pan.x,pan.y);applyTransform()});
  render();
 })();
 </script>
