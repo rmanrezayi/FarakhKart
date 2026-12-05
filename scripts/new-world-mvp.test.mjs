@@ -52,11 +52,14 @@ test("MVP exposes original command cards and map-target drag interaction", () =>
 test("WEGO orders are queued before resolution and locked as a round", () => {
   assert.match(html, /id="lockBtn"/);
   assert.match(html, /id="queueList"/);
+  assert.match(html, /id="undoOrderBtn"/);
+  assert.ok(html.includes('undoOrderBtn").addEventListener("click"'));
   assert.match(html, /state\.orders\.push/);
   assert.ok(html.includes('$("lockBtn").addEventListener("click",resolveRound)'));
   assert.match(html, /state\.orders=\[\]/);
   assert.match(html, /state\.round\+\+/);
   assert.match(html, /state\.command=2/);
+  assert.match(html, /resolutionOrder=playerOrders\.slice\(\)\.sort/);
 });
 
 test("WEGO prototype uses three resources and a bounded command allowance", () => {
