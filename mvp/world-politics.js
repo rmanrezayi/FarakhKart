@@ -45,13 +45,15 @@
     next.revision++;next.events.push({type:"player_joined",playerId,countryId,cityId,revision:next.revision});
     return next;
   }
-  function createAlliance(state,{fromId,toId,name,terms=[]}){
+  function proposeTreaty(state,{fromId,toId,kind="non_aggression",name,terms=[]}){
     ok(activePlayer(state,fromId)&&activePlayer(state,toId)&&fromId!==toId,"طرف‌های پیمان باید بازیکنان فعال و متفاوت باشند");
-    ok(!state.alliances.some(a=>a.status==="active"&&a.members.includes(fromId)&&a.members.includes(toId)),"این اتحاد از قبل برقرار است");
-    const next=clone(state),id="all_"+(next.revision+1)+"_"+fromId+"_"+toId;
-    next.treaties.push({id,kind:"alliance",fromId,toId,name:name||"پیمان اتحاد",terms,status:"pending",signatures:[fromId],createdRevision:next.revision+1});
+    ok(["alliance","non_aggression","ceasefire","city_transfer","surrender","trade","passage"].includes(kind),"نوع پیمان پشتیبانی نمی‌شود");
+    if(kind==="city_transfer")ok(terms.some(id=>state.cities[id]),"پیمان واگذاری باید شناسه‌ی شهر داشته باشد");
+    const next=clone(state),id="treaty_"+(next.revision+1)+"_"+fromId+"_"+toId;
+    next.treaties.push({id,kind,fromId,toId,name:name||kind,terms:[...terms],status:"pending",signatures:[fromId],createdRevision:next.revision+1});
     next.revision++;return {state:next,treatyId:id};
   }
+  function createAlliance(state,args){return proposeTreaty(state,{...args,kind:"alliance"});}
   function acceptTreaty(state,{treatyId,playerId}){
     const next=clone(state),t=next.treaties.find(x=>x.id===treatyId);
     ok(t&&t.status==="pending","پیمان در انتظار امضا وجود ندارد");
@@ -60,13 +62,22 @@
     if(t.signatures.includes(t.fromId)&&t.signatures.includes(t.toId)){
       t.status="active";
       if(t.kind==="alliance")next.alliances.push({id:t.id,name:t.name,members:[t.fromId,t.toId],status:"active",terms:t.terms});
+      if(t.kind==="city_transfer"||t.kind==="surrender"){
+        const transferIds=t.kind==="surrender"?ownedCities(next,t.fromId).map(c=>c.id):t.terms.filter(id=>next.cities[id]);
+        ok(transferIds.length>0,"هیچ شهر قابل واگذاری در پیمان وجود ندارد");
+        for(const cityId of transferIds){
+          ok(next.cities[cityId].ownerId===t.fromId,"مالکیت شهر با مفاد پیمان مطابقت ندارد");
+          next.cities[cityId].ownerId=t.toId;recomputeCountry(next,next.cities[cityId].countryId);
+        }
+        if(ownedCities(next,t.fromId).length===0){next.players[t.fromId].status="eliminated";next.players[t.fromId].eliminatedBy=t.toId;next.players[t.fromId].eliminatedRevision=next.revision+1;}
+      }
     }
     next.revision++;return next;
   }
   function declareWar(state,{fromId,toId,casus="اعلام جنگ"}){
     ok(activePlayer(state,fromId)&&activePlayer(state,toId)&&fromId!==toId,"طرف‌های جنگ معتبر نیستند");
-    const allied=state.alliances.some(a=>a.status==="active"&&a.members.includes(fromId)&&a.members.includes(toId));
-    ok(!allied,"اعضای یک اتحاد فعال نمی‌توانند مستقیماً به یکدیگر اعلان جنگ دهند؛ ابتدا باید اتحاد را لغو کنند");
+    const protectedByPact=state.treaties.some(t=>t.status==="active"&&[t.fromId,t.toId].includes(fromId)&&[t.fromId,t.toId].includes(toId)&&["alliance","non_aggression","ceasefire"].includes(t.kind));
+    ok(!protectedByPact,"پیمان فعال مانع اعلان جنگ مستقیم است؛ ابتدا باید پیمان باطل یا فسخ شود");
     const next=clone(state);
     next.wars.push({id:"war_"+(next.revision+1),attackerId:fromId,defenderId:toId,casus,status:"active",startedRevision:next.revision+1});
     next.revision++;return next;
@@ -111,5 +122,5 @@
     if(doc.signatories.every(id=>doc.signatures.includes(id)))doc.status="ratified";
     next.revision++;return next;
   }
-  window.MeridianPolitics={createWorld,join,createAlliance,acceptTreaty,declareWar,conquerCity,createStatement,signStatement,ownedCities};
+  window.MeridianPolitics={createWorld,join,proposeTreaty,createAlliance,acceptTreaty,declareWar,conquerCity,createStatement,signStatement,ownedCities};
 })();
