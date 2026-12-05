@@ -28,6 +28,7 @@
   const centroid=p=>{let x=0,y=0;for(const v of p){x+=v[0];y+=v[1];}return{x:x/p.length,y:y/p.length};};
   const rngFor=n=>{let s=(n*2654435761)>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};};
   const generated=[];
+  const usedNames=new Set(atlas.countries.map(c=>c.name));
   for(let ci=0;ci<continents.length;ci++){
     const coast=continents[ci].points,existing=atlas.countries.filter(c=>c.continent===continents[ci].id);
     const seeds=existing.map(c=>({id:c.id,name:c.name,x:c.center.x,y:c.center.y,founder:c}));
@@ -38,7 +39,8 @@
       attempts++;const p={x:minX+rand()*(maxX-minX),y:minY+rand()*(maxY-minY)};
       if(!inside(p,coast)||seeds.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<42))continue;
       serial++;const a=namesA[(serial*7+ci*3)%namesA.length],b=namesB[(serial*11+ci*5)%namesB.length];
-      let name=a+b,guard=0;while(seeds.some(q=>q.name===name)&&guard++<20)name+=namesB[(serial+guard*3)%namesB.length];
+      let name=a+b,guard=0;while(usedNames.has(name)&&guard++<20)name+=namesB[(serial+guard*3)%namesB.length];
+      usedNames.add(name);
       seeds.push({id:"realm_"+String(ci+1)+String(seeds.length+1).padStart(2,"0"),name,x:p.x,y:p.y});
     }
     for(let i=0;i<seeds.length;i++){
