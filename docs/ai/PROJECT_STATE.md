@@ -1,6 +1,6 @@
 # FARAKHKART — Project State
 
-Last verified against GitHub: 2026-12-03
+Last verified against GitHub: 2026-12-05
 Repository: `rmanrezayi/FarakhKart`
 Default branch: `main`
 Project type: browser-based fantasy game
@@ -16,7 +16,7 @@ Project type: browser-based fantasy game
 ## Current development focus
 Build a small, independently playable new-world MVP on the approved FK-MAP-021 geometry. The MVP lives at `mvp/` and deliberately does not replace the legacy root `index.html` or integrate legacy saves.
 
-The next geography task is to replace rounded/blob-like continent silhouettes with explicit irregular polygon landmasses while preserving existing interactions and integrations. First inspect the actual checked-in implementation and reconcile it with the previously identified world-only source file.
+The approved FK-MAP-021 polygon geometry is the current map baseline. Do not edit coastlines for aesthetics. The next step is browser verification and gameplay-blocker fixes in the isolated MVP, followed by reviewed location/dock anchors before any engine integration.
 
 ## Geographic design constraints already agreed
 - Exactly four major continents: large northwest, large northeast, elongated north–south southwest, and medium southeast.
