@@ -42,12 +42,13 @@ The branch now replaces immediate card execution with a first WEGO planning/roun
 - Four original order cards are queued by tap-to-target or drag/drop; queued orders are visible and can be undone before lock.
 - Each round has a two-order Command allowance. The player locks the queue to resolve the round; orders resolve in deterministic subphases (movement, survey, supply, establishment), then the next planning round begins.
 - The prototype has Supplies, Materials, Intel, and Command allowance. Cards cycle to the back of the hand after resolution.
+- Basic unexplored-chart fog is now present: only the current player site and surveyed/visited sites show names; other map markers appear as unknown. Survey orders and arrival reveal sites for the player. The AI tracks its own discovered sites separately. Stale-chart aging and current visibility are not implemented yet.
 - A lightweight AI now plans one action per round: it finds a legal water route to the nearest neutral site, moves there using distance-scaled supply, then establishes an outpost on a later round. It also replenishes supplies when needed. If the player captures the AI's planned destination first, the AI movement is cancelled as a contested order. This is a simple greedy opponent, not a strategic planner.
 - Site arrival and ownership remain separate; a Harbor/Lighthouse order is required to establish an unowned current location.
 - Local save key is now `fk_meridian_wego_v1`; old prototype saves intentionally do not migrate.
 - A geometry-based sea routefinder now derives offshore approaches from the 12 land polygons and strategic anchors, builds a 48-world-unit water grid, and runs four-neighbor breadth-first search. All 12 sites currently reach all 11 other sites (132 directed origin/destination checks); route segments between offshore approaches are tested not to cross land. This is a coarse prototype grid, not a hand-authored shipping-lane graph; narrow channels, dock quality, currents, and visual plausibility still require review.
 - The prototype now has an initial MERIDIAN identity (forest/stone and copper accents), but scaffold-era destination panels remain and the visual system is not final. Deck editing, stale-chart fog, currents, unit classes, combat, and full AI strategy are not implemented.
-- GitHub Actions run 47487759862 passed all 15 tests on commit 65762ee43504d99396e4f439f7622b36e90b49c9. The suite verifies the map, anchors, offshore approaches, route connectivity for all 132 directed pairs, land-free sea segments, and AI route/expansion logic. No real-browser/device gameplay test is claimed; map route visual review remains open.
+- GitHub Actions run 47488519770 passed all 16 tests on commit 7e1952b2cd9d98ff94498cec9df39268012c0b6e. The suite verifies the map, anchors, offshore approaches, route connectivity for all 132 directed pairs, land-free sea segments, and AI route/expansion logic. No real-browser/device gameplay test is claimed; map route visual review remains open.
 
 ## External review synthesis (2026-12-05)
 - GPT and Gemini independently support an expedition strategy built around geography, currents, command cards, logistics, and information.
@@ -70,7 +71,7 @@ The branch now replaces immediate card execution with a first WEGO planning/roun
 A ready-to-send prompt for Gemini or another model is in the current ChatGPT conversation. Treat external feedback as suggestions to test, not authority to change scope.
 
 ## Exact next action
-Visually inspect the route overlay at desktop and mobile sizes and tune the greedy AI's expansion priorities. Then add a small set of explicit navigation constraints (range, dangerous passages, and/or current modifiers) only where the map supports them.
+Visually inspect route overlays and unexplored-site markers at desktop and mobile sizes. Then implement stale-chart aging/current visibility and tune the AI's expansion priorities.
 
 ## User approval boundary
 No new access is currently required. Ask before installing/connecting a new paid service or tool, enabling third-party access, or making production changes.
