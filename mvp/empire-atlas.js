@@ -56,7 +56,7 @@
       const country={
         id:s.id,name:s.name,continent:continents[ci].id,center:{x:s.x,y:s.y},label:{x:s.x,y:s.y},
         biome:founder?.biome||profile.biome,climate:founder?.climate||profile.climate,
-        ethnicity:"قوم "+s.name+"ی",language:tongues[(i+ci*2)%tongues.length],
+        ethnicity:"قوم "+s.name+"ی",ethnicities:["قوم "+s.name+"ی","قوم "+s.name+"کوهی","قوم "+s.name+"رود"],language:tongues[(i+ci*2)%tongues.length],
         government:governments[(i*3+ci)%governments.length],strategicTrait:traits[(i*5+ci)%traits.length],
         resources:profile.resources.slice(),capital:s.name+"‌دژ",
         cities:[
