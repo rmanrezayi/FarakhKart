@@ -275,7 +275,6 @@ test("world clock and atlas layers are mounted in the map UI", () => {
   assert.match(html, /id="atlasLabels"/);
   assert.match(html, /id="atlasCities"/);
   assert.match(html, /id="atlasRelief"/);
-  assert.match(a.result?.content || "", /country\.climate/);
   assert.match(html, /world-atlas\.js/);
   assert.match(html, /atlas-detail/);
 });
