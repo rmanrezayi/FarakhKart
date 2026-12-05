@@ -40,11 +40,20 @@ Research links and detailed design implications are in `mvp/GAME_DESIGN.md`.
 ## Current MVP truth
 The hosted MVP is still an early scaffold: 12 provisional clickable locations, simple ship travel, instant capture on arrival, basic resources, and localStorage. It is NOT yet the new card-driven strategy game described by the design direction. Its current location anchors are not validated against map coastlines and must not be used as canonical gameplay locations. No browser/device gameplay test is claimed.
 
+## External review synthesis (2026-12-05)
+- GPT and Gemini independently support an expedition strategy built around geography, currents, command cards, logistics, and information.
+- Adopt fast simultaneous planning/resolution (WEGO), not continuous real-time, for the first design prototype.
+- Prototype with Supplies, Materials, Intel, and Command allowance; four-card hand; dual-use card experiment; Scout + Convoy; one lightweight AI.
+- Use unexplored / stale chart / currently visible fog states; currents are previewable and environmental effects remain abstract graph modifiers.
+- SVG inspection confirms four continents and eight islands arranged in two southern archipelagos of four. Do not encode unverified claims about island size classes, a crescent gulf, or exact choke points.
+- See `mvp/GAME_DESIGN.md` and `docs/ai/TASKS.md` for the consolidated spec and implementation tasks.
+
 ## Next exact steps
-1. Implement a new visual identity and map-first HUD around the new world; keep legacy feature categories but replace all story/content/art.
-2. Build an original command-card loop (recon, logistics, maneuver, infrastructure, tactics) with previewable targets/costs and tap-to-target fallback.
-3. Validate map locations, docks, land/sea corridors before enabling capture/combat.
-4. Build a minimal AI opponent and a short complete match loop with multiple viable victory paths.
+1. Validate real land/water geometry and derive legal dock anchors plus the initial sea-navigation graph from FK-MAP-021.
+2. Replace the scaffold's destination list with an original map-first WEGO HUD and four-card command hand.
+3. Implement queued orders, legal target previews, route/current preview, lock/resolve, and deterministic resolution rules.
+4. Complete one vertical slice with one Harbor, Scout, Convoy, two test islands, three resources, and one lightweight AI.
+5. Add stale-chart fog and validate that the geography/logistics loop creates meaningful choices before adding additional cards, units, AI, or victory conditions.
 5. Run automated tests and real browser/mobile acceptance checks. If browser automation needs a new tool, ask the user for access/installation permission first.
 6. Keep the work on this branch and preview only. Never merge or integrate to production without explicit user approval.
 
