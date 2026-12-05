@@ -92,7 +92,7 @@
   for(const c of countries)c.neighbors=[...new Set(c.neighbors)].sort();
   // Three settlements are linked locally; each shared country border creates one
   // nearest settlement crossing, avoiding the old all-to-all cross-border shortcut.
-  for(const c of countries)for(const city of c.cities)city.neighbors=c.cities.filter(other=>other.id!==city.id).map(other=>other.id);
+  for(const c of countries)for(const city of c.cities){const record=allCities.find(item=>item.id===city.id);record.neighbors=c.cities.filter(other=>other.id!==city.id).map(other=>other.id);}
   const cityById=new Map(allCities.map(city=>[city.id,city]));
   for(const c of countries)for(const neighborId of c.neighbors){
     const neighbor=byId.get(neighborId);if(!neighbor||c.id>neighbor.id)continue;
