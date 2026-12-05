@@ -269,6 +269,28 @@ test("world clock uses longitude-based local solar time against a stable UTC ref
   assert.equal(atlas.latitudeAt(1024), 0);
 });
 
+test("apparent solar clock corrects longitude time with the equation of time", () => {
+  for (const day of [1, 80, 172, 266, 355]) {
+    const correction = atlas.equationOfTime(day);
+    assert.ok(correction > -20 && correction < 20, "equation of time remains within physical bounds");
+  }
+  const mean = atlas.solarTime(2048, 720);
+  const apparent = atlas.apparentSolarTime(2048, 720, 172);
+  assert.equal(mean.hour, 12);
+  assert.ok(apparent.equationOfTimeMinutes !== 0);
+  assert.equal(atlas.apparentSolarTime(0, 720, 80).longitude, -180);
+});
+
+test("latitude drives seasonal daylight while the equator stays near twelve hours", () => {
+  const equator = atlas.seasonalDaylight(1024, 172);
+  const northPole = atlas.seasonalDaylight(0, 172);
+  const southPole = atlas.seasonalDaylight(2048, 172);
+  assert.ok(Math.abs(equator.hours - 12) < 0.1);
+  assert.equal(northPole.polarDay, true);
+  assert.equal(southPole.polarNight, true);
+  assert.equal(atlas.seasonalDaylight(1024, 172).latitude, 0);
+});
+
 test("world clock and atlas layers are mounted in the map UI", () => {
   assert.match(html, /id="worldClock"/);
   assert.match(html, /id="atlasBorders"/);
