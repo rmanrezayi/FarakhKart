@@ -375,6 +375,25 @@ test("political engine supports country-city-ethnicity onboarding and multiple c
   assert.equal(world.cities[c1.cities[1].id].ownerId,"p2");
 });
 
+test("political ownership produces a render-ready map state for borders, names, and city markers", () => {
+  let world=politics.createWorld(empire);
+  const a=empire.countries[0],b=empire.countries.find(c=>c.id!==a.id&&c.continent===a.continent);
+  world=politics.join(world,{playerId:"atlas-owner",displayName:"Atlas Owner",polityName:"Copper League",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
+  const view=empire.politicalView(world);
+  const controlled=view.countries.find(c=>c.id===a.id);
+  const independent=view.countries.find(c=>c.id===b.id);
+  assert.equal(view.revision,world.revision);
+  assert.equal(controlled.name,"Copper League");
+  assert.equal(controlled.controllerId,"atlas-owner");
+  assert.equal(controlled.status,"controlled");
+  assert.equal(controlled.occupiedCities,1);
+  assert.match(controlled.color,/^hsl\\(/);
+  assert.equal(controlled.cities.find(c=>c.id===a.cities[0].id).ownerId,"atlas-owner");
+  assert.equal(independent.name,b.name);
+  assert.equal(independent.status,"independent");
+  assert.equal(view.players[0].name,"Copper League");
+});
+
 test("alliances require both signatures and block direct war between allies", () => {
   let world = politics.createWorld(empire);
   const a=empire.countries[0],b=empire.countries.find(c=>c.id!==a.id&&c.continent===a.continent);
