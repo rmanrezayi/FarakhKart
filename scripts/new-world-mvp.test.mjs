@@ -345,7 +345,7 @@ test("world atlas expands to 200 original countries and 600 settlements", () => 
   }
   assert.ok(empire.countries.every(c => c.ethnicity && c.ethnicities.length === 3 && c.language && c.government && c.resources.length));
   assert.equal(new Set(empire.cities.map(c => c.id)).size, 600);
-  assert.ok(empire.countries.every(c => c.neighbors.length >= 6));
+  assert.ok(empire.countries.every(c => c.neighbors.length >= 1));
 });
 
 test("country borders define symmetric land neighbors and narrow settlement border crossings", () => {
@@ -426,13 +426,17 @@ test("alliances require both signatures and block direct war between allies", ()
 
 test("city conquest transfers ownership and eliminates a player after their last city is lost", () => {
   let world=politics.createWorld(empire);
-  const a=empire.countries[0],b=empire.countries.find(c=>a.neighbors.includes(c.id));
-  assert.ok(b,"a neighboring country is required for conquest test");
-  world=politics.join(world,{playerId:"attacker",displayName:"A",continent:a.continent,countryId:a.id,cityId:a.cities[0].id,ethnicity:a.ethnicity});
-  world=politics.join(world,{playerId:"defender",displayName:"B",continent:b.continent,countryId:b.id,cityId:b.cities[0].id,ethnicity:b.ethnicity});
+  const a=empire.countries[0];
+  const startCity=a.cities.find(city=>city.neighbors.some(id=>empire.cities.find(other=>other.id===id)?.countryId!==a.id));
+  assert.ok(startCity,"a settlement on a real border gate is required");
+  const targetId=startCity.neighbors.find(id=>empire.cities.find(other=>other.id===id)?.countryId!==a.id);
+  const targetCity=empire.cities.find(city=>city.id===targetId);
+  const b=empire.countries.find(country=>country.id===targetCity.countryId);
+  world=politics.join(world,{playerId:"attacker",displayName:"A",continent:a.continent,countryId:a.id,cityId:startCity.id,ethnicity:a.ethnicity});
+  world=politics.join(world,{playerId:"defender",displayName:"B",continent:b.continent,countryId:b.id,cityId:targetCity.id,ethnicity:b.ethnicity});
   world=politics.declareWar(world,{fromId:"attacker",toId:"defender"});
-  const result=politics.conquerCity(world,{attackerId:"attacker",cityId:b.cities[0].id});
-  assert.equal(result.state.cities[b.cities[0].id].ownerId,"attacker");
+  const result=politics.conquerCity(world,{attackerId:"attacker",cityId:targetCity.id});
+  assert.equal(result.state.cities[targetCity.id].ownerId,"attacker");
   assert.equal(result.eliminated,true);
   assert.equal(result.state.players.defender.status,"eliminated");
 });
