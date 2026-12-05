@@ -285,3 +285,14 @@ test("camera updates are coalesced through animation frames and retain a bounded
   assert.match(html, /Math\.min\(4\.2,zoom\*Math\.exp\(-e\.deltaY\*\.0015\)\)/);
   assert.match(html, /setPointerCapture\(e\.pointerId\)/);
 });
+
+test("atlas cities remain inside their assigned continent landmasses", () => {
+  const { polygons } = parseMapGeometry();
+  for (const country of atlas.countries) {
+    const land = polygons.find(p => p.id === country.continent);
+    assert.ok(land, country.id + " must reference a real continent");
+    for (const city of country.cities) {
+      assert.ok(pointInPolygon(city, land.points), city.id + " must be on its assigned continent");
+    }
+  }
+});
