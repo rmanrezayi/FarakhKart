@@ -85,7 +85,7 @@
   const renderClock=()=>{
     if(!clock)return;
     const utc=gameMinutes(),solar=solarTime(selected.x,utc),city=selected.city;
-    const country=city?countries.find(c=>c.id===city.countryId):null;
+    const country=city?(countries.find(c=>c.id===city.countryId)||city.countryInfo):null;
     const location=city?city.name+" · "+city.country:"آب‌های آزاد";
     clock.innerHTML='<span class="clock-era">سال ۴۲۷ عصر بادبان‌ها</span><strong>UTC '+clockText(Math.floor(utc/1440)+1,Math.floor(mod(utc,1440)/60),mod(utc,60))+'</strong><span>زمان محلی خورشیدی · '+location+'</span><b>'+clockText(solar.day,solar.hour,solar.minute)+'</b><small>طول جغرافیایی '+(solar.longitude<0?"غربی ":"شرقی ")+persian(Math.abs(solar.longitude).toFixed(1))+'°</small>'+(country?'<small>'+country.climate+' · '+country.biome+'</small>':'');
   };
@@ -109,7 +109,7 @@
       if(!r.width||!r.height)return;
       const x=Math.max(0,Math.min(W,(e.clientX-r.left)/r.width*W));
       const y=Math.max(0,Math.min(H,(e.clientY-r.top)/r.height*H));
-      selectLocation(x,y);
+      selectLocation(x,y,window.MeridianEmpire?.nearestCity(x,y)||nearestCity(x,y));
     },{passive:true});
     frame.addEventListener("pointercancel",e=>starts.delete(e.pointerId),{passive:true});
     const syncScale=()=>{
