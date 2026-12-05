@@ -38,7 +38,7 @@ Research links and detailed design implications are in `mvp/GAME_DESIGN.md`.
 - Old source has a six-card bottom tray region while deck editor labels five active cards; inspect exact intended hand/deck behavior before fixing the new hand count. Five visible cards in the design doc is a prototype hypothesis, not a confirmed legacy requirement.
 
 ## Current MVP truth
-The hosted MVP is still an early scaffold: 12 provisional clickable locations, simple ship travel, instant capture on arrival, basic resources, and localStorage. It is NOT yet the new card-driven strategy game described by the design direction. Its current location anchors are not validated against map coastlines and must not be used as canonical gameplay locations. No browser/device gameplay test is claimed.
+The hosted MVP now has an initial original command-card layer on top of the scaffold: four distinct operations (route dispatch, coastal survey, supply convoy, lighthouse establishment), a four-card hand with simple replacement/draw, tap-to-target, drag/drop to map targets, and non-instant site ownership (arrival requires a separate harbor-establishment action). The old destination list, direct travel/return controls, provisional location coordinates, and localStorage state still remain. This is an interaction prototype, NOT the WEGO game loop: orders are currently applied immediately, there is no simultaneous AI opponent, no validated sea-navigation graph/dock registry, no fog-of-war, no three-resource economy, and no deck editor/settings. The current anchors are provisional and must not be treated as canonical. No real-browser/device gameplay test is claimed.
 
 ## External review synthesis (2026-12-05)
 - GPT and Gemini independently support an expedition strategy built around geography, currents, command cards, logistics, and information.
@@ -61,7 +61,7 @@ The hosted MVP is still an early scaffold: 12 provisional clickable locations, s
 A ready-to-send prompt for Gemini or another model is in the current ChatGPT conversation. Treat external feedback as suggestions to test, not authority to change scope.
 
 ## Exact next action
-Implement the original command-card HUD and first command-resolution loop on this branch, then validate the map anchors and run browser tests.
+Replace immediate card execution with queued WEGO orders and a lock/resolve phase; then validate legal dock anchors and the sea-navigation graph against the approved SVG before enabling route rules.
 
 ## User approval boundary
 No new access is currently required. Ask before installing/connecting a new paid service or tool, enabling third-party access, or making production changes.
