@@ -1,0 +1,113 @@
+/* Authoritative domain rules prototype for Telegram + Mini App multiplayer. No client-side trust implied. */
+(() => {
+  const clone=value=>JSON.parse(JSON.stringify(value));
+  const ok=(condition,message)=>{if(!condition)throw new Error(message);};
+  const activePlayer=(state,id)=>state.players[id]?.status==="active";
+  const ownedCities=(state,id)=>Object.values(state.cities).filter(c=>c.ownerId===id);
+  const recomputeCountry=(state,countryId)=>{
+    const country=state.countries[countryId];if(!country)return;
+    const capital=state.cities[country.capitalCityId];
+    const owners=country.cityIds.map(id=>state.cities[id]?.ownerId).filter(Boolean);
+    country.controllerId=capital?.ownerId||null;
+    country.sovereignPlayerId=country.controllerId;
+    country.displayName=country.controllerId?state.players[country.controllerId]?.polityName||country.name:country.name;
+    country.status=country.controllerId?"controlled":owners.length?"contested":"independent";
+  };
+  function createWorld(atlas){
+    const countries={},cities={};
+    for(const c of atlas.countries){
+      const ids=c.cities.map(x=>x.id);
+      countries[c.id]={id:c.id,name:c.name,displayName:c.name,continent:c.continent,cityIds:ids,capitalCityId:ids.find(id=>c.cities.find(x=>x.id===id)?.capital)||ids[0],neighborCountryIds:[...(c.neighbors||[])],controllerId:null,sovereignPlayerId:null,status:"independent"};
+      for(const city of c.cities)cities[city.id]={id:city.id,name:city.name,countryId:c.id,ownerId:null,capital:!!city.capital,neighbors:[]};
+    }
+    for(const c of atlas.countries){
+      const local=c.cities;
+      for(const city of local){
+        const adjacent=(c.neighbors||[]).flatMap(n=>atlas.countries.find(x=>x.id===n)?.cities||[]);
+        cities[city.id].neighbors=[...local.filter(x=>x.id!==city.id),...adjacent].map(x=>x.id);
+      }
+    }
+    return {version:1,players:{},countries,cities,alliances:[],wars:[],treaties:[],statements:[],events:[],revision:0};
+  }
+  function join(state,{playerId,displayName,polityName,continent,countryId,cityId,ethnicity}){
+    ok(!state.players[playerId],"این شناسه قبلاً ثبت شده است");
+    const country=state.countries[countryId],city=state.cities[cityId];
+    ok(country&&city&&city.countryId===countryId,"کشور یا شهر انتخاب‌شده معتبر نیست");
+    ok(country.continent===continent,"شهر انتخابی در قاره‌ی انتخاب‌شده نیست");
+    ok(!city.ownerId&&!country.sovereignPlayerId,"این جایگاه قبلاً انتخاب شده است");
+    ok(ethnicity&&String(ethnicity).trim().length>1,"قومیت باید مشخص شود");
+    const next=clone(state);
+    next.players[playerId]={id:playerId,displayName,polityName:polityName||country.name,status:"active",homeCountryId:countryId,capitalCityId:cityId,ethnicity,joinedAtRevision:state.revision+1};
+    next.cities[cityId].ownerId=playerId;
+    recomputeCountry(next,countryId);
+    next.revision++;next.events.push({type:"player_joined",playerId,countryId,cityId,revision:next.revision});
+    return next;
+  }
+  function createAlliance(state,{fromId,toId,name,terms=[]}){
+    ok(activePlayer(state,fromId)&&activePlayer(state,toId)&&fromId!==toId,"طرف‌های پیمان باید بازیکنان فعال و متفاوت باشند");
+    ok(!state.alliances.some(a=>a.status==="active"&&a.members.includes(fromId)&&a.members.includes(toId)),"این اتحاد از قبل برقرار است");
+    const next=clone(state),id="all_"+(next.revision+1)+"_"+fromId+"_"+toId;
+    next.treaties.push({id,kind:"alliance",fromId,toId,name:name||"پیمان اتحاد",terms,status:"pending",signatures:[fromId],createdRevision:next.revision+1});
+    next.revision++;return {state:next,treatyId:id};
+  }
+  function acceptTreaty(state,{treatyId,playerId}){
+    const next=clone(state),t=next.treaties.find(x=>x.id===treatyId);
+    ok(t&&t.status==="pending","پیمان در انتظار امضا وجود ندارد");
+    ok([t.fromId,t.toId].includes(playerId)&&playerId!==t.fromId,"این بازیکن طرف امضاکننده‌ی پیمان نیست");
+    if(!t.signatures.includes(playerId))t.signatures.push(playerId);
+    if(t.signatures.includes(t.fromId)&&t.signatures.includes(t.toId)){
+      t.status="active";
+      if(t.kind==="alliance")next.alliances.push({id:t.id,name:t.name,members:[t.fromId,t.toId],status:"active",terms:t.terms});
+    }
+    next.revision++;return next;
+  }
+  function declareWar(state,{fromId,toId,casus="اعلام جنگ"}){
+    ok(activePlayer(state,fromId)&&activePlayer(state,toId)&&fromId!==toId,"طرف‌های جنگ معتبر نیستند");
+    const allied=state.alliances.some(a=>a.status==="active"&&a.members.includes(fromId)&&a.members.includes(toId));
+    ok(!allied,"اعضای یک اتحاد فعال نمی‌توانند مستقیماً به یکدیگر اعلان جنگ دهند؛ ابتدا باید اتحاد را لغو کنند");
+    const next=clone(state);
+    next.wars.push({id:"war_"+(next.revision+1),attackerId:fromId,defenderId:toId,casus,status:"active",startedRevision:next.revision+1});
+    next.revision++;return next;
+  }
+  function conquerCity(state,{attackerId,cityId}){
+    ok(activePlayer(state,attackerId),"مهاجم فعال نیست");
+    const target=state.cities[cityId];ok(target,"شهر هدف وجود ندارد");
+    ok(target.ownerId!==attackerId,"شهر از قبل متعلق به مهاجم است");
+    const attackerCities=ownedCities(state,attackerId);
+    ok(attackerCities.some(c=>c.neighbors.includes(cityId)),"شهر هدف با قلمروهای شما همسایه نیست");
+    if(target.ownerId){
+      const atWar=state.wars.some(w=>w.status==="active"&&((w.attackerId===attackerId&&w.defenderId===target.ownerId)||(w.attackerId===target.ownerId&&w.defenderId===attackerId)));
+      ok(atWar,"برای تصرف شهر متعلق به بازیکن دیگر باید جنگ فعال یا توافق واگذاری داشته باشید");
+    }
+    const next=clone(state),defenderId=next.cities[cityId].ownerId;
+    next.cities[cityId].ownerId=attackerId;
+    recomputeCountry(next,next.cities[cityId].countryId);
+    let eliminated=false;
+    if(defenderId&&ownedCities(next,defenderId).length===0){
+      next.players[defenderId].status="eliminated";
+      next.players[defenderId].eliminatedBy=attackerId;
+      next.players[defenderId].eliminatedRevision=next.revision+1;
+      next.alliances=next.alliances.map(a=>a.members.includes(defenderId)?{...a,status:"dissolved"}:a);
+      eliminated=true;
+    }
+    next.revision++;next.events.push({type:"city_conquered",cityId,attackerId,defenderId,eliminated,revision:next.revision});
+    return {state:next,eliminated,defenderId};
+  }
+  function createStatement(state,{authorId,signatories,title,body,kind="declaration"}){
+    ok(activePlayer(state,authorId),"نویسنده باید بازیکن فعال باشد");
+    ok(Array.isArray(signatories)&&signatories.includes(authorId),"نویسنده باید یکی از امضاکنندگان باشد");
+    ok(signatories.every(id=>activePlayer(state,id)),"همه امضاکنندگان باید بازیکنان فعال باشند");
+    const next=clone(state),id="doc_"+(next.revision+1);
+    next.statements.push({id,authorId,signatories:[...new Set(signatories)],signatures:[authorId],title,body,kind,status:signatories.length===1?"published":"awaiting_signatures",createdRevision:next.revision+1});
+    next.revision++;return {state:next,documentId:id};
+  }
+  function signStatement(state,{documentId,playerId}){
+    const next=clone(state),doc=next.statements.find(d=>d.id===documentId);
+    ok(doc&&doc.status!=="revoked","سند معتبر نیست");
+    ok(doc.signatories.includes(playerId),"این بازیکن در فهرست امضاکنندگان نیست");
+    if(!doc.signatures.includes(playerId))doc.signatures.push(playerId);
+    if(doc.signatories.every(id=>doc.signatures.includes(id)))doc.status="ratified";
+    next.revision++;return next;
+  }
+  window.MeridianPolitics={createWorld,join,createAlliance,acceptTreaty,declareWar,conquerCity,createStatement,signStatement,ownedCities};
+})();
