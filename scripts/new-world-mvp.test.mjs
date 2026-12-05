@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import navigation from "../mvp/navigation.js";
 
 const html = readFileSync(new URL("../mvp/index.html", import.meta.url), "utf8");
 const svg = readFileSync(new URL("../mvp/world.svg", import.meta.url), "utf8");
@@ -149,4 +150,33 @@ test("each strategic anchor has a candidate offshore approach point", () => {
     assert.ok(!polygons.some((polygon) => pointInPolygon(approach, polygon.points)),
       location.id + " offshore candidate must be outside all land polygons");
   }
+});
+
+
+test("navigation exposes a safe offshore approach for every strategic site", () => {
+  for (const id of navigation.siteIds) {
+    const dock = navigation.dockFor(id);
+    assert.ok(dock && Number.isFinite(dock.x) && Number.isFinite(dock.y), id + " needs a valid offshore approach");
+  }
+});
+
+test("all strategic ports are connected by water-only navigable routes", () => {
+  for (const from of navigation.siteIds) {
+    for (const to of navigation.siteIds) {
+      if (from === to) continue;
+      const voyage = navigation.route(from, to);
+      assert.ok(voyage, from + " must have a sea route to " + to);
+      assert.ok(voyage.distance > 0);
+      assert.ok(voyage.points.length >= 4);
+      for (let i = 1; i < voyage.points.length - 2; i++) {
+        assert.ok(navigation.isNavigableSegment(voyage.points[i], voyage.points[i + 1]),
+          from + " -> " + to + " route segment must not cross land");
+      }
+    }
+  }
+});
+
+test("navigation rejects invalid and same-site voyages", () => {
+  assert.equal(navigation.route("unknown", "capital"), null);
+  assert.equal(navigation.route("capital", "capital"), null);
 });
