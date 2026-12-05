@@ -237,3 +237,46 @@ test("map zoom uses two-pointer pinch and wheel focal zoom without plus/minus co
   assert.match(html, /const next=Math\.max\(\.82,Math\.min\(3\.4/);
   assert.doesNotMatch(html, /id="zoomIn"|id="zoomOut"/);
 });
+
+const atlasSource = readFileSync(new URL("../mvp/world-atlas.js", import.meta.url), "utf8");
+const atlasSandbox = { window: {}, document: { getElementById: () => null }, ResizeObserver: undefined, MutationObserver: undefined };
+vm.runInNewContext(atlasSource, atlasSandbox);
+const atlas = atlasSandbox.window.MeridianAtlas;
+
+test("world atlas divides all four continents into distinct countries and cities", () => {
+  assert.equal(atlas.countries.length, 12);
+  assert.equal(new Set(atlas.countries.map(c => c.continent)).size, 4);
+  assert.equal(atlas.cities.length, 24);
+  assert.ok(atlas.countries.every(c => c.biome && c.climate && c.cities.length >= 2));
+  assert.equal(atlas.borders.length, 8);
+});
+
+test("world clock uses longitude-based local solar time against a stable UTC reference", () => {
+  assert.equal(atlas.longitudeAt(0), -180);
+  assert.equal(atlas.longitudeAt(2048), 0);
+  assert.equal(atlas.longitudeAt(4096), 180);
+  const west = atlas.solarTime(0, 360);
+  const center = atlas.solarTime(2048, 360);
+  const east = atlas.solarTime(4096, 360);
+  assert.equal(west.hour, 18);
+  assert.equal(center.hour, 6);
+  assert.equal(east.hour, 18);
+  assert.equal(west.minute, 0);
+  assert.equal(atlas.latitudeAt(1024), 0);
+});
+
+test("world clock and atlas layers are mounted in the map UI", () => {
+  assert.match(html, /id="worldClock"/);
+  assert.match(html, /id="atlasBorders"/);
+  assert.match(html, /id="atlasLabels"/);
+  assert.match(html, /id="atlasCities"/);
+  assert.match(html, /world-atlas\.js/);
+  assert.match(html, /atlas-detail/);
+});
+
+test("camera updates are coalesced through animation frames and retain a bounded detail zoom", () => {
+  assert.match(html, /requestAnimationFrame\(\(\)=>\{/);
+  assert.match(html, /Math\.min\(4\.2,pinch\.zoom\*ratio\)/);
+  assert.match(html, /Math\.min\(4\.2,zoom\*Math\.exp\(-e\.deltaY\*\.0015\)\)/);
+  assert.match(html, /setPointerCapture\(e\.pointerId\)/);
+});
