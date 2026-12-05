@@ -5,8 +5,8 @@
 - [x] Implement geometry-derived offshore approaches and a 48-WU water-grid routefinder; all 132 directed site-to-site routes are reachable and tested for land-free sea segments. Remaining: visual review, narrow-channel quality, and explicit navigation constraints.
 - [x] Implement the first WEGO planning shell: queued orders, two-command allowance, lock/resolve, undo-before-lock, deterministic resolution subphases, and round feedback. Remaining: simultaneous conflict resolution against a shared snapshot and meaningful AI orders.
 - [x] Add four original order cards, resource costs, drag/drop and tap-to-target queueing, undo-before-lock, card cycling, and separate harbor establishment (prototype only; not dual-use).
-- [ ] Implement the complete slice with one Harbor, one Scout, one Convoy, two validated test islands, supplies/materials/intel, and an AI that can move, expand, and contest. Current AI only chooses a basic survey/supply action.
-- [ ] Validate a complete explore → route → order → resolve → discover/contest → supply loop before expanding card, unit, AI, or victory content.
+- [ ] Complete the slice with one Harbor, Scout, Convoy, two validated test islands, supplies/materials/intel, and an AI that can move, expand, and contest. A first greedy AI voyage/claim loop now exists; it still needs balancing and tactical behavior.
+- [ ] Validate the complete explore → route → order → resolve → discover/contest → supply loop in real browser play; current route/AI logic is automated-test covered but not yet human-playtested.
 - [ ] Add stale-chart fog and deterministic current preview; defer storm/fauna agents until the core loop is fun.
 - [ ] Run real browser/mobile acceptance tests; request user access if a new browser automation tool is needed.
 
