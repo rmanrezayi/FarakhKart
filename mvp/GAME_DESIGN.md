@@ -234,3 +234,20 @@ The first WEGO shell is now implemented in `mvp/index.html`:
 - Latest confirmed CI at this checkpoint: run 47487082070, 11 tests passed, including syntax and geometry assertions. Real browser/mobile acceptance remains pending.
 
 The next implementation milestone is a sparse, geometry-grounded sea graph with route preview and legal-target validation. Do not treat the direct movement placeholder as final navigation.
+
+
+## 17. Geometry-based navigation milestone — 2026-12-05
+
+A first executable sea-route layer is now connected to the WEGO movement card:
+- New isolated module: `mvp/navigation.js`. It reads the unchanged FK-MAP-021 land polygons encoded from the approved SVG and derives an offshore approach point for each of the 12 strategic sites.
+- The prototype navigation surface is a 48-world-unit grid. Water cells are searched with four-neighbor breadth-first search; candidate sea segments are sampled against all land polygons and rejected if they cross land.
+- All 12 sites currently have routes to the other 11 sites: 132 directed origin/destination pairs pass automated checks. The route preview is drawn on the map before a movement order is added to the queue.
+- Movement orders reject unreachable destinations and scale supply cost with route length (capped at four supplies). The routefinder recomputes the voyage at resolution, so a stale queued route cannot bypass legality.
+- Regression suite: GitHub Actions run 47487614019 passed all 14 tests on commit f108c1dce6469e89bed5858a9b99d8c9d3c5cfee, including all-pairs connectivity and land-crossing checks.
+
+Limitations:
+- This is a coarse grid routefinder, not a designer-authored navigation graph. It does not yet model currents, hazardous waters, ship classes, narrow-channel clearance, or dynamic blockades.
+- The line from a land site marker to its offshore approach is a port-access visual segment; the sea portion between offshore approaches is what is checked against land.
+- No real browser/mobile visual acceptance has been performed. The route overlay, pan/zoom behavior, touch interaction, and map readability still need manual validation.
+
+Next: validate route rendering on desktop/mobile, then make the AI choose legal routes and contest neutral sites. Do not expand card count or add combat until this strategic loop works.
