@@ -10,7 +10,7 @@
 :root{
   color-scheme:dark;
   --bg:#061624;
-  --glass:rgba(7,23,36,0.9);
+  --glass:rgba(7,23,36,0.92);
   --line:rgba(165,212,208,0.28);
   --gold:#f4c063;
   --cyan:#7fe3dc;
@@ -33,37 +33,53 @@ button{font:inherit;cursor:pointer}
 #mapWorld img{pointer-events:none;-webkit-user-drag:none}
 #mapOverlay{overflow:visible}
 
-/* انیمیشن‌های زنده و مداوم (هرگز در زوم متوقف نمی‌شوند) */
+/* باد درختان و موج آب آزاد */
 .wind-phase-a{will-change:transform;animation:canopySway 3.5s ease-in-out infinite alternate}
 .wind-phase-b{will-change:transform;animation:canopySway 4.2s ease-in-out -1.5s infinite alternate}
 .wind-phase-c{will-change:transform;animation:canopySway 3.8s ease-in-out -2.6s infinite alternate}
 @keyframes canopySway{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(var(--wind-x),var(--wind-y),0)}}
-.ocean-wave{fill:none;stroke:#9ce4e8;stroke-width:2.3;stroke-linecap:round}
+
+.ocean-wave{fill:none;stroke:#9ce4e8;stroke-width:2.2;stroke-linecap:round}
 .wave-phase-a{will-change:transform,opacity;animation:waveGlide 5.2s ease-in-out infinite}
 .wave-phase-b{will-change:transform,opacity;animation:waveGlide 5.8s ease-in-out -2.7s infinite}
-@keyframes waveGlide{0%{transform:translate3d(0,0,0);opacity:0}30%{opacity:.34}70%{opacity:.26}100%{transform:translate3d(var(--wave-x),var(--wave-y),0);opacity:0}}
-.coast-surf{fill:none;stroke:#d6f5f5;stroke-width:5;stroke-dasharray:18 28;stroke-linecap:round}
-.coast-surf-group{animation:surfBreath 4.5s ease-in-out infinite alternate}
-@keyframes surfBreath{0%{opacity:.10}100%{opacity:.26}}
+@keyframes waveGlide{0%{transform:translate3d(0,0,0);opacity:0}30%{opacity:.32}70%{opacity:.24}100%{transform:translate3d(var(--wave-x),var(--wave-y),0);opacity:0}}
 
-/* مرز ۲۰۴ کشور (سبک، تیز و بدون لگ) */
-.country-poly{fill:rgba(255,255,255,0.008);stroke:rgba(248,236,198,0.34);stroke-width:2.4;stroke-linejoin:round;cursor:pointer;transition:fill .15s,stroke .15s}
+/* موج‌های جهت‌دار ساحلی که از دریا به سمت خشکی حرکت می‌کنند و روی ساحل کف می‌زنند */
+.shore-wave{fill:none;stroke:#d6f7f9;stroke-width:2.8;stroke-linecap:round;will-change:transform,opacity}
+.shore-foam{fill:none;stroke:#ffffff;stroke-width:1.7;stroke-linecap:round;will-change:transform,opacity}
+.shore-p0{animation:shoreRollIn 3.4s ease-out infinite}
+.shore-p1{animation:shoreRollIn 3.4s ease-out -0.85s infinite}
+.shore-p2{animation:shoreRollIn 3.4s ease-out -1.7s infinite}
+.shore-p3{animation:shoreRollIn 3.4s ease-out -2.55s infinite}
+@keyframes shoreRollIn{
+  0%{transform:translate3d(0,-24px,0) scaleX(0.84);opacity:0}
+  25%{opacity:0.42}
+  72%{transform:translate3d(0,-2px,0) scaleX(1.06);opacity:0.78}
+  88%{transform:translate3d(0,1px,0) scaleX(1.12);opacity:0.55}
+  100%{transform:translate3d(0,-3px,0) scaleX(0.95);opacity:0}
+}
+
+/* انیمیشن زنده بال‌زدن و شنای موجودات افسانه‌ای ۲.۵ بعدی */
+.myth-wing-l{transform-origin:0 0;animation:flapL 0.72s ease-in-out infinite alternate}
+.myth-wing-r{transform-origin:0 0;animation:flapR 0.72s ease-in-out infinite alternate}
+.myth-tail{transform-origin:-12px 0;animation:tailSway 1.1s ease-in-out infinite alternate}
+.myth-head{transform-origin:10px 0;animation:headBob 1.8s ease-in-out infinite alternate}
+@keyframes flapL{0%{transform:scaleY(1) rotate(0deg)}100%{transform:scaleY(0.76) rotate(7deg)}}
+@keyframes flapR{0%{transform:scaleY(1) rotate(0deg)}100%{transform:scaleY(0.76) rotate(-7deg)}}
+@keyframes tailSway{0%{transform:rotate(-8deg)}100%{transform:rotate(8deg)}}
+@keyframes headBob{0%{transform:rotate(-5deg)}100%{transform:rotate(5deg)}}
+
+/* مرز ۲۰۴ کشور (کاملاً تمیز، بدون هیچ نوشته روی نقشه حتی در زوم!) */
+.country-poly{fill:rgba(255,255,255,0.008);stroke:rgba(248,236,198,0.32);stroke-width:2.3;stroke-linejoin:round;cursor:pointer;transition:fill .15s,stroke .15s}
 .country-poly:hover{fill:rgba(255,243,200,0.16);stroke:rgba(255,248,214,0.85);stroke-width:3.8}
-.country-poly.owned{fill:rgba(52,211,153,0.26);stroke:rgba(110,231,183,0.85);stroke-width:3.5}
-.country-poly.enemy{fill:rgba(239,68,68,0.26);stroke:rgba(252,165,165,0.85);stroke-width:3.5}
+.country-poly.owned{fill:rgba(52,211,153,0.24);stroke:rgba(110,231,183,0.85);stroke-width:3.4}
+.country-poly.enemy{fill:rgba(239,68,68,0.24);stroke:rgba(252,165,165,0.85);stroke-width:3.4}
 .country-poly.selected{fill:rgba(244,192,99,0.28);stroke:#ffffff;stroke-width:5}
-.country-poly.land-target{stroke:#fde047;stroke-dasharray:10 6}
 
-.capital-label{font-size:24px;font-weight:800;fill:#fff8e6;text-anchor:middle;paint-order:stroke;stroke:#071926;stroke-width:7px;stroke-linejoin:round;pointer-events:none;opacity:.88}
-.country-mini-label{font-size:15px;font-weight:700;fill:#f4ebd0;text-anchor:middle;paint-order:stroke;stroke:#081c29;stroke-width:5px;pointer-events:none;opacity:0}
-.zoom-detail .country-mini-label{opacity:.82}
-
-/* مسیرهای دریایی و زمینی نرم */
-.preview-route{fill:none;stroke:var(--cyan);stroke-width:8;stroke-dasharray:20 12;stroke-linecap:round;stroke-linejoin:round;animation:routeFlow .85s linear infinite}
-.preview-route.tailwind{stroke:var(--good)}
-.preview-route.headwind{stroke:var(--danger)}
+/* مسیرهای دریایی و زمینی */
+.preview-route{fill:none;stroke:var(--cyan);stroke-width:8;stroke-dasharray:20 12;stroke-linecap:round;stroke-linejoin:round;animation:routeFlow .85s linear infinite;pointer-events:none}
 .preview-route.land{stroke:#f4c063;stroke-dasharray:12 10}
-.active-route{fill:none;stroke:rgba(127,227,220,0.68);stroke-width:5.5;stroke-dasharray:16 12;stroke-linecap:round;stroke-linejoin:round;animation:routeFlow 1.05s linear infinite}
+.active-route{fill:none;stroke:rgba(127,227,220,0.68);stroke-width:5.5;stroke-dasharray:16 12;stroke-linecap:round;stroke-linejoin:round;animation:routeFlow 1.05s linear infinite;pointer-events:none}
 .active-route.returning{stroke:rgba(244,192,99,0.85)}
 .active-route.land{stroke:rgba(244,192,99,0.75);stroke-dasharray:10 9}
 .active-route.enemy{stroke:rgba(240,109,99,0.65)}
@@ -88,45 +104,47 @@ button{font:inherit;cursor:pointer}
 .icon-btn{padding:5px 9px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--text);font-size:11.5px;font-weight:700}
 .icon-btn.accent{border-color:rgba(244,192,99,0.65);color:var(--gold)}
 
-/* کارت مشخصات کشور (Country Inspector + Timezone + Tehran Time) */
-#countryCard{position:fixed;right:12px;top:calc(54px + env(safe-area-inset-top,0px));z-index:26;width:min(335px,calc(100vw - 24px));background:rgba(7,23,36,0.95);border:1.5px solid rgba(244,192,99,0.58);border-radius:16px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,0.65);display:none}
+/* پنجرهٔ کامل مشخصات کشور (باز شدن با تپ روی هر کشور) */
+#countryCard{position:fixed;right:12px;top:calc(54px + env(safe-area-inset-top,0px));z-index:28;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 175px);overflow-y:auto;background:rgba(7,23,36,0.96);border:1.5px solid rgba(244,192,99,0.62);border-radius:16px;padding:13px;box-shadow:0 16px 42px rgba(0,0,0,0.7);display:none}
 #countryCard.open{display:block}
-.cc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
-.cc-title{font-size:14.5px;font-weight:900;color:var(--gold)}
+.cc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:9px}
+.cc-title{font-size:15.5px;font-weight:900;color:var(--gold)}
 .cc-sub{font-size:10.5px;color:var(--cyan);margin-top:2px}
-.cc-close{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;padding:0 4px}
-.cc-clocks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.cc-clock-box{background:rgba(4,14,22,0.78);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.cc-close{background:rgba(255,255,255,0.08);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:16px;line-height:1;padding:3px 8px}
+.cc-clocks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.cc-clock-box{background:rgba(4,14,22,0.82);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
 .cc-clock-box span{display:block;font-size:9.5px;color:var(--muted)}
 .cc-clock-box b{display:block;font-size:14px;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums;direction:ltr}
 .cc-clock-box.tehran b{color:var(--gold)}
-.cc-meta{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px;font-size:10.5px}
-.cc-tag{background:rgba(13,37,54,0.72);border:1px solid rgba(165,212,208,0.16);border-radius:8px;padding:5px 7px;line-height:1.45}
-.cc-tag small{display:block;color:var(--muted);font-size:9px}
+.cc-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;font-size:10.5px}
+.cc-tag{background:rgba(13,37,54,0.76);border:1px solid rgba(165,212,208,0.18);border-radius:9px;padding:6px 8px;line-height:1.5}
+.cc-tag.full{grid-column:span 2}
+.cc-tag small{display:block;color:var(--muted);font-size:9px;margin-bottom:1px}
 .cc-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.cc-btn{padding:7px 8px;border-radius:9px;border:1px solid rgba(127,227,220,0.45);background:rgba(16,49,66,0.9);color:#fff;font-size:10.5px;font-weight:800}
-.cc-btn.gold{border-color:rgba(244,192,99,0.7);background:rgba(110,72,22,0.75);color:#fef08a}
+.cc-btn{padding:8px;border-radius:10px;border:1px solid rgba(127,227,220,0.45);background:rgba(16,49,66,0.92);color:#fff;font-size:10.5px;font-weight:800}
+.cc-btn.gold{border-color:rgba(244,192,99,0.7);background:rgba(110,72,22,0.78);color:#fef08a}
 .cc-btn:active{transform:scale(0.96)}
 
-/* پنل کاروان‌ها و ناوگان‌های در حال حرکت با ساعت واقعی تهران و مقصد */
-#convoysPanel{position:fixed;left:12px;top:calc(54px + env(safe-area-inset-top,0px));z-index:24;width:min(310px,calc(100vw - 24px));max-height:42vh;overflow-y:auto;background:rgba(7,23,36,0.93);border:1px solid rgba(127,227,220,0.45);border-radius:14px;padding:9px 10px;box-shadow:0 12px 32px rgba(0,0,0,0.55);display:none}
+/* پنل زمان‌بندی کاروان‌ها */
+#convoysPanel{position:fixed;left:12px;top:calc(54px + env(safe-area-inset-top,0px));z-index:26;width:min(315px,calc(100vw - 24px));max-height:42vh;overflow-y:auto;background:rgba(7,23,36,0.94);border:1px solid rgba(127,227,220,0.45);border-radius:14px;padding:9px 10px;box-shadow:0 12px 32px rgba(0,0,0,0.6);display:none}
 #convoysPanel.open{display:block}
 .cv-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px}
-.cv-item{background:rgba(4,15,24,0.8);border:1px solid rgba(165,212,208,0.2);border-radius:9px;padding:6px 8px;margin-bottom:5px;font-size:10px;line-height:1.6}
+.cv-item{background:rgba(4,15,24,0.82);border:1px solid rgba(165,212,208,0.2);border-radius:9px;padding:6px 8px;margin-bottom:5px;font-size:10px;line-height:1.6}
 .cv-item strong{color:#fff;font-size:10.5px}
 .cv-times{display:flex;justify-content:space-between;color:var(--gold);font-variant-numeric:tabular-nums;margin-top:2px}
 
-#toast{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-8px);z-index:45;background:rgba(7,26,40,0.96);border:1px solid var(--gold);color:#fff7e2;padding:6px 14px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 20px rgba(0,0,0,0.5)}
+#toast{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-8px);z-index:55;background:rgba(7,26,40,0.96);border:1px solid var(--gold);color:#fff7e2;padding:6px 14px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 20px rgba(0,0,0,0.5)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 #resetZoomBtn{position:fixed;right:12px;bottom:calc(126px + env(safe-area-inset-bottom,0px));z-index:22;width:38px;height:38px;border-radius:50%;background:var(--glass);border:1px solid var(--line);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center}
 
-/* سینی ۷ کارت زنده */
+/* سینی ۷ کارت زنده (ثابت و ضدباگ در درگ) */
 #cardDock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(4,15,24,0.97) 58%,rgba(4,15,24,0.42) 86%,transparent);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
 #cardHint{font-size:10.5px;color:#d6eee9;background:rgba(6,22,34,0.88);padding:3px 11px;border-radius:999px;border:1px solid rgba(127,227,220,0.28);pointer-events:auto}
 #hand{width:min(780px,100%);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;pointer-events:auto}
 .card{position:relative;height:90px;padding:5px 3px;border-radius:11px;border:1.5px solid rgba(244,192,99,0.5);background:linear-gradient(160deg,#153a4d,#091e2b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;touch-action:none;box-shadow:0 6px 14px rgba(0,0,0,0.45);transition:transform .14s,border-color .14s,opacity .14s}
 .card.selected{transform:translateY(-8px);border-color:#fff;box-shadow:0 0 18px rgba(244,192,99,0.8)}
+.card.is-dragging{opacity:0.35;transform:scale(0.94)}
 .card.cant-afford{opacity:0.45;filter:grayscale(0.45)}
 .card.type-scout{border-color:rgba(127,227,220,0.75)}
 .card.type-trade{border-color:rgba(244,192,99,0.78)}
@@ -135,17 +153,17 @@ button{font:inherit;cursor:pointer}
 .card.type-gather{border-color:rgba(163,217,119,0.78)}
 .card.type-hunt{border-color:rgba(192,132,252,0.82)}
 .card.type-build{border-color:rgba(110,224,152,0.82)}
-.card-cost{position:absolute;top:3px;right:3px;background:rgba(4,16,26,0.92);border:1px solid rgba(244,192,99,0.55);color:var(--gold);font-size:9px;font-weight:900;padding:0.5px 4px;border-radius:999px;direction:ltr}
-.card-icon{font-size:21px;margin-top:11px;line-height:1}
-.card-name{font-size:9.2px;font-weight:800;line-height:1.15}
-.card-sub{font-size:8px;color:var(--muted);white-space:nowrap}
+.card-cost{position:absolute;top:3px;right:3px;background:rgba(4,16,26,0.92);border:1px solid rgba(244,192,99,0.55);color:var(--gold);font-size:9px;font-weight:900;padding:0.5px 4px;border-radius:999px;direction:ltr;pointer-events:none}
+.card-icon{font-size:21px;margin-top:11px;line-height:1;pointer-events:none}
+.card-name{font-size:9.2px;font-weight:800;line-height:1.15;pointer-events:none}
+.card-sub{font-size:8px;color:var(--muted);white-space:nowrap;pointer-events:none}
 
-#dragGhost{position:fixed;z-index:100;pointer-events:none;display:none;transform:translate(-50%,-50%) scale(1.06) rotate(-4deg);width:86px}
+#dragGhost{position:fixed;top:0;left:0;z-index:120;pointer-events:none;display:none;width:86px;will-change:transform}
 #dragGhost.active{display:block}
-#dragGhost .card{width:86px;height:94px;border-color:#fff;box-shadow:0 12px 26px rgba(0,0,0,0.75)}
+#dragGhost .card{width:86px;height:94px;border-color:#fff;box-shadow:0 14px 28px rgba(0,0,0,0.78);opacity:1 !important;filter:none !important;transform:none !important}
 
-/* مودال‌ها (بناهای باستانی، اچیومنت، راهنما) */
-.modal{position:fixed;inset:0;z-index:90;background:rgba(3,12,20,0.8);display:none;align-items:center;justify-content:center;padding:16px}
+/* مودال‌ها */
+.modal{position:fixed;inset:0;z-index:95;background:rgba(3,12,20,0.82);display:none;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
 .modal-box{width:min(400px,100%);max-height:85vh;overflow-y:auto;background:linear-gradient(160deg,#123244,#071a26);border:1.5px solid var(--gold);border-radius:18px;padding:16px;text-align:right;box-shadow:0 18px 45px rgba(0,0,0,0.75)}
 .modal-box h2{color:var(--gold);font-size:16.5px;margin-bottom:8px;text-align:center}
@@ -193,40 +211,39 @@ button{font:inherit;cursor:pointer}
         </linearGradient>
       </defs>
       <g id="countriesLayer"></g>
-      <g id="monumentsLayer"></g>
-      <g id="routesLayer"></g>
+      <g id="monumentsLayer" style="pointer-events:none"></g>
+      <g id="routesLayer" style="pointer-events:none"></g>
       <path id="previewRoute" class="preview-route" d="" style="display:none" />
-      <g id="labelsLayer"></g>
-      <g id="unitsLayer"></g>
-      <g id="fxLayer"></g>
+      <g id="unitsLayer" style="pointer-events:none"></g>
+      <g id="fxLayer" style="pointer-events:none"></g>
     </svg>
   </div>
 </div>
 
 <header id="topHud">
   <div class="hud-group">
-    <div class="pill gold" title="طلا">🪙 <b id="goldVal">320</b></div>
-    <div class="pill wood" title="چوب و الوار">🪵 <b id="woodVal">60</b></div>
-    <div class="pill ore" title="سنگ معدن و آهن">⛏️ <b id="oreVal">40</b></div>
+    <div class="pill gold" title="طلا">🪙 <b id="goldVal">340</b></div>
+    <div class="pill wood" title="چوب و الوار">🪵 <b id="woodVal">70</b></div>
+    <div class="pill ore" title="سنگ معدن و آهن">⛏️ <b id="oreVal">50</b></div>
     <div class="pill ports" title="کشورهای تحت اختیار">👑 <b id="ownedVal">1/204</b></div>
   </div>
   <div class="hud-group">
-    <div class="pill tehran" id="tehranPill" title="ساعت واقعی لحظه‌ای تهران">🕒 تهران: <b id="tehranTime">--:--:--</b></div>
+    <div class="pill tehran" title="ساعت واقعی لحظه‌ای تهران">🕒 تهران: <b id="tehranTime">--:--:--</b></div>
     <button class="pill current" id="currentPill" type="button" title="کلیک برای تغییر جریان (۶۰ طلا)">🌊 <b>شرق‌سو →</b> <small>(45ث)</small></button>
-    <button class="icon-btn accent" id="convoysBtn" type="button" title="کاروان‌ها و زمان رسیدن واقعی">⏱ <span id="convoyCount">0</span></button>
+    <button class="icon-btn accent" id="convoysBtn" type="button" title="زمان‌بندی ناوگان‌ها">⏱ <span id="convoyCount">0</span></button>
     <button class="icon-btn accent" id="achBtn" type="button" title="اچیومنت‌ها">🏆 <span id="achCount">0</span></button>
     <button class="icon-btn" id="helpBtn" type="button">؟</button>
   </div>
 </header>
 
-<!-- کارت مشخصات کشور انتخابی -->
-<aside id="countryCard">
+<!-- پنجرهٔ کامل مشخصات کشور (فقط با تپ روی کشور باز می‌شود) -->
+<aside id="countryCard" aria-label="مشخصات کشور">
   <div class="cc-head">
     <div>
       <div class="cc-title" id="ccName">—</div>
       <div class="cc-sub" id="ccSub">—</div>
     </div>
-    <button class="cc-close" id="ccClose" type="button">×</button>
+    <button class="cc-close" id="ccClose" type="button" aria-label="بستن">×</button>
   </div>
   <div class="cc-clocks">
     <div class="cc-clock-box">
@@ -239,10 +256,13 @@ button{font:inherit;cursor:pointer}
     </div>
   </div>
   <div class="cc-meta">
-    <div class="cc-tag"><small>زبان افسانه‌ای</small><span id="ccLang">—</span></div>
-    <div class="cc-tag"><small>حکومت</small><span id="ccGov">—</span></div>
-    <div class="cc-tag"><small>اقلیم و زمین</small><span id="ccBiome">—</span></div>
+    <div class="cc-tag"><small>جمعیت</small><strong id="ccPop" style="color:#fff">—</strong></div>
+    <div class="cc-tag"><small>زبان</small><span id="ccLang">—</span></div>
+    <div class="cc-tag full"><small>فرهنگ و آیین</small><span id="ccCulture">—</span></div>
+    <div class="cc-tag full"><small>مشخصات و ویژگی بارز</small><span id="ccTraits">—</span></div>
+    <div class="cc-tag"><small>نظام حکومتی</small><span id="ccGov">—</span></div>
     <div class="cc-tag"><small>منبع بومی</small><span id="ccRes">—</span></div>
+    <div class="cc-tag full"><small>اقلیم و جغرافیا</small><span id="ccBiome">—</span></div>
   </div>
   <div class="cc-actions">
     <button class="cc-btn" id="ccSeaBtn" type="button">⛵ اعزام ناوگان</button>
@@ -252,7 +272,7 @@ button{font:inherit;cursor:pointer}
   </div>
 </aside>
 
-<!-- پنل ناوگان‌ها و کاروان‌های فعال با زمان واقعی حرکت و رسیدن -->
+<!-- پنل کاروان‌ها و ناوگان‌های در راه -->
 <aside id="convoysPanel">
   <div class="cv-head">
     <span>⏱ زمان‌بندی واقعی کاروان‌ها و ناوگان‌ها</span>
@@ -262,10 +282,10 @@ button{font:inherit;cursor:pointer}
 </aside>
 
 <div id="toast"></div>
-<button id="resetZoomBtn" type="button" title="بازنشانی دوربین">⌖</button>
+<button id="resetZoomBtn" type="button" title="بازنشانی نما">⌖</button>
 
 <section id="cardDock">
-  <div id="cardHint">روی هر یک از ۲۰۴ کشور کلیک کن یا کارت را مستقیم روی نقشه بکش و رها کن</div>
+  <div id="cardHint">روی هر کشور تپ کن تا مشخصات، فرهنگ، جمعیت و ساعتش را ببینی؛ یا کارت را بکش و روی نقشه رها کن</div>
   <div id="hand"></div>
 </section>
 
@@ -314,7 +334,6 @@ button{font:inherit;cursor:pointer}
     { id: "build",   name: "بنای باستانی", sub: "ارگ / فانوس / معبد", icon: "🏛️", cost: 90, type: "type-build",   target: "country" }
   ];
 
-  // بناهای باستانی و افسانه‌ای (بدون هیچ بنای مدرن!)
   const MONUMENTS = [
     { id: "citadel",     name: "ارگ باستانی سنگ‌دژ",   gold: 90,  wood: 30, ore: 30, desc: "دژ دفاعی کهن؛ +۱۵ طلا در هر چرخه و حفاظت از کشور", icon: "🏰" },
     { id: "lighthouse",  name: "فانوس کبیر اقیانوس",    gold: 100, wood: 35, ore: 20, desc: "سرعت کل ناوگان شما را ۲۰٪ افزایش می‌دهد", icon: "🗼" },
@@ -332,7 +351,6 @@ button{font:inherit;cursor:pointer}
     { id: "empire5",      name: "بنیان‌گذار ائتلاف",      desc: "بر ۵ کشور مختلف مسلط شو" }
   ];
 
-  // فرمت دقیق ساعت زنده بر اساس واقعیت: وقت تهران (Asia/Tehran) + تایم‌زون محلی کشور (UTC±X)
   function formatTehranClock(dateObj) {
     try {
       return new Intl.DateTimeFormat("en-GB", {
@@ -346,10 +364,7 @@ button{font:inherit;cursor:pointer}
 
   function formatOffsetClock(dateObj, offsetHours) {
     const shifted = new Date(dateObj.getTime() + offsetHours * 3600000);
-    const h = String(shifted.getUTCHours()).padStart(2, "0");
-    const m = String(shifted.getUTCMinutes()).padStart(2, "0");
-    const s = String(shifted.getUTCSeconds()).padStart(2, "0");
-    return `${h}:${m}:${s}`;
+    return `${String(shifted.getUTCHours()).padStart(2, "0")}:${String(shifted.getUTCMinutes()).padStart(2, "0")}:${String(shifted.getUTCSeconds()).padStart(2, "0")}`;
   }
 
   let state = null;
@@ -358,15 +373,26 @@ button{font:inherit;cursor:pointer}
   let inspectedCountryId = null;
   let toastTimer = null;
 
+  // Global rock-solid card drag state (NEVER gets stuck!)
+  let activeCardDrag = null; // { pointerId, cardId, btnEl, startX, startY, moved }
+
+  function cancelCardDrag() {
+    if (!activeCardDrag) return;
+    activeCardDrag.btnEl?.classList.remove("is-dragging");
+    activeCardDrag = null;
+    $("dragGhost").classList.remove("active");
+    $("dragGhost").innerHTML = "";
+    $("previewRoute").style.display = "none";
+  }
+
   function initGame() {
+    cancelCardDrag();
     state = {
-      gold: 340,
-      wood: 70,
-      ore: 50,
+      gold: 340, wood: 70, ore: 50,
       owned: ["capital"],
       enemyOwned: ["north_port"],
-      monuments: {},    // countryId -> monumentId
-      gathered: {},     // countryId -> "timber" | "ore"
+      monuments: {},
+      gathered: {},
       achievements: [],
       currentIdx: 0,
       nextShiftAt: performance.now() + 45000,
@@ -382,8 +408,9 @@ button{font:inherit;cursor:pointer}
     $("fxLayer").innerHTML = "";
     window.MeridianNature?.resetMythics?.();
     syncWind();
-    buildStaticMapLayers();
-    renderAll();
+    buildStaticCountriesLayer();
+    buildHandOnce();
+    syncUiState();
   }
 
   function showToast(msg) {
@@ -410,7 +437,7 @@ button{font:inherit;cursor:pointer}
     state.achievements.push(id);
     const a = ACHIEVEMENTS.find(x => x.id === id);
     if (a) showToast(`🏆 اچیومنت باز شد: ${a.name}!`);
-    renderHud();
+    syncHud();
   }
 
   function syncWind() {
@@ -418,40 +445,19 @@ button{font:inherit;cursor:pointer}
     window.MeridianNature?.setWind?.(flow.dx, flow.dy, 1);
   }
 
-  // ساخت یک‌بارهٔ لایه ۲۰۴ کشور + نام پایتخت‌ها (برای ۶۰ فریم بدون لگ)
-  function buildStaticMapLayers() {
+  // ساخت یک‌بارهٔ مرز ۲۰۴ کشور (بدون هیچ نوشته روی نقشه!)
+  function buildStaticCountriesLayer() {
     const cLayer = $("countriesLayer");
-    const lLayer = $("labelsLayer");
     cLayer.innerHTML = "";
-    lLayer.innerHTML = "";
-
     for (const c of COUNTRIES) {
       const path = document.createElementNS(svgNS, "path");
       path.setAttribute("d", c.d);
       path.setAttribute("class", "country-poly");
       path.dataset.country = c.id;
       cLayer.appendChild(path);
-
-      if (c.isCapital || c.isIsland) {
-        const txt = document.createElementNS(svgNS, "text");
-        txt.setAttribute("x", c.x);
-        txt.setAttribute("y", c.y - 18);
-        txt.setAttribute("class", "capital-label");
-        txt.textContent = c.name.split(" (")[0];
-        lLayer.appendChild(txt);
-      } else {
-        const txt = document.createElementNS(svgNS, "text");
-        txt.setAttribute("x", c.x);
-        txt.setAttribute("y", c.y + 4);
-        txt.setAttribute("class", "country-mini-label");
-        txt.textContent = c.name;
-        lLayer.appendChild(txt);
-      }
     }
-
-    // Event delegation on countriesLayer (1 listener instead of 204!)
     cLayer.onclick = e => {
-      if (camMoved) return;
+      if (camMoved || activeCardDrag) return;
       const p = e.target.closest("[data-country]");
       if (!p) return;
       e.stopPropagation();
@@ -464,7 +470,87 @@ button{font:inherit;cursor:pointer}
     };
   }
 
-  // نمایش مشخصات کشور + ساعت محلی کشور + ساعت واقعی تهران
+  // ساخت یک‌بارهٔ کارت‌های دست (هرگز حین بازی حذف و بازسازی نمی‌شود -> باگ گیرکردن درگ ۱۰۰٪ حل شد!)
+  function buildHandOnce() {
+    const hand = $("hand");
+    hand.innerHTML = CARDS.map(c => `
+      <button type="button" class="card ${c.type}" data-id="${c.id}">
+        <span class="card-cost">${fa(c.cost)}</span>
+        <span class="card-icon">${c.icon}</span>
+        <span class="card-name">${c.name}</span>
+        <span class="card-sub">${c.sub}</span>
+      </button>
+    `).join("");
+
+    hand.querySelectorAll(".card").forEach(btn => {
+      btn.addEventListener("pointerdown", e => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.stopPropagation();
+        e.preventDefault();
+        cancelCardDrag();
+        activeCardDrag = {
+          pointerId: e.pointerId,
+          cardId: btn.dataset.id,
+          btnEl: btn,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false
+        };
+      });
+    });
+  }
+
+  // مدیریت سراسری درگ کارت روی window (پایدار، سریع و بدون گیرکردن!)
+  window.addEventListener("pointermove", e => {
+    if (!activeCardDrag || e.pointerId !== activeCardDrag.pointerId) return;
+    e.preventDefault();
+    const dx = e.clientX - activeCardDrag.startX;
+    const dy = e.clientY - activeCardDrag.startY;
+    if (!activeCardDrag.moved && Math.hypot(dx, dy) > 10) {
+      activeCardDrag.moved = true;
+      selectedCardId = activeCardDrag.cardId;
+      activeCardDrag.btnEl.classList.add("is-dragging");
+      const ghost = $("dragGhost");
+      ghost.innerHTML = activeCardDrag.btnEl.outerHTML;
+      ghost.classList.add("active");
+      syncHandClasses();
+    }
+    if (activeCardDrag.moved) {
+      $("dragGhost").style.transform = `translate3d(${e.clientX - 43}px, ${e.clientY - 47}px, 0) scale(1.06) rotate(-4deg)`;
+      const hitC = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-country]");
+      previewRouteTo(activeCardDrag.cardId, hitC?.dataset.country || null);
+    }
+  }, { passive: false });
+
+  window.addEventListener("pointerup", e => {
+    if (!activeCardDrag || e.pointerId !== activeCardDrag.pointerId) return;
+    const { cardId, moved } = activeCardDrag;
+    cancelCardDrag();
+    if (moved) {
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const hitM = el?.closest?.("[data-mythic]");
+      const hitC = el?.closest?.("[data-country]");
+      if (cardId === "hunt" && hitM) {
+        executeHuntOnMythic(hitM.dataset.mythic);
+      } else if (cardId !== "hunt" && hitC) {
+        executeCardOnCountry(cardId, hitC.dataset.country);
+      } else {
+        if (cardId === "hunt") showToast("کارت «شکارچی» را روی یکی از موجودات افسانه‌ای نقشه رها کن!");
+        selectedCardId = null;
+        syncHandClasses();
+      }
+    } else {
+      // Tap simple toggle
+      selectedCardId = selectedCardId === cardId ? null : cardId;
+      syncHandClasses();
+    }
+  });
+
+  window.addEventListener("pointercancel", e => {
+    if (activeCardDrag && e.pointerId === activeCardDrag.pointerId) cancelCardDrag();
+  });
+  window.addEventListener("blur", cancelCardDrag);
+
   function inspectCountry(cid) {
     const c = BY_ID.get(cid);
     if (!c) return;
@@ -475,10 +561,13 @@ button{font:inherit;cursor:pointer}
     const monName = monId ? (" · " + MONUMENTS.find(m => m.id === monId)?.name) : "";
     $("ccSub").textContent = `${c.continentName} · ${ownerTag}${monName}`;
     $("ccTzLabel").textContent = `زمان محلی (${c.tzLabel})`;
+    $("ccPop").textContent = c.population;
     $("ccLang").textContent = c.language;
+    $("ccCulture").textContent = c.culture;
+    $("ccTraits").textContent = c.traits;
     $("ccGov").textContent = c.government;
-    $("ccBiome").textContent = `${c.biome} (${c.climate})`;
     $("ccRes").textContent = c.resource;
+    $("ccBiome").textContent = `${c.biome} (${c.climate})`;
     $("countryCard").classList.add("open");
     updateClocks();
     syncCountryClasses();
@@ -512,11 +601,9 @@ button{font:inherit;cursor:pointer}
     return best;
   }
 
-  // گرافیک واقع‌گرایانه و پرجزئیات دید عمود از بالا برای کشتی‌ها، کاروان‌های زمینی و شکارچیان!
   function createRealisticTopDownUnit(side, kind) {
     const g = document.createElementNS(svgNS, "g");
     if (kind === "caravan") {
-      // کاروان زمینی دید از بالا: دو ارابهٔ مسقف با سایه + اسب‌ها + گردوغبار
       g.innerHTML = `
         <ellipse cx="-24" cy="0" rx="14" ry="7" fill="rgba(218,195,148,0.28)"/>
         <ellipse cx="3" cy="3" rx="16" ry="7" fill="rgba(0,0,0,0.34)"/>
@@ -531,43 +618,31 @@ button{font:inherit;cursor:pointer}
       return g;
     }
     if (kind === "hunt") {
-      // گروه شکارچی افسانه‌ای دید از بالا با نشان کمان و شنل بنفش-طلایی
       g.innerHTML = `
-        <circle r="18" fill="rgba(192,132,252,0.18)" stroke="#d8b4fe" stroke-width="1.8" stroke-dasharray="6 4"/>
-        <path d="M14 0 L-8 -10 L-4 0 L-8 10 Z" fill="#a855f7" stroke="#fef08a" stroke-width="2"/>
+        <ellipse cx="2" cy="4" rx="14" ry="8" fill="rgba(0,0,0,0.35)"/>
+        <path d="M16 0 L-8 -11 L-3 0 L-8 11 Z" fill="#a855f7" stroke="#fef08a" stroke-width="2"/>
         <circle cx="4" cy="0" r="3.5" fill="#fef08a"/>
       `;
       return g;
     }
-    // کشتی‌های سه‌دکله/دودکلهٔ واقع‌گرایانه از نمای عمود بالا با سایهٔ بادبان روی عرشه، تخته‌کوبی و کف آب!
     const hullUrl = side === "enemy" ? "url(#enemyHull)" : (kind === "war" ? "url(#warHull)" : "url(#woodHull)");
     const sailUrl = side === "enemy" ? "url(#sailRed)" : "url(#sailLight)";
     const accent = side === "enemy" ? "#f87171" : (kind === "trade" ? "#f4c063" : "#7fe3dc");
     const scale = kind === "war" ? 1.15 : (kind === "trade" ? 1.08 : 0.95);
     g.innerHTML = `<g transform="scale(${scale})">
-      <!-- کف موج V-شکل در آب پشت و جلوی کشتی -->
       <path d="M22 -5 Q32 0 22 5" fill="none" stroke="#e0f7fa" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
       <path d="M-8 -16 Q-26 -24 -44 -14 M-8 16 Q-26 24 -44 14" fill="none" stroke="#9ce8ee" stroke-width="2.4" stroke-linecap="round" opacity="0.52"/>
       <path d="M-14 -10 Q-28 -15 -38 -8 M-14 10 Q-28 15 -38 8" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.45"/>
-      <!-- سایه بدنه روی آب -->
       <ellipse cx="1" cy="5" rx="28" ry="12" fill="rgba(2,10,18,0.48)"/>
-      <!-- بدنه چوبی/فولادی سه‌بعدی با سینه تیز و سکان عقب -->
       <path d="M29 0 C21 -12 3 -14 -18 -10 L-26 -6 L-28 0 L-26 6 L-18 10 C3 14 21 12 29 0 Z" fill="${hullUrl}" stroke="#f3e8d2" stroke-width="1.6"/>
-      <!-- عرشهٔ چوبی داخلی با خطوط تخته و توپ‌ها -->
       <path d="M20 0 C14 -8 1 -9 -17 -6 L-21 0 L-17 6 C1 9 14 8 20 0 Z" fill="#8f5d32" opacity="0.72"/>
       <line x1="-18" y1="0" x2="21" y2="0" stroke="#472810" stroke-width="1" opacity="0.65"/>
-      <line x1="-14" y1="-4" x2="14" y2="-4" stroke="#472810" stroke-width="0.8" opacity="0.5"/>
-      <line x1="-14" y1="4" x2="14" y2="4" stroke="#472810" stroke-width="0.8" opacity="0.5"/>
-      <!-- تیر سینه (Bowsprit) -->
       <line x1="25" y1="0" x2="36" y2="0" stroke="#d6b485" stroke-width="2" stroke-linecap="round"/>
-      <!-- سایه بادبان‌ها روی عرشه -->
       <path d="M11 -14 C16 -4 16 4 11 14 C8 4 8 -4 11 -14 Z" fill="rgba(0,0,0,0.34)" transform="translate(-3,3)"/>
       <path d="M-3 -17 C3 -5 3 5 -3 17 C-7 5 -7 -5 -3 -17 Z" fill="rgba(0,0,0,0.34)" transform="translate(-3,3)"/>
-      <!-- بادبان جلویی و اصلی پف‌کرده با انحنای ۳D -->
       <path d="M12 -14 C18 -5 18 5 12 14 C8 5 8 -5 12 -14 Z" fill="${sailUrl}" stroke="#3b2814" stroke-width="1.3"/>
       <path d="M-2 -18 C6 -6 6 6 -2 18 C-7 6 -7 -6 -2 -18 Z" fill="${sailUrl}" stroke="#3b2814" stroke-width="1.4"/>
       <path d="M-14 -11 C-9 -4 -9 4 -14 11 C-17 4 -17 -4 -14 -11 Z" fill="${sailUrl}" stroke="#3b2814" stroke-width="1.1"/>
-      <!-- نشان رنگی دکل و پرچم -->
       <circle cx="-1" cy="0" r="3" fill="${accent}" stroke="#091a26" stroke-width="1"/>
       <circle cx="12" cy="0" r="2.2" fill="#f4c063"/>
     </g>`;
@@ -583,7 +658,7 @@ button{font:inherit;cursor:pointer}
     if (kind === "caravan") {
       routeRes = window.MeridianNavigation.routeLand(fromId, toId);
       if (!routeRes) {
-        if (side === "player") showToast("کاروان زمینی فقط بین کشورهای هم‌قاره حرکت می‌کند! برای دریا از کشتی استفاده کن.");
+        if (side === "player") showToast("کاروان زمینی فقط بین کشورهای هم‌قاره حرکت می‌کند!");
         return false;
       }
     } else if (kind === "hunt" && customTarget) {
@@ -605,7 +680,7 @@ button{font:inherit;cursor:pointer}
     }
 
     const hasLighthouse = side === "player" && Object.values(state.monuments).includes("lighthouse");
-    const baseSpeed = (kind === "scout" ? 245 : kind === "war" ? 215 : kind === "trade" ? 185 : kind === "caravan" ? 135 : 230) * (hasLighthouse && kind !== "caravan" ? 1.2 : 1);
+    const baseSpeed = (kind === "scout" ? 245 : kind === "war" ? 215 : kind === "trade" ? 185 : kind === "caravan" ? 135 : 235) * (hasLighthouse && kind !== "caravan" ? 1.2 : 1);
     const etaSec = Math.max(3, totalLen / baseSpeed);
     const departedAt = new Date();
     const etaDate = new Date(departedAt.getTime() + etaSec * 1000);
@@ -621,8 +696,8 @@ button{font:inherit;cursor:pointer}
     activeUnits.push({
       id: Date.now() + Math.random(),
       side, kind, fromId, toId, customTarget,
-      fromName: fromC.name.split(" (")[0],
-      toName: customTarget ? customTarget.name : (toC ? toC.name.split(" (")[0] : "مقصد"),
+      fromName: fromC.name,
+      toName: customTarget ? customTarget.name : (toC ? toC.name : "مقصد"),
       destTz: toC ? toC.tzOffset : 0,
       destTzLabel: toC ? toC.tzLabel : "UTC+0",
       departedAt, etaDate,
@@ -634,21 +709,19 @@ button{font:inherit;cursor:pointer}
       showToast(`🚀 اعزام به «${customTarget ? customTarget.name : toC.name}» | رسیدن (تهران): ${formatTehranClock(etaDate)}`);
     }
     renderConvoysList();
-    renderHud();
+    syncHud();
     return true;
   }
 
   function renderMonumentOnMap(countryId, monId) {
-    const c = BY_ID.get(countryId);
-    const mon = MONUMENTS.find(m => m.id === monId);
+    const c = BY_ID.get(countryId), mon = MONUMENTS.find(m => m.id === monId);
     if (!c || !mon) return;
     const old = $("monumentsLayer").querySelector(`[data-mon="${countryId}"]`);
     if (old) old.remove();
     const g = document.createElementNS(svgNS, "g");
     g.setAttribute("data-mon", countryId);
     g.setAttribute("transform", `translate(${c.x} ${c.y})`);
-    g.style.pointerEvents = "none";
-    g.innerHTML = `<circle r="20" fill="rgba(7,23,36,0.85)" stroke="#f4c063" stroke-width="3"/><text y="8" text-anchor="middle" font-size="22">${mon.icon}</text>`;
+    g.innerHTML = `<circle r="19" fill="rgba(7,23,36,0.88)" stroke="#f4c063" stroke-width="2.8"/><text y="8" text-anchor="middle" font-size="21">${mon.icon}</text>`;
     $("monumentsLayer").appendChild(g);
   }
 
@@ -679,72 +752,39 @@ button{font:inherit;cursor:pointer}
         if (Object.keys(state.monuments).length >= 3) unlockAchievement("architect");
         $("modal").classList.remove("open");
         if (inspectedCountryId === countryId) inspectCountry(countryId);
-        renderAll();
+        syncUiState();
       };
     });
   }
 
   function executeCardOnCountry(cardId, targetId) {
-    const c = CARDS.find(x => x.id === cardId);
-    const dest = BY_ID.get(targetId);
+    const c = CARDS.find(x => x.id === cardId), dest = BY_ID.get(targetId);
     if (!c || !dest) return;
-
-    if (cardId === "build") {
-      selectedCardId = null;
-      renderAll();
-      openMonumentModal(targetId);
-      return;
-    }
-
-    if (state.gold < c.cost) {
-      showToast(`طلای کافی نداری! نیاز به ${fa(c.cost)} طلا`);
-      return;
-    }
+    if (cardId === "build") { selectedCardId = null; syncUiState(); openMonumentModal(targetId); return; }
+    if (state.gold < c.cost) { showToast(`طلای کافی نداری! نیاز به ${fa(c.cost)} طلا`); return; }
 
     if (cardId === "gather") {
-      if (!state.owned.includes(targetId)) {
-        showToast("چوب‌بری و معدن‌کاری فقط در کشورهای قلمرو خودت مجاز است!");
-        return;
-      }
+      if (!state.owned.includes(targetId)) { showToast("چوب‌بری و معدن‌کاری فقط در کشورهای قلمرو خودت مجاز است!"); return; }
       state.gold -= c.cost;
       const isWood = dest.prof === "timber";
       state.gathered[targetId] = isWood ? "timber" : "ore";
-      if (isWood) {
-        state.wood += 45;
-        spawnFloat(dest.x, dest.y, "🪵 اردوگاه چوب‌بری! +۴۵ چوب", "#a3d977");
-      } else {
-        state.ore += 40;
-        spawnFloat(dest.x, dest.y, "⛏️ معدن فعال شد! +۴۰ سنگ معدن", "#cbd5e1");
-      }
+      if (isWood) { state.wood += 45; spawnFloat(dest.x, dest.y, "🪵 اردوگاه چوب‌بری! +۴۵ چوب", "#a3d977"); }
+      else { state.ore += 40; spawnFloat(dest.x, dest.y, "⛏️ معدن فعال شد! +۴۰ سنگ معدن", "#cbd5e1"); }
       selectedCardId = null;
-      renderAll();
+      syncUiState();
       return;
     }
 
     if (cardId === "caravan") {
       const fromId = getNearestOwned(state.owned, targetId, true);
-      if (!fromId) {
-        showToast("هیچ پایگاهی در این قاره نداری! اول با ناو دریایی در این قاره لنگر بینداز.");
-        return;
-      }
-      if (launchUnit("player", "caravan", fromId, targetId)) {
-        state.gold -= c.cost;
-        selectedCardId = null;
-        renderAll();
-      }
+      if (!fromId) { showToast("هیچ پایگاهی در این قاره نداری! اول با ناو دریایی در این قاره لنگر بینداز."); return; }
+      if (launchUnit("player", "caravan", fromId, targetId)) { state.gold -= c.cost; selectedCardId = null; syncUiState(); }
       return;
     }
 
     const fromId = getNearestOwned(state.owned, targetId, false);
-    if (!fromId || fromId === targetId) {
-      showToast("مقصد دیگری روی نقشه انتخاب کن!");
-      return;
-    }
-    if (launchUnit("player", cardId, fromId, targetId)) {
-      state.gold -= c.cost;
-      selectedCardId = null;
-      renderAll();
-    }
+    if (!fromId || fromId === targetId) { showToast("مقصد دیگری روی نقشه انتخاب کن!"); return; }
+    if (launchUnit("player", cardId, fromId, targetId)) { state.gold -= c.cost; selectedCardId = null; syncUiState(); }
   }
 
   function executeHuntOnMythic(mythicId) {
@@ -752,7 +792,6 @@ button{font:inherit;cursor:pointer}
     if (!m) return;
     const c = CARDS.find(x => x.id === "hunt");
     if (state.gold < c.cost) { showToast(`برای اعزام شکارچی به ${fa(c.cost)} طلا نیاز داری!`); return; }
-    // Nearest owned country to mythic creature
     let best = state.owned[0], bestD = Infinity;
     for (const id of state.owned) {
       const o = BY_ID.get(id);
@@ -762,7 +801,7 @@ button{font:inherit;cursor:pointer}
     if (launchUnit("player", "hunt", best, null, { id: m.id, name: m.name, x: m.x, y: m.y, reward: m.reward })) {
       state.gold -= c.cost;
       selectedCardId = null;
-      renderAll();
+      syncUiState();
     }
   }
 
@@ -771,14 +810,12 @@ button{font:inherit;cursor:pointer}
       const m = window.MeridianNature?.mythics?.find(x => x.id === u.customTarget.id);
       if (m && m.alive) {
         window.MeridianNature.markMythicHunted(m.id);
-        state.gold += m.reward;
-        state.wood += 25;
-        state.ore += 25;
+        state.gold += m.reward; state.wood += 25; state.ore += 25;
         spawnFloat(m.x, m.y, `🏆 ${m.name} شکار شد! +${fa(m.reward)}🪙`, "#fde047");
         unlockAchievement(m.id);
       }
       u.pathEl.remove(); u.unitEl.remove();
-      renderConvoysList(); renderAll();
+      renderConvoysList(); syncUiState();
       return true;
     }
 
@@ -809,8 +846,7 @@ button{font:inherit;cursor:pointer}
         }
       } else if (u.kind === "caravan") {
         if (!state.owned.includes(dest.id) && !state.enemyOwned.includes(dest.id)) {
-          state.owned.push(dest.id);
-          state.gold += 60;
+          state.owned.push(dest.id); state.gold += 60;
           spawnFloat(dest.x, dest.y, `🐪 «${dest.name}» به قلمرو پیوست!`, "#6ee098");
         } else {
           state.gold += 95;
@@ -819,8 +855,7 @@ button{font:inherit;cursor:pointer}
       } else if (u.kind === "war") {
         if (state.enemyOwned.includes(dest.id)) {
           state.enemyOwned = state.enemyOwned.filter(id => id !== dest.id);
-          state.owned.push(dest.id);
-          state.gold += 110;
+          state.owned.push(dest.id); state.gold += 110;
           spawnFloat(dest.x, dest.y, `⚔️ «${dest.name}» از حریف گرفته شد!`, "#6ee098");
         } else if (!state.owned.includes(dest.id)) {
           state.owned.push(dest.id);
@@ -835,14 +870,11 @@ button{font:inherit;cursor:pointer}
       }
     }
 
-    u.pathEl.remove();
-    u.unitEl.remove();
-    renderConvoysList();
-    renderAll();
+    u.pathEl.remove(); u.unitEl.remove();
+    renderConvoysList(); syncUiState();
     return true;
   }
 
-  // هوش مصنوعی متعادل و غیرآزاردهنده (هر ۳۲ ثانیه یک گسترش آرام)
   function aiTick(now) {
     if (now < state.lastAiAt) return;
     state.lastAiAt = now + 32000;
@@ -861,9 +893,7 @@ button{font:inherit;cursor:pointer}
     }
   }
 
-  // حلقه اصلی ۶۰ فریم (کشتی‌ها، کاروان‌ها، ساعت زنده، جریان اقیانوس)
-  let prevNow = performance.now();
-  let lastClockSec = 0;
+  let prevNow = performance.now(), lastClockSec = 0;
   function gameLoop(now) {
     const dt = Math.min(0.05, (now - prevNow) / 1000);
     prevNow = now;
@@ -874,7 +904,6 @@ button{font:inherit;cursor:pointer}
       if ($("convoysPanel").classList.contains("open")) renderConvoysList();
     }
 
-    // درآمد خودکار هر ۶ ثانیه از قلمرو، اردوگاه‌های چوب‌بری/معدن و بناهای باستانی
     if (now - state.lastIncomeAt >= 6000) {
       state.lastIncomeAt = now;
       let gInc = state.owned.length * 8, wInc = 4, oInc = 3;
@@ -890,7 +919,7 @@ button{font:inherit;cursor:pointer}
         if (mid === "grove") wInc += 10;
       }
       state.gold += gInc; state.wood += wInc; state.ore += oInc;
-      renderHud();
+      syncHud();
     }
 
     const secLeft = Math.max(0, Math.ceil((state.nextShiftAt - now) / 1000));
@@ -907,7 +936,6 @@ button{font:inherit;cursor:pointer}
     const flow = CURRENTS[state.currentIdx];
     for (let i = activeUnits.length - 1; i >= 0; i--) {
       const u = activeUnits[i];
-      // اگر هدف شکار موجود زنده است، مقصدش را پیگیری کن
       if (u.kind === "hunt" && u.customTarget) {
         const liveM = window.MeridianNature?.mythics?.find(x => x.id === u.customTarget.id && x.alive);
         if (liveM) {
@@ -922,8 +950,7 @@ button{font:inherit;cursor:pointer}
       while (seg < u.cumLen.length - 2 && u.cumLen[seg + 1] < u.dist) seg++;
       const a = u.pts[seg], b = u.pts[seg + 1];
       const segLen = Math.max(1, u.cumLen[seg + 1] - u.cumLen[seg]);
-      const ux = ((b.x - a.x) / segLen) * u.dir;
-      const uy = ((b.y - a.y) / segLen) * u.dir;
+      const ux = ((b.x - a.x) / segLen) * u.dir, uy = ((b.y - a.y) / segLen) * u.dir;
 
       let speedMult = 1.0;
       if (u.kind !== "caravan" && u.kind !== "hunt") {
@@ -947,7 +974,6 @@ button{font:inherit;cursor:pointer}
       const deg = Math.atan2((p1.y - p0.y) * u.dir, (p1.x - p0.x) * u.dir) * 180 / Math.PI;
       u.unitEl.setAttribute("transform", `translate(${u.x.toFixed(1)} ${u.y.toFixed(1)}) rotate(${deg.toFixed(1)})`);
 
-      // درگیری دریایی زنده ناو تهاجمی با حریف
       if (u.side === "player" && u.kind === "war") {
         for (let j = activeUnits.length - 1; j >= 0; j--) {
           const e = activeUnits[j];
@@ -957,7 +983,7 @@ button{font:inherit;cursor:pointer}
             e.pathEl.remove(); e.unitEl.remove();
             activeUnits.splice(j, 1);
             if (j < i) i--;
-            renderHud();
+            syncHud();
           }
         }
       }
@@ -965,17 +991,42 @@ button{font:inherit;cursor:pointer}
     requestAnimationFrame(gameLoop);
   }
 
-  function renderHud() {
+  function syncHud() {
     $("goldVal").textContent = fa(state.gold);
     $("woodVal").textContent = fa(state.wood);
     $("oreVal").textContent = fa(state.ore);
     $("ownedVal").textContent = `${fa(state.owned.length)}/۲۰۴`;
     $("convoyCount").textContent = fa(activeUnits.filter(u => u.side === "player").length);
     $("achCount").textContent = fa(state.achievements.length);
+    syncHandClasses();
+  }
+
+  function syncHandClasses() {
     $("hand").querySelectorAll(".card").forEach(el => {
       const c = CARDS.find(x => x.id === el.dataset.id);
-      if (c) el.classList.toggle("cant-afford", state.gold < c.cost);
+      if (!c) return;
+      el.classList.toggle("cant-afford", state.gold < c.cost);
+      el.classList.toggle("selected", selectedCardId === c.id);
     });
+    const active = CARDS.find(c => c.id === selectedCardId);
+    $("cardHint").textContent = active
+      ? (active.target === "mythic" ? "«شکارچی» انتخاب شد — روی یکی از موجودات افسانه‌ای نقشه بزن یا کارت را رویش رها کن" : `«${active.name}» انتخاب شد — روی کشور مقصد تپ کن یا کارت را رویش رها کن`)
+      : "روی هر کشور تپ کن تا مشخصات، فرهنگ، جمعیت و ساعتش را ببینی؛ یا کارت را بکش و روی نقشه رها کن";
+  }
+
+  function syncCountryClasses() {
+    const ownSet = new Set(state.owned), enemySet = new Set(state.enemyOwned);
+    $("countriesLayer").querySelectorAll("[data-country]").forEach(el => {
+      const id = el.dataset.country;
+      el.classList.toggle("owned", ownSet.has(id));
+      el.classList.toggle("enemy", enemySet.has(id));
+      el.classList.toggle("selected", inspectedCountryId === id);
+    });
+  }
+
+  function syncUiState() {
+    syncHud();
+    syncCountryClasses();
   }
 
   function renderConvoysList() {
@@ -996,38 +1047,6 @@ button{font:inherit;cursor:pointer}
     }).join("");
   }
 
-  function syncCountryClasses() {
-    const ownSet = new Set(state.owned);
-    const enemySet = new Set(state.enemyOwned);
-    $("countriesLayer").querySelectorAll("[data-country]").forEach(el => {
-      const id = el.dataset.country;
-      el.classList.toggle("owned", ownSet.has(id));
-      el.classList.toggle("enemy", enemySet.has(id));
-      el.classList.toggle("selected", inspectedCountryId === id);
-    });
-  }
-
-  function renderAll() {
-    renderHud();
-    syncCountryClasses();
-
-    $("hand").innerHTML = CARDS.map(c => `
-      <button type="button" class="card ${c.type} ${selectedCardId === c.id ? "selected" : ""} ${state.gold < c.cost ? "cant-afford" : ""}" data-id="${c.id}">
-        <span class="card-cost">${fa(c.cost)}</span>
-        <span class="card-icon">${c.icon}</span>
-        <span class="card-name">${c.name}</span>
-        <span class="card-sub">${c.sub}</span>
-      </button>
-    `).join("");
-
-    const active = CARDS.find(c => c.id === selectedCardId);
-    $("cardHint").textContent = active
-      ? (active.target === "mythic" ? "«شکارچی» انتخاب شد — روی یکی از موجودات افسانه‌ای درخشان (✨) روی نقشه بزن!" : `«${active.name}» انتخاب شد — روی یکی از ۲۰۴ کشور نقشه لمس یا رها کن`)
-      : "روی هر کشور کلیک کن تا ساعت محلی، وقت تهران، زبان و اقلیمش را ببینی؛ یا کارت را روی نقشه بکش!";
-
-    bindCards();
-  }
-
   function previewRouteTo(cardId, countryId) {
     const pr = $("previewRoute");
     if (!countryId || cardId === "build" || cardId === "gather" || cardId === "hunt") { pr.style.display = "none"; return; }
@@ -1041,83 +1060,25 @@ button{font:inherit;cursor:pointer}
     pr.style.display = "";
   }
 
-  function bindCards() {
-    $("hand").querySelectorAll(".card").forEach(btn => {
-      const cid = btn.dataset.id;
-      const cardObj = CARDS.find(x => x.id === cid);
-      let start = null, dragging = false;
-
-      btn.addEventListener("pointerdown", e => {
-        e.stopPropagation();
-        start = { x: e.clientX, y: e.clientY };
-        dragging = false;
-        btn.setPointerCapture?.(e.pointerId);
-      });
-
-      btn.addEventListener("pointermove", e => {
-        if (!start) return;
-        if (!dragging && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
-          dragging = true;
-          selectedCardId = cid;
-          const ghost = $("dragGhost");
-          ghost.innerHTML = btn.outerHTML;
-          ghost.classList.add("active");
-        }
-        if (dragging) {
-          const ghost = $("dragGhost");
-          ghost.style.left = e.clientX + "px";
-          ghost.style.top = e.clientY + "px";
-          const hitC = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-country]");
-          previewRouteTo(cid, hitC?.dataset.country || null);
-        }
-      });
-
-      const end = e => {
-        if (!start) return;
-        const wasDrag = dragging;
-        start = null; dragging = false;
-        $("dragGhost").classList.remove("active");
-        $("previewRoute").style.display = "none";
-        if (wasDrag) {
-          const el = document.elementFromPoint(e.clientX, e.clientY);
-          const hitM = el?.closest?.("[data-mythic]");
-          const hitC = el?.closest?.("[data-country]");
-          if (cid === "hunt" && hitM) executeHuntOnMythic(hitM.dataset.mythic);
-          else if (cid !== "hunt" && hitC) executeCardOnCountry(cid, hitC.dataset.country);
-          else { selectedCardId = null; renderAll(); }
-        } else {
-          selectedCardId = selectedCardId === cid ? null : cid;
-          renderAll();
-        }
-      };
-      btn.addEventListener("pointerup", end);
-      btn.addEventListener("pointercancel", () => { start = null; dragging = false; $("dragGhost").classList.remove("active"); $("previewRoute").style.display = "none"; });
-    });
-  }
-
-  // کلیک روی موجودات افسانه‌ای روی نقشه
   $("mapOverlay").addEventListener("click", e => {
-    if (camMoved) return;
+    if (camMoved || activeCardDrag) return;
     const m = e.target.closest?.("[data-mythic]");
     if (!m) return;
     e.stopPropagation();
     const mid = m.dataset.mythic;
-    if (selectedCardId === "hunt") {
-      executeHuntOnMythic(mid);
-    } else {
+    if (selectedCardId === "hunt") executeHuntOnMythic(mid);
+    else {
       const obj = window.MeridianNature?.mythics?.find(x => x.id === mid);
       if (obj) showToast(`✨ ${obj.name} — کارت «شکارچی» را روی آن بکش تا شکارش کنی (+${fa(obj.reward)} طلا و اچیومنت)!`);
     }
   });
 
-  // دکمه‌های کارت کشور
   $("ccClose").onclick = () => { inspectedCountryId = null; $("countryCard").classList.remove("open"); syncCountryClasses(); };
   $("ccSeaBtn").onclick = () => inspectedCountryId && executeCardOnCountry("trade", inspectedCountryId);
   $("ccLandBtn").onclick = () => inspectedCountryId && executeCardOnCountry("caravan", inspectedCountryId);
   $("ccGatherBtn").onclick = () => inspectedCountryId && executeCardOnCountry("gather", inspectedCountryId);
   $("ccBuildBtn").onclick = () => inspectedCountryId && openMonumentModal(inspectedCountryId);
 
-  // دکمه تغییر دستی جریان اقیانوس
   $("currentPill").onclick = () => {
     if (state.gold < 60) { showToast("برای تغییر دستی جریان به ۶۰ طلا نیاز داری!"); return; }
     state.gold -= 60;
@@ -1125,7 +1086,7 @@ button{font:inherit;cursor:pointer}
     state.nextShiftAt = performance.now() + 45000;
     syncWind();
     showToast(`🌊 جریان اقیانوس و باد تغییر کرد: ${CURRENTS[state.currentIdx].name}`);
-    renderHud();
+    syncHud();
   };
 
   $("convoysBtn").onclick = () => { $("convoysPanel").classList.toggle("open"); renderConvoysList(); };
@@ -1143,17 +1104,16 @@ button{font:inherit;cursor:pointer}
   $("helpBtn").onclick = () => {
     $("modalTitle").textContent = "راهنمای جهان ۲۰۴ کشور";
     $("modalContent").innerHTML = `<div style="font-size:12px;line-height:1.85;color:#d9eee9;margin-bottom:12px">
-      • <b>۲۰۴ کشور در ۶ قاره و ۸ جزیره:</b> روی هر کشور کلیک کن تا نام، زبان افسانه‌ای، حکومت، اقلیم، ساعت محلی خودش و <b>ساعت واقعی تهران</b> را ببینی.<br>
-      • <b>مسیرهای دریایی و زمینی:</b> کشتی‌ها از مسیرهای منحنی و هوشمند دریایی می‌روند و «کاروان زمینی» از مرزهای خشکی بین کشورهای هم‌قاره عبور می‌کند.<br>
-      • <b>زمان واقعی حرکت و رسیدن:</b> دکمهٔ <b>⏱</b> بالا سمت چپ، ساعت حرکت و رسیدن دقیق هر ناوگان را به وقت تهران و ساعت محلی مقصد نشان می‌دهد.<br>
-      • <b>شکار افسانه‌ای و اچیومنت:</b> کارت <b>🏹 شکارچی</b> را روی سیمرغ، لویاتان، اژدهای یشم یا گوزن بلورین بکش!<br>
-      • <b>چوب‌بری، معدن و بناهای باستانی:</b> روی کشورهای خودی منابع استخراج کن و ارگ، فانوس کبیر یا رصدخانه بساز.
+      • <b>مشخصات کامل کشورها:</b> روی هر یک از ۲۰۴ کشور تپ کن تا نام، فرهنگ، زبان، جمعیت، ویژگی‌ها، ساعت محلی و <b>وقت واقعی تهران</b> باز شود.<br>
+      • <b>درگ روان کارت‌ها:</b> کارت‌ها را مستقیم بکش و روی کشور یا موجود افسانه‌ای رها کن.<br>
+      • <b>شکار افسانه‌ای:</b> کارت <b>🏹 شکارچی</b> را روی سیمرغ، لویاتان، اژدهای یشم یا گوزن بلورین رها کن.<br>
+      • <b>امواج ساحلی و جریان‌ها:</b> امواج به سمت ساحل می‌کوبند و جریان اقیانوس سرعت ناوگان را کم و زیاد می‌کند.
     </div>`;
     $("modal").classList.add("open");
   };
   $("modalCloseBtn").onclick = () => $("modal").classList.remove("open");
 
-  // دوربین فوق‌روان ۶۰ فریم (بدون توقف هیچ انیمیشنی هنگام زوم و حرکت!)
+  // دوربین فوق‌روان بدون تداخل با درگ کارت و بدون توقف هیچ انیمیشنی
   let zoom = 1, pan = { x: 0, y: 0 }, camMoved = false;
   const pointers = new Map();
   let drag = null, pinch = null, rafTransform = 0;
@@ -1170,12 +1130,12 @@ button{font:inherit;cursor:pointer}
     rafTransform = requestAnimationFrame(() => {
       rafTransform = 0;
       $("mapWorld").style.transform = `translate3d(calc(-50% + ${pan.x.toFixed(1)}px),calc(-50% + ${pan.y.toFixed(1)}px),0) scale3d(${zoom.toFixed(3)},${zoom.toFixed(3)},1)`;
-      document.documentElement.classList.toggle("zoom-detail", zoom >= 1.7);
     });
   }
 
   const vp = $("viewport");
   vp.addEventListener("pointerdown", e => {
+    if (activeCardDrag) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     camMoved = false;
@@ -1192,7 +1152,7 @@ button{font:inherit;cursor:pointer}
   });
 
   vp.addEventListener("pointermove", e => {
-    if (!pointers.has(e.pointerId)) return;
+    if (activeCardDrag || !pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size >= 2 && pinch) {
       camMoved = true;

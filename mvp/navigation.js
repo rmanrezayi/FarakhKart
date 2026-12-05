@@ -33,13 +33,11 @@
     return false;
   }
 
-  // Water grid + coastal clearance penalty so ships sail smoothly in open sea instead of scraping shores!
   const water = new Uint8Array(COLS * ROWS);
   const costPenalty = new Float32Array(COLS * ROWS);
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLS; x++) {
-      const cx = x * SIZE + SIZE * 0.5;
-      const cy = y * SIZE + SIZE * 0.5;
+      const cx = x * SIZE + SIZE * 0.5, cy = y * SIZE + SIZE * 0.5;
       if (!landAt(cx, cy)) water[y * COLS + x] = 1;
     }
   }
@@ -68,7 +66,6 @@
     return true;
   }
 
-  // Find nearest clean open-water dock point for ANY country or coordinate
   const dockCache = new Map();
   function dockForCountry(countryId) {
     if (dockCache.has(countryId)) return dockCache.get(countryId);
@@ -86,11 +83,9 @@
       let best = null, bestScore = Infinity;
       for (let k = 0; k < steps; k++) {
         const ang = (k / steps) * Math.PI * 2;
-        const px = sx + Math.cos(ang) * r;
-        const py = sy + Math.sin(ang) * r;
+        const px = sx + Math.cos(ang) * r, py = sy + Math.sin(ang) * r;
         if (px < 16 || px > W - 16 || py < 16 || py > H - 16) continue;
         if (!landAt(px, py)) {
-          // Prefer point that also has clear room around it
           const openBonus = (!landAt(px + 14, py) && !landAt(px - 14, py) && !landAt(px, py + 14) && !landAt(px, py - 14)) ? 0 : 14;
           const sc = r + openBonus;
           if (sc < bestScore) { bestScore = sc; best = { x: Math.round(px), y: Math.round(py) }; }
@@ -119,15 +114,11 @@
     return best;
   }
 
-  // Smooth Catmull-Rom interpolation for natural curved shipping lanes
   function smoothCurve(pts, samplesPerSeg = 6) {
     if (pts.length <= 2) return pts;
     const out = [pts[0]];
     for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
       const segDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
       const steps = Math.max(2, Math.min(samplesPerSeg, Math.ceil(segDist / 65)));
       let segOk = true;
@@ -145,18 +136,13 @@
     return out;
   }
 
-  // Binary min-heap for fast 8-directional A*
   function aStarWater(startCell, goalCell) {
     const N = COLS * ROWS;
-    const gScore = new Float32Array(N);
-    gScore.fill(1e9);
-    const parent = new Int32Array(N);
-    parent.fill(-1);
+    const gScore = new Float32Array(N); gScore.fill(1e9);
+    const parent = new Int32Array(N); parent.fill(-1);
     const closed = new Uint8Array(N);
-
     const gx = goalCell % COLS, gy = Math.floor(goalCell / COLS);
-    const heapNodes = [startCell];
-    const heapF = [0];
+    const heapNodes = [startCell], heapF = [0];
     gScore[startCell] = 0;
 
     const push = (node, f) => {
@@ -175,8 +161,7 @@
       const lastN = heapNodes.pop(), lastF = heapF.pop();
       if (heapNodes.length) {
         heapNodes[0] = lastN; heapF[0] = lastF;
-        let i = 0;
-        const len = heapNodes.length;
+        let i = 0, len = heapNodes.length;
         while (true) {
           let l = i * 2 + 1, r = l + 1, sm = i;
           if (l < len && heapF[l] < heapF[sm]) sm = l;
@@ -190,39 +175,24 @@
       return top;
     };
 
-    const DIRS = [
-      [-1, 0, 1], [1, 0, 1], [0, -1, 1], [0, 1, 1],
-      [-1, -1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [1, 1, 1.4142]
-    ];
-
+    const DIRS = [[-1,0,1],[1,0,1],[0,-1,1],[0,1,1],[-1,-1,1.4142],[1,-1,1.4142],[-1,1,1.4142],[1,1,1.4142]];
     while (heapNodes.length) {
       const cur = pop();
       if (cur === goalCell) break;
       if (closed[cur]) continue;
       closed[cur] = 1;
-      const cx = cur % COLS, cy = Math.floor(cur / COLS);
-      const baseG = gScore[cur];
-
+      const cx = cur % COLS, cy = Math.floor(cur / COLS), baseG = gScore[cur];
       for (let d = 0; d < 8; d++) {
         const dx = DIRS[d][0], dy = DIRS[d][1], stepC = DIRS[d][2];
         const nx = cx + dx, ny = cy + dy;
         if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
         const ni = ny * COLS + nx;
         if (!water[ni] || closed[ni]) continue;
-        // Prevent diagonal corner cutting through land
-        if (dx !== 0 && dy !== 0) {
-          if (!water[cy * COLS + nx] || !water[ny * COLS + cx]) continue;
-        }
+        if (dx !== 0 && dy !== 0 && (!water[cy * COLS + nx] || !water[ny * COLS + cx])) continue;
         const ng = baseG + stepC * costPenalty[ni];
-        if (ng < gScore[ni]) {
-          gScore[ni] = ng;
-          parent[ni] = cur;
-          const h = Math.hypot(nx - gx, ny - gy);
-          push(ni, ng + h);
-        }
+        if (ng < gScore[ni]) { gScore[ni] = ng; parent[ni] = cur; push(ni, ng + Math.hypot(nx - gx, ny - gy)); }
       }
     }
-
     if (parent[goalCell] === -1 && startCell !== goalCell) return null;
     const raw = [];
     for (let cur = goalCell; cur !== -1; cur = parent[cur]) {
@@ -233,7 +203,6 @@
     return raw;
   }
 
-  // Line-of-Sight String Pulling (eliminates ALL jagged grid stair-steps!)
   function stringPull(pts) {
     if (pts.length <= 2) return pts;
     const out = [pts[0]];
@@ -241,10 +210,7 @@
     while (i < pts.length - 1) {
       let best = i + 1;
       for (let j = pts.length - 1; j > i + 1; j--) {
-        if (clearWaterSegment(pts[i], pts[j], 10)) {
-          best = j;
-          break;
-        }
+        if (clearWaterSegment(pts[i], pts[j], 10)) { best = j; break; }
       }
       out.push(pts[best]);
       i = best;
@@ -256,24 +222,18 @@
     const da = findNearestWaterPoint(fromPt.x, fromPt.y, 460);
     const db = findNearestWaterPoint(toPt.x, toPt.y, 460);
     if (!da || !db) return null;
-
     let waterPts;
-    if (clearWaterSegment(da, db, 12)) {
-      waterPts = [da, db];
-    } else {
-      const sc = nearestWaterCell(da);
-      const gc = nearestWaterCell(db);
+    if (clearWaterSegment(da, db, 12)) waterPts = [da, db];
+    else {
+      const sc = nearestWaterCell(da), gc = nearestWaterCell(db);
       if (sc < 0 || gc < 0) return null;
       const raw = aStarWater(sc, gc);
       if (!raw) return null;
       waterPts = stringPull([da, ...raw, db]);
     }
-
     const smoothed = smoothCurve(waterPts, 6);
     let distance = 0;
-    for (let i = 1; i < smoothed.length; i++) {
-      distance += Math.hypot(smoothed[i].x - smoothed[i - 1].x, smoothed[i].y - smoothed[i - 1].y);
-    }
+    for (let i = 1; i < smoothed.length; i++) distance += Math.hypot(smoothed[i].x - smoothed[i - 1].x, smoothed[i].y - smoothed[i - 1].y);
     return { points: smoothed, distance: Math.round(distance), kind: "sea" };
   }
 
@@ -289,17 +249,11 @@
     return res;
   }
 
-  // Land Caravan Routing across neighboring countries on the SAME continent!
   function routeLand(fromId, toId) {
     if (fromId === toId) return null;
     const a = COUNTRY_BY_ID.get(fromId), b = COUNTRY_BY_ID.get(toId);
     if (!a || !b || a.isIsland || b.isIsland || a.continent !== b.continent) return null;
-
-    const distMap = new Map([[fromId, 0]]);
-    const prev = new Map();
-    const open = [fromId];
-    const visited = new Set();
-
+    const distMap = new Map([[fromId, 0]]), prev = new Map(), open = [fromId], visited = new Set();
     while (open.length) {
       open.sort((u, v) => (distMap.get(u) + Math.hypot(COUNTRY_BY_ID.get(u).x - b.x, COUNTRY_BY_ID.get(u).y - b.y))
         - (distMap.get(v) + Math.hypot(COUNTRY_BY_ID.get(v).x - b.x, COUNTRY_BY_ID.get(v).y - b.y)));
@@ -307,19 +261,13 @@
       if (curId === toId) break;
       if (visited.has(curId)) continue;
       visited.add(curId);
-      const cur = COUNTRY_BY_ID.get(curId);
-      const baseD = distMap.get(curId);
+      const cur = COUNTRY_BY_ID.get(curId), baseD = distMap.get(curId);
       for (const nid of (cur.neighbors || [])) {
         if (visited.has(nid)) continue;
         const nb = COUNTRY_BY_ID.get(nid);
         if (!nb) continue;
-        const step = Math.hypot(nb.x - cur.x, nb.y - cur.y);
-        const nd = baseD + step;
-        if (!distMap.has(nid) || nd < distMap.get(nid)) {
-          distMap.set(nid, nd);
-          prev.set(nid, curId);
-          open.push(nid);
-        }
+        const nd = baseD + Math.hypot(nb.x - cur.x, nb.y - cur.y);
+        if (!distMap.has(nid) || nd < distMap.get(nid)) { distMap.set(nid, nd); prev.set(nid, curId); open.push(nid); }
       }
     }
     if (!prev.has(toId)) return null;
@@ -335,15 +283,5 @@
     return { points: chain, distance: Math.round(total), kind: "land", hops: chain.length - 1 };
   }
 
-  return {
-    route,
-    routeSeaPoints,
-    routeLand,
-    dockFor: dockForCountry,
-    findNearestWaterPoint,
-    isLandPoint: landAt,
-    isNavigableSegment: clearWaterSegment,
-    landPolygons: POLYGONS,
-    grid: { size: SIZE, cols: COLS, rows: ROWS }
-  };
+  return { route, routeSeaPoints, routeLand, dockFor: dockForCountry, findNearestWaterPoint, isLandPoint: landAt, isNavigableSegment: clearWaterSegment, landPolygons: POLYGONS, grid: { size: SIZE, cols: COLS, rows: ROWS } };
 });

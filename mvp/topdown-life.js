@@ -7,7 +7,7 @@
   if (!overlay || !WORLD || !nav) return;
 
   const W = WORLD.width, H = WORLD.height;
-  const grid = WORLD.biomeGrid; // 0=water, 1=plains, 2=forest, 3=desert, 4=mountain, 5=frost
+  const grid = WORLD.biomeGrid;
 
   function biomeAt(x, y) {
     const gx = Math.max(0, Math.min(grid.w - 1, Math.floor((x / W) * grid.w)));
@@ -39,9 +39,29 @@
   root.setAttribute("id", "topdownNature");
   root.style.pointerEvents = "none";
 
+  // Dedicated gradients for 2.5D realistic top-down mythical creatures
+  const defs = add("defs", {}, root);
+  defs.innerHTML = `
+    <linearGradient id="simurghWingG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff7cc"/><stop offset="28%" stop-color="#f59e0b"/><stop offset="72%" stop-color="#dc2626"/><stop offset="100%" stop-color="#6b1414"/>
+    </linearGradient>
+    <linearGradient id="simurghTailG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="levSpineG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1e1b4b"/><stop offset="45%" stop-color="#312e81"/><stop offset="80%" stop-color="#0e7490"/><stop offset="100%" stop-color="#082f49"/>
+    </linearGradient>
+    <linearGradient id="wyrmWingG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6ee7b7"/><stop offset="45%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="stagCoatG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="48%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  `;
+
   const waveGroupA = add("g", { class: "wave-phase-a" }, root);
   const waveGroupB = add("g", { class: "wave-phase-b" }, root);
-  const surfGroup = add("g", { class: "coast-surf-group" }, root);
+  const shoreLayer = add("g", { id: "shorelineCrashWaves" }, root);
   const seaLifeLayer = add("g", { id: "natureSeaLife" }, root);
   const treeShadowGroup = add("g", { opacity: "0.24" }, root);
   const treeCanopyA = add("g", { class: "wind-phase-a" }, root);
@@ -52,17 +72,58 @@
   const mythicLayer = add("g", { id: "natureMythics" }, root);
   mythicLayer.style.pointerEvents = "auto";
 
-  // 1. Shoreline foam surf
+  // 1. TRUE DIRECTIONAL SHORELINE WAVES ROLLING INWARD TOWARD LAND!
+  // For every coastal edge on every continent and island, compute the exact outward ocean normal,
+  // align the wave crest parallel to the beach, and animate it rolling directly INTO the land!
+  let waveIdx = 0;
   for (const poly of WORLD.landPolygons) {
-    const d = "M" + poly.points.map(p => `${p[0]} ${p[1]}`).join(" L") + " Z";
-    add("path", { d, class: "coast-surf" }, surfGroup);
+    const pts = poly.points;
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 36) continue;
+      const tx = dx / len, ty = dy / len;
+      // Candidate perpendicular normals
+      let nx = -ty, ny = tx;
+      const mx = (a[0] + b[0]) * 0.5, my = (a[1] + b[1]) * 0.5;
+      // Test which side is ocean (outward normal pointing INTO water)
+      if (nav.isLandPoint(mx + nx * 16, my + ny * 16)) {
+        nx = -nx; ny = -ny;
+      }
+      // Verify it's actually open water just offshore
+      if (nav.isLandPoint(mx + nx * 20, my + ny * 20)) continue;
+
+      // Local coordinate frame: +Y points INWARD toward the land (-nx, -ny)!
+      // Rotation angle so local (0, 1) aligns with (-nx, -ny): atan2(-ny, -nx) - 90deg
+      const deg = (Math.atan2(-ny, -nx) * 180 / Math.PI) - 90;
+      const count = Math.max(1, Math.floor(len / 95));
+      for (let k = 0; k < count; k++) {
+        const frac = (k + 0.5) / count;
+        const sx = a[0] + dx * frac;
+        const sy = a[1] + dy * frac;
+        const halfW = Math.min(28, Math.max(13, (len / count) * 0.36));
+        const phase = (waveIdx++ % 4);
+        const holder = add("g", { transform: `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${deg.toFixed(1)})` }, shoreLayer);
+        // Primary wave crest rolling inward from y=-26 (water) to y=+2 (shore)
+        add("path", {
+          d: `M${(-halfW).toFixed(1)} 0 Q0 -4.5 ${halfW.toFixed(1)} 0`,
+          class: `shore-wave shore-p${phase}`
+        }, holder);
+        // Secondary trailing whitewater foam crest
+        add("path", {
+          d: `M${(-halfW * 0.72).toFixed(1)} -7 Q0 -10 ${(halfW * 0.72).toFixed(1)} -7`,
+          class: `shore-foam shore-p${(phase + 2) % 4}`
+        }, holder);
+      }
+    }
   }
 
-  // 2. Top-down ocean waves (grouped in 2 smooth GPU layers -> zero lag)
+  // 2. Open-ocean current waves (farther out in deep water)
   const sampleBiome = (targetBiomes, margin = 26, waterCheck = false) => {
     for (let k = 0; k < 220; k++) {
-      const x = 60 + rand() * (W - 120);
-      const y = 60 + rand() * (H - 120);
+      const x = 60 + rand() * (W - 120), y = 60 + rand() * (H - 120);
       const b = biomeAt(x, y);
       if (!targetBiomes.includes(b)) continue;
       if (waterCheck ? isSafeWater(x, y, margin) : isSafeLand(x, y, margin)) return { x, y, b };
@@ -70,21 +131,21 @@
     return null;
   };
 
-  for (let i = 0; i < 64; i++) {
-    const p = sampleBiome([0], 36, true);
+  for (let i = 0; i < 58; i++) {
+    const p = sampleBiome([0], 54, true);
     if (!p) break;
     const len = 18 + rand() * 24;
     add("path", {
-      d: `M${(p.x - len).toFixed(1)} ${p.y.toFixed(1)} Q${p.x.toFixed(1)} ${(p.y - len * 0.26).toFixed(1)} ${(p.x + len).toFixed(1)} ${p.y.toFixed(1)}`,
+      d: `M${(p.x - len).toFixed(1)} ${p.y.toFixed(1)} Q${p.x.toFixed(1)} ${(p.y - len * 0.24).toFixed(1)} ${(p.x + len).toFixed(1)} ${p.y.toFixed(1)}`,
       class: "ocean-wave"
     }, i % 2 === 0 ? waveGroupA : waveGroupB);
   }
 
-  // 3. Biome-Matched Top-Down Trees (ONLY in forest/jungle & frost boreal taiga — ZERO trees in desert or water!)
+  // 3. Biome-matched 100% top-down trees (only forests & northern taiga)
   const canopyGroups = [treeCanopyA, treeCanopyB, treeCanopyC];
-  const forestCols = ["#1f4f32", "#2b633c", "#397343", "#255939"];
-  const pineCols = ["#244d47", "#2e5e56", "#1e423e"];
-  for (let i = 0; i < 210; i++) {
+  const forestCols = ["#1d4d30", "#29603a", "#367041", "#235737"];
+  const pineCols = ["#224b45", "#2c5b53", "#1d403c"];
+  for (let i = 0; i < 200; i++) {
     const p = sampleBiome([2, 5], 22, false);
     if (!p) break;
     const isPine = p.b === 5;
@@ -93,45 +154,42 @@
     const col = isPine ? pineCols[i % pineCols.length] : forestCols[i % forestCols.length];
     add("circle", { cx: (p.x + 2.5).toFixed(1), cy: (p.y + 3).toFixed(1), r: (r * 0.92).toFixed(1), fill: "#05140e" }, treeShadowGroup);
     if (isPine) {
-      // Overhead conifer star/circle with snow-dusted center
       add("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: r.toFixed(1), fill: col, stroke: "#6c9188", "stroke-width": 1 }, grp);
-      add("circle", { cx: (p.x - 1).toFixed(1), cy: (p.y - 1).toFixed(1), r: (r * 0.42).toFixed(1), fill: "#d7e6ea", opacity: "0.55" }, grp);
+      add("circle", { cx: (p.x - 1).toFixed(1), cy: (p.y - 1).toFixed(1), r: (r * 0.42).toFixed(1), fill: "#d7e6ea", opacity: "0.52" }, grp);
     } else {
-      // Overhead lush broad-leaf canopy
       add("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: r.toFixed(1), fill: col, stroke: "#6f9c60", "stroke-width": 1 }, grp);
       add("circle", { cx: (p.x - r * 0.25).toFixed(1), cy: (p.y - r * 0.25).toFixed(1), r: (r * 0.48).toFixed(1), fill: "#74a862", opacity: "0.58" }, grp);
     }
   }
 
-  // 4. Rich Top-Down Sea Wildlife (Whales, Manta Rays, Sea Turtles)
+  // 4. Sea Wildlife (100% top-down whales, manta rays, sea turtles)
   const seaCreatures = [];
   for (let i = 0; i < 7; i++) {
-    const p = sampleBiome([0], 62, true);
+    const p = sampleBiome([0], 64, true);
     if (!p) break;
     const g = add("g", { transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` }, seaLifeLayer);
     g.innerHTML = `<path d="M-8 -11 Q4 -16 17 -8 M-8 11 Q4 16 17 8" fill="none" stroke="#9be3e8" stroke-width="1.3" opacity="0.38"/><path d="M18 0 C12 -6.5 2 -7.5 -10 -3.5 L-22 -8 L-18 0 L-22 8 L-10 3.5 C2 7.5 12 6.5 18 0 Z" fill="#18546b" stroke="#85d7de" stroke-width="1.1" opacity="0.82"/><path d="M6 -5 L1 -14 L-2 -5 M6 5 L1 14 L-2 5" fill="#18546b" opacity="0.76"/>`;
     seaCreatures.push({ el: g, x: p.x, y: p.y, vx: (rand() - 0.5) * 16, vy: (rand() - 0.5) * 12, speed: 15 + rand() * 7 });
   }
   for (let i = 0; i < 7; i++) {
-    const p = sampleBiome([0], 45, true);
+    const p = sampleBiome([0], 46, true);
     if (!p) break;
     const g = add("g", { transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` }, seaLifeLayer);
-    // Top-down manta ray / turtle silhouette
     if (i % 2 === 0) {
-      g.innerHTML = `<path d="M9 0 L0 -12 L-5 -2 L-16 0 L-5 2 L0 12 Z" fill="#236b82" stroke="#9ce6ec" stroke-width="0.9" opacity="0.72"/>`;
+      g.innerHTML = `<path d="M9 0 L0 -12 L-5 -2 L-16 0 L-5 2 L0 12 Z" fill="#236b82" stroke="#9ce6ec" stroke-width="0.9" opacity="0.74"/>`;
     } else {
-      g.innerHTML = `<ellipse cx="0" cy="0" rx="6.5" ry="5" fill="#2b6e56" stroke="#87c9a6" stroke-width="1" opacity="0.82"/><circle cx="7.5" cy="0" r="2.2" fill="#4f997c"/><path d="M3 -4 L5 -9 M3 4 L5 9 M-4 -3 L-7 -6 M-4 3 L-7 6" stroke="#4f997c" stroke-width="1.6" stroke-linecap="round"/>`;
+      g.innerHTML = `<ellipse cx="0" cy="0" rx="6.5" ry="5" fill="#2b6e56" stroke="#87c9a6" stroke-width="1" opacity="0.84"/><circle cx="7.5" cy="0" r="2.2" fill="#4f997c"/><path d="M3 -4 L5 -9 M3 4 L5 9 M-4 -3 L-7 -6 M-4 3 L-7 6" stroke="#4f997c" stroke-width="1.6" stroke-linecap="round"/>`;
     }
     seaCreatures.push({ el: g, x: p.x, y: p.y, vx: (rand() - 0.5) * 20, vy: (rand() - 0.5) * 16, speed: 20 + rand() * 8 });
   }
 
-  // 5. Biome-Matched Top-Down Land Animals (Forest Deer, Desert Camels, Frost Wolves, Steppe Horses)
+  // 5. Biome-Matched Top-Down Land Herds
   const landHerds = [];
   const herdSpecs = [
-    { biomes: [2], count: 7, col: "#b58b52", head: "#d9b77c", speed: 7 },  // Forest deer
-    { biomes: [3], count: 6, col: "#c99f62", head: "#e6c993", speed: 6 },  // Desert camels
-    { biomes: [5], count: 4, col: "#cfd9df", head: "#eef5f8", speed: 9 },  // Frost white wolves
-    { biomes: [1], count: 6, col: "#8a5a36", head: "#b57d50", speed: 10 }, // Steppe wild horses
+    { biomes: [2], count: 7, col: "#b58b52", head: "#d9b77c", speed: 7 },
+    { biomes: [3], count: 6, col: "#c99f62", head: "#e6c993", speed: 6 },
+    { biomes: [5], count: 4, col: "#cfd9df", head: "#eef5f8", speed: 9 },
+    { biomes: [1], count: 6, col: "#8a5a36", head: "#b57d50", speed: 10 },
   ];
   for (const spec of herdSpecs) {
     for (let i = 0; i < spec.count; i++) {
@@ -139,7 +197,7 @@
       if (!p) break;
       const g = add("g", { transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` }, landLifeLayer);
       g.innerHTML = `<ellipse cx="0" cy="0" rx="6.2" ry="3.2" fill="${spec.col}" stroke="#332617" stroke-width="0.9"/><circle cx="6.2" cy="0" r="2.1" fill="${spec.head}"/><ellipse cx="-6.5" cy="5.5" rx="5" ry="2.6" fill="${spec.col}" stroke="#332617" stroke-width="0.8"/><circle cx="-1.5" cy="5.5" r="1.7" fill="${spec.head}"/>`;
-      landHerds.push({ el: g, x: p.x, y: p.y, ang: rand() * Math.PI * 2, speed: spec.speed, turn: 2 + rand() * 4, biomes: spec.biomes });
+      landHerds.push({ el: g, x: p.x, y: p.y, ang: rand() * Math.PI * 2, speed: spec.speed, turn: 2 + rand() * 4 });
     }
   }
 
@@ -157,34 +215,114 @@
     birds.push({ el: g, x, y, ang: rand() * Math.PI * 2, speed: isEagle ? 30 : (22 + rand() * 12) });
   }
 
-  // 7. Four RARE MYTHICAL CREATURES (Top-Down, Huntable for Special Achievements!)
+  // 7. FOUR 2.5D ANIMATED MYTHICAL CREATURES (ZERO dashed circles, ZERO text labels!)
+  // Realistic offset shadows, multi-layer 3D gradients, live wing flaps / swimming undulation
   const MYTHIC_DEFS = [
     {
-      id: "simurgh", name: "سیمرغ زرین", title: "شکارچی سیمرغ", reward: 260, domain: "air",
-      x: 1120, y: 420, homeX: 1120, homeY: 420, radius: 340, speed: 36,
-      svg: `<circle r="32" fill="rgba(253,224,71,0.14)" stroke="rgba(253,224,71,0.65)" stroke-width="2" stroke-dasharray="8 6"/><path d="M0 -18 C10 -12 24 -2 30 6 C18 4 10 8 0 18 C-10 8 -18 4 -30 6 C-24 -2 -10 -12 0 -18 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><path d="M0 -12 L6 4 L0 26 L-6 4 Z" fill="#ef4444" stroke="#fde047" stroke-width="1.2"/>`
+      id: "simurgh", name: "سیمرغ زرین", reward: 260, domain: "air",
+      x: 1080, y: 460, homeX: 1080, homeY: 460, radius: 320, speed: 40,
+      shadowOffset: [26, 30],
+      shadowSvg: `<path d="M22 0 C12 -14 -4 -30 -16 -34 C-12 -18 -14 -6 -28 0 C-14 6 -12 18 -16 34 C-4 30 12 14 22 0 Z" fill="#030d14" opacity="0.34"/>`,
+      bodySvg: `
+        <!-- Animated left & right multi-feather wings (pointing +X forward) -->
+        <g class="myth-wing-l">
+          <path d="M12 -3 C4 -18 -8 -36 -20 -42 C-16 -28 -18 -20 -26 -24 C-18 -15 -14 -8 -16 -2 Z" fill="url(#simurghWingG)" stroke="#fef08a" stroke-width="1.1"/>
+          <path d="M8 -4 C2 -15 -7 -26 -14 -30 C-10 -19 -10 -11 -12 -3 Z" fill="#fef08a" opacity="0.45"/>
+        </g>
+        <g class="myth-wing-r">
+          <path d="M12 3 C4 18 -8 36 -20 42 C-16 28 -18 20 -26 24 C-18 15 -14 8 -16 2 Z" fill="url(#simurghWingG)" stroke="#fef08a" stroke-width="1.1"/>
+          <path d="M8 4 C2 15 -7 26 -14 30 C-10 19 -10 11 -12 3 Z" fill="#fef08a" opacity="0.45"/>
+        </g>
+        <!-- Streaming iridescent peacock-fire tail -->
+        <g class="myth-tail">
+          <path d="M-12 0 C-24 -7 -36 -6 -46 -11 C-38 -2 -38 2 -46 11 C-36 6 -24 7 -12 0 Z" fill="url(#simurghTailG)" stroke="#fde047" stroke-width="0.9"/>
+          <path d="M-12 0 L-42 0" stroke="#fef08a" stroke-width="1.4" opacity="0.8"/>
+        </g>
+        <!-- Sculpted 2.5D avian torso, crest & golden beak -->
+        <ellipse cx="4" cy="0" rx="16" ry="6.2" fill="url(#simurghWingG)" stroke="#fff7cc" stroke-width="1"/>
+        <circle cx="19" cy="0" r="4.8" fill="#fbbf24" stroke="#78350f" stroke-width="0.9"/>
+        <path d="M23 -1.6 L30 0 L23 1.6 Z" fill="#fef08a"/>
+        <path d="M15 -2 L10 -6 M15 2 L10 6" stroke="#fde047" stroke-width="1.3" stroke-linecap="round"/>
+      `
     },
     {
-      id: "leviathan", name: "لویاتان اعماق", title: "فاتح لویاتان", reward: 300, domain: "sea",
-      x: 2020, y: 1380, homeX: 2020, homeY: 1380, radius: 290, speed: 24,
-      svg: `<circle r="34" fill="rgba(168,85,247,0.14)" stroke="rgba(192,132,252,0.72)" stroke-width="2" stroke-dasharray="10 6"/><path d="M28 0 C18 -11 2 -11 -12 -5 C-22 -2 -28 -9 -34 -4 C-26 3 -22 10 -12 5 C2 11 18 11 28 0 Z" fill="#4c1d95" stroke="#c084fc" stroke-width="2"/><circle cx="17" cy="-3" r="2.2" fill="#f87171"/><circle cx="17" cy="3" r="2.2" fill="#f87171"/>`
+      id: "leviathan", name: "لویاتان اعماق", reward: 300, domain: "sea",
+      x: 2040, y: 1380, homeX: 2040, homeY: 1380, radius: 280, speed: 26,
+      shadowOffset: [4, 7],
+      shadowSvg: `<ellipse cx="-4" cy="0" rx="34" ry="12" fill="#020a14" opacity="0.48"/>`,
+      bodySvg: `
+        <!-- Live V-shaped surface wake in deep water -->
+        <path d="M16 -12 Q-6 -24 -36 -18 M16 12 Q-6 24 -36 18" fill="none" stroke="#7fe3dc" stroke-width="2" stroke-linecap="round" opacity="0.48"/>
+        <path d="M26 -5 Q35 0 26 5" fill="none" stroke="#e0f7fa" stroke-width="2.2" stroke-linecap="round" opacity="0.72"/>
+        <!-- Undulating sinuous tail & fluke -->
+        <g class="myth-tail">
+          <path d="M-14 0 C-26 -5 -36 5 -48 -1 L-58 -12 L-51 0 L-58 12 L-48 1 C-36 -5 -26 5 -14 0 Z" fill="url(#levSpineG)" stroke="#38bdf8" stroke-width="1.1"/>
+        </g>
+        <!-- Swept hydrodynamic fins -->
+        <path d="M10 -7 L-4 -25 L-9 -7 M10 7 L-4 25 L-9 7" fill="#1e293b" stroke="#67e8f9" stroke-width="1" opacity="0.9"/>
+        <!-- Armored 2.5D serpent-whale back with glowing bioluminescent dorsal plates -->
+        <path d="M32 0 C22 -12 4 -13 -18 -7 L-24 0 L-18 7 C4 13 22 12 32 0 Z" fill="url(#levSpineG)" stroke="#67e8f9" stroke-width="1.2"/>
+        <path d="M22 0 L12 -3 L4 0 L-5 -2.5 L-14 0" fill="none" stroke="#a5f3fc" stroke-width="1.8" stroke-linecap="round" opacity="0.78"/>
+        <circle cx="22" cy="-3.5" r="1.8" fill="#f43f5e"/><circle cx="22" cy="3.5" r="1.8" fill="#f43f5e"/>
+      `
     },
     {
-      id: "jade_wyrm", name: "اژدهای یشم", title: "اژدهاکش خاور", reward: 320, domain: "air",
-      x: 3760, y: 650, homeX: 3760, homeY: 650, radius: 260, speed: 34,
-      svg: `<circle r="33" fill="rgba(52,211,153,0.14)" stroke="rgba(110,231,183,0.72)" stroke-width="2" stroke-dasharray="8 6"/><path d="M24 0 L4 -22 L-4 -6 L-28 -3 L-20 0 L-28 3 L-4 6 L4 22 Z" fill="#059669" stroke="#a7f3d0" stroke-width="2"/><circle cx="15" cy="0" r="3" fill="#fef08a"/>`
+      id: "jade_wyrm", name: "اژدهای یشم", reward: 320, domain: "air",
+      x: 3740, y: 660, homeX: 3740, homeY: 660, radius: 260, speed: 36,
+      shadowOffset: [24, 28],
+      shadowSvg: `<path d="M24 0 L2 -32 L-12 -10 L-40 0 L-12 10 L2 32 Z" fill="#030d14" opacity="0.34"/>`,
+      bodySvg: `
+        <!-- Animated leathery emerald dragon wings with bone ribs -->
+        <g class="myth-wing-l">
+          <path d="M10 -4 L4 -36 L-8 -28 L-16 -34 L-20 -18 L-12 -4 Z" fill="url(#wyrmWingG)" stroke="#a7f3d0" stroke-width="1.1"/>
+          <path d="M6 -5 L3 -32 M1 -5 L-7 -26 M-5 -5 L-15 -30" stroke="#064e3b" stroke-width="1.2" opacity="0.65"/>
+        </g>
+        <g class="myth-wing-r">
+          <path d="M10 4 L4 36 L-8 28 L-16 34 L-20 18 L-12 4 Z" fill="url(#wyrmWingG)" stroke="#a7f3d0" stroke-width="1.1"/>
+          <path d="M6 5 L3 32 M1 5 L-7 26 M-5 5 L-15 30" stroke="#064e3b" stroke-width="1.2" opacity="0.65"/>
+        </g>
+        <!-- Spined dragon tail -->
+        <g class="myth-tail">
+          <path d="M-12 0 Q-28 -6 -44 0 L-50 -5 L-46 0 L-50 5 L-44 0 Q-28 6 -12 0 Z" fill="#047857" stroke="#6ee7b7" stroke-width="1"/>
+        </g>
+        <!-- Sculpted emerald torso, horns & glowing golden eyes -->
+        <path d="M28 0 C20 -8 2 -9 -14 -5 L-18 0 L-14 5 C2 9 20 8 28 0 Z" fill="url(#wyrmWingG)" stroke="#d1fae5" stroke-width="1.1"/>
+        <path d="M18 -3 L10 -10 M18 3 L10 10" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M16 0 L-12 0" stroke="#fde047" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="22" cy="-2.2" r="1.4" fill="#fef08a"/><circle cx="22" cy="2.2" r="1.4" fill="#fef08a"/>
+      `
     },
     {
-      id: "crystal_stag", name: "گوزن بلورین", title: "نگهبان بیشه بلورین", reward: 240, domain: "land",
-      x: 700, y: 680, homeX: 700, homeY: 680, radius: 180, speed: 15,
-      svg: `<circle r="28" fill="rgba(108,229,232,0.16)" stroke="rgba(125,211,252,0.75)" stroke-width="2" stroke-dasharray="6 5"/><ellipse cx="0" cy="0" rx="12" ry="6.5" fill="#67e8f9" stroke="#ffffff" stroke-width="1.8"/><circle cx="12" cy="0" r="4.2" fill="#e0f2fe"/><path d="M13 -3 L21 -11 M16 -7 L18 -13 M13 3 L21 11 M16 7 L18 13" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>`
+      id: "crystal_stag", name: "گوزن بلورین", reward: 240, domain: "land",
+      x: 705, y: 695, homeX: 705, homeY: 695, radius: 190, speed: 16,
+      shadowOffset: [5, 6],
+      shadowSvg: `<ellipse cx="0" cy="0" rx="16" ry="8" fill="#03120c" opacity="0.42"/>`,
+      bodySvg: `
+        <!-- Soft bioluminescent forest-floor sheen -->
+        <ellipse cx="0" cy="0" rx="18" ry="10" fill="#67e8f9" opacity="0.16"/>
+        <!-- Sculpted 2.5D top-down stag back, shoulders & crystalline antlers -->
+        <ellipse cx="-2" cy="0" rx="13" ry="6.2" fill="url(#stagCoatG)" stroke="#0284c7" stroke-width="1"/>
+        <ellipse cx="4" cy="0" rx="6" ry="4.5" fill="#ffffff" opacity="0.65"/>
+        <path d="M-15 0 L-20 -2 L-19 0 L-20 2 Z" fill="#e0f2fe"/>
+        <g class="myth-head">
+          <ellipse cx="13" cy="0" rx="5.2" ry="3.4" fill="#f0f9ff" stroke="#0369a1" stroke-width="0.9"/>
+          <!-- Branching luminous crystal antlers -->
+          <path d="M12 -3 L20 -13 M16 -8 L24 -10 M15 -6 L17 -15 M12 3 L20 13 M16 8 L24 10 M15 6 L17 15" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M12 -3 L20 -13 M12 3 L20 13" fill="none" stroke="#7dd3fc" stroke-width="0.9" stroke-linecap="round"/>
+        </g>
+      `
     }
   ];
 
   const mythics = MYTHIC_DEFS.map(def => {
-    const g = add("g", { class: "mythic-creature", "data-mythic": def.id, transform: `translate(${def.x} ${def.y})`, style: "cursor:pointer" }, mythicLayer);
-    g.innerHTML = def.svg + `<text y="-38" text-anchor="middle" fill="#fef08a" stroke="#061724" stroke-width="6" paint-order="stroke" font-size="22" font-weight="800">✨ ${def.name}</text>`;
-    return { ...def, el: g, ang: rand() * Math.PI * 2, alive: true };
+    const outer = add("g", { class: "mythic-creature", "data-mythic": def.id, transform: `translate(${def.x} ${def.y})`, style: "cursor:pointer" }, mythicLayer);
+    // Invisible generous hit area (zero visible circles or labels!)
+    add("circle", { r: 44, fill: "transparent" }, outer);
+    const sh = add("g", { transform: `translate(${def.shadowOffset[0]} ${def.shadowOffset[1]})` }, outer);
+    sh.innerHTML = def.shadowSvg;
+    const body = add("g", {}, outer);
+    body.innerHTML = def.bodySvg;
+    return { ...def, el: outer, shEl: sh, bodyEl: body, ang: rand() * Math.PI * 2, alive: true };
   });
 
   overlay.insertBefore(root, overlay.firstChild);
@@ -200,7 +338,6 @@
   }
   setWind(1, 0, 1);
 
-  // Continuous smooth animation loop — NEVER pauses during zoom in / zoom out or panning!
   let lastT = performance.now();
   function tick(now) {
     const dt = Math.min(0.08, (now - lastT) / 1000);
@@ -214,26 +351,21 @@
         if (nx < 60 || nx > W - 60 || ny < 60 || ny > H - 60 || !isSafeWater(nx, ny, 44)) {
           w.vx = -w.vx + (rand() - 0.5) * 14;
           w.vy = -w.vy + (rand() - 0.5) * 14;
-        } else {
-          w.x = nx; w.y = ny;
-        }
-        const deg = Math.atan2(w.vy, w.vx) * 180 / Math.PI;
-        w.el.setAttribute("transform", `translate(${w.x.toFixed(1)} ${w.y.toFixed(1)}) rotate(${deg.toFixed(1)})`);
+        } else { w.x = nx; w.y = ny; }
+        w.el.setAttribute("transform", `translate(${w.x.toFixed(1)} ${w.y.toFixed(1)}) rotate(${(Math.atan2(w.vy, w.vx) * 180 / Math.PI).toFixed(1)})`);
       }
 
       for (const h of landHerds) {
         h.turn -= dt;
         if (h.turn <= 0) { h.ang += (rand() - 0.5) * 1.4; h.turn = 2.5 + rand() * 4; }
-        const nx = h.x + Math.cos(h.ang) * h.speed * dt;
-        const ny = h.y + Math.sin(h.ang) * h.speed * dt;
+        const nx = h.x + Math.cos(h.ang) * h.speed * dt, ny = h.y + Math.sin(h.ang) * h.speed * dt;
         if (isSafeLand(nx, ny, 24)) { h.x = nx; h.y = ny; }
         else h.ang += Math.PI * (0.75 + rand() * 0.5);
         h.el.setAttribute("transform", `translate(${h.x.toFixed(1)} ${h.y.toFixed(1)}) rotate(${(h.ang * 180 / Math.PI).toFixed(1)})`);
       }
 
       for (const b of birds) {
-        const vx = Math.cos(b.ang) * b.speed + wind.dx * 8;
-        const vy = Math.sin(b.ang) * b.speed + wind.dy * 8;
+        const vx = Math.cos(b.ang) * b.speed + wind.dx * 8, vy = Math.sin(b.ang) * b.speed + wind.dy * 8;
         b.x += vx * dt; b.y += vy * dt;
         if (b.x < 40) b.x = W - 45; else if (b.x > W - 40) b.x = 45;
         if (b.y < 40) b.y = H - 45; else if (b.y > H - 40) b.y = 45;
@@ -242,20 +374,19 @@
 
       for (const m of mythics) {
         if (!m.alive) continue;
-        m.ang += dt * (m.domain === "air" ? 0.35 : 0.22);
-        const tx = m.homeX + Math.cos(m.ang) * m.radius * 0.7;
-        const ty = m.homeY + Math.sin(m.ang * 1.3) * m.radius * 0.5;
+        m.ang += dt * (m.domain === "air" ? 0.34 : 0.22);
+        const tx = m.homeX + Math.cos(m.ang) * m.radius * 0.72;
+        const ty = m.homeY + Math.sin(m.ang * 1.25) * m.radius * 0.52;
         const dx = tx - m.x, dy = ty - m.y;
         const d = Math.hypot(dx, dy) || 1;
-        const nx = m.x + (dx / d) * m.speed * dt;
-        const ny = m.y + (dy / d) * m.speed * dt;
+        const nx = m.x + (dx / d) * m.speed * dt, ny = m.y + (dy / d) * m.speed * dt;
         const ok = m.domain === "air" || (m.domain === "sea" ? isSafeWater(nx, ny, 38) : isSafeLand(nx, ny, 22));
         if (ok) { m.x = nx; m.y = ny; }
-        else { m.ang += 1.2; }
+        else m.ang += 1.2;
         const deg = Math.atan2(dy, dx) * 180 / Math.PI;
         m.el.setAttribute("transform", `translate(${m.x.toFixed(1)} ${m.y.toFixed(1)})`);
-        const shape = m.el.children[1];
-        if (shape) shape.setAttribute("transform", `rotate(${deg.toFixed(1)})`);
+        m.bodyEl.setAttribute("transform", `rotate(${deg.toFixed(1)})`);
+        m.shEl.setAttribute("transform", `translate(${m.shadowOffset[0]} ${m.shadowOffset[1]}) rotate(${deg.toFixed(1)})`);
       }
     }
     requestAnimationFrame(tick);
