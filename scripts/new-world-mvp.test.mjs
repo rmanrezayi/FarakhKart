@@ -243,12 +243,12 @@ const atlasSandbox = { window: {}, document: { getElementById: () => null }, Res
 vm.runInNewContext(atlasSource, atlasSandbox);
 const atlas = atlasSandbox.window.MeridianAtlas;
 
-test("world atlas divides all four continents into distinct countries and cities", () => {
-  assert.equal(atlas.countries.length, 12);
+test("expanded world atlas preserves all four continents and original founding realms", () => {
+  assert.equal(atlas.countries.length, 200);
   assert.equal(new Set(atlas.countries.map(c => c.continent)).size, 4);
-  assert.equal(atlas.cities.length, 24);
-  assert.ok(atlas.countries.every(c => c.biome && c.climate && c.cities.length >= 2));
-  assert.equal(atlas.borders.length, 8);
+  assert.equal(atlas.cities.length, 600);
+  assert.ok(["vaelor","orsai","kharad","edras","merovar","sahrin","talar","namar","veyra","iskala","arveth","solkar"].every(id => atlas.countries.some(c => c.id === id)));
+  assert.ok(atlas.countries.every(c => c.biome && c.climate && c.cities.length === 3));
   assert.ok(atlas.relief.some(r => r.kind === "ridge"));
   assert.ok(atlas.relief.some(r => r.kind === "river"));
 });
