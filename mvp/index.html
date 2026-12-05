@@ -145,8 +145,8 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
    $("travelStatus").textContent="موقعیت فعلی ناوگان: "+here.name+" · مقصد را انتخاب کن.";
   }
   $("shipMarker").setAttribute("cx",shipX);$("shipMarker").setAttribute("cy",shipY);
-  $("sendBtn").disabled=!selected||!!state.travel||selected===state.current||state.gold<20||state.food<15;
-  $("sendBtn").textContent=selected&&state.owned.includes(selected)?"حرکت به مقصد":"ارسال کشتی و تصرف";
+  $("sendBtn").disabled=!selected||selectedCard===null||state.hand[selectedCard]!=="chart"||!!state.travel||selected===state.current||state.gold<20||state.food<15;
+  $("sendBtn").textContent="اجرای فرمان ناوبری";
   $("returnBtn").disabled=!!state.travel||state.current==="capital";
   $("targetList").querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.target)));
   $("sites").querySelectorAll("[data-site]").forEach(g=>{g.addEventListener("click",()=>choose(g.dataset.site));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(g.dataset.site)}})});
@@ -154,7 +154,7 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
   save();
  }
  function choose(id){if(state.travel)return;selected=id;if(selectedCard!==null)playCard(selectedCard,id);else render();}
- function selectCard(i){if(state.travel)return;selectedCard=selectedCard===i?null:i;render();}
+ function selectCard(i){if(state.travel)return;selectedCard=selectedCard===i?null:i;if(selected!==null&&selectedCard!==null)playCard(selectedCard,selected);else render();}
  function consumeCard(i){state.hand.splice(i,1);selectedCard=null;state.draws++;const next=CARD_LIBRARY[state.draws%CARD_LIBRARY.length].id;state.hand.push(next);save();}
  function playCard(i,targetId){
   const card=CARD_LIBRARY.find(c=>c.id===state.hand[i]);if(!card)return;
@@ -182,7 +182,7 @@ footer{text-align:center;color:#648193;font-size:10px;padding:18px 10px}
   state.gold-=20;state.food-=15;state.travel={from:from.id,to:id,startedAt:Date.now(),duration:seconds*1000};
   log("کشتی از "+from.name+" به سمت "+to.name+" حرکت کرد.");selected=id;save();render();
  }
- $("sendBtn").addEventListener("click",()=>selected&&travelTo(selected));
+ $("sendBtn").addEventListener("click",()=>selected&&selectedCard!==null&&playCard(selectedCard,selected));
  $("drawBtn").addEventListener("click",()=>{if(state.hand.length>=5){$("cardStatus").textContent="دست کارت‌ها پر است؛ ابتدا یک فرمان اجرا کن.";return;}state.draws++;state.hand.push(CARD_LIBRARY[state.draws%CARD_LIBRARY.length].id);log("یک فرمان تازه به دستت اضافه شد.");render();});
  $("cancelCardBtn").addEventListener("click",()=>{selectedCard=null;selected=null;render();$("cardStatus").textContent="انتخاب کارت لغو شد.";});
  $("mapFrame").addEventListener("dragover",e=>{if(selectedCard!==null)e.preventDefault()});
