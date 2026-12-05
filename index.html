@@ -7832,7 +7832,14 @@
         const distRatio = Math.max(0.22, Math.min(1.0, distPct / 66));
 
         // نسبت انحنای مسیر انتخابی (مسیر امن دورزننده زمان بیشتری می‌برد)
-        const straightPx = Math.max(20, (distPct / 100) * Math.hypot(baseW || 360, baseH || 640) * 0.68);
+        const mapW = baseW || 360;
+        const mapH = baseH || 640;
+        // Normalize the detour against the actual horizontal/vertical map scale.
+        // Using percent-distance × map diagonal overestimates one axis and
+        // underestimates the other whenever the map is not square.
+        const straightPx = homeIsl
+          ? Math.max(20, Math.hypot((destX - homeIsl.x) * mapW / 100, (destY - homeIsl.y) * mapH / 100))
+          : Math.max(20, (distPct / 100) * Math.hypot(mapW, mapH) * 0.68);
         const detourFactor = routeLenPx ? Math.max(0.88, Math.min(1.32, routeLenPx / straightPx)) : 1.0;
 
         // پله‌های زمانی واقعی: یک‌چهارم روز (6س)، نصف روز (12س)، سه‌چهارم روز (18س)، یک روز کامل (24س)
