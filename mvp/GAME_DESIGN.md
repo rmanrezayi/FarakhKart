@@ -220,3 +220,17 @@ Inspection of mvp/world.svg confirms four continent polygons and eight island po
 - Full ecological simulation, detailed animal physics, multiple human NPC factions, multiple AI opponents, complex naval combat, diplomacy, and broad technology trees.
 - Hard-coded victory thresholds such as 100 points or four of six choke points before match simulation supports them.
 - Exact phase timers and 10–12 turn match limits before usability tests.
+
+
+## 16. Prototype implementation checkpoint — 2026-12-05
+
+The first WEGO shell is now implemented in `mvp/index.html`:
+- Planning queue with four original operations, a two-order Command cap, visible queued orders, and undo-before-lock.
+- Lock/resolve advances a round using deterministic subphases (movement, survey, supply, establishment). This is staged deterministic resolution, not yet a full shared-snapshot conflict simulator.
+- Supplies, Materials, Intel, and Command are represented in the HUD. Played cards cycle to the back of the hand after resolution.
+- The current AI placeholder takes one basic survey or supply action each round; it does not yet move, expand, or contest.
+- Initial MERIDIAN visual identity uses a distinct forest/stone and copper direction. This is an early prototype skin, not final art direction.
+- Automated geometry checks confirm all 12 current strategic centers are inside the intended SVG land polygons and each has a candidate offshore approach point 45 world units beyond its nearest coast edge. This does not yet validate the complete navigation graph, route corridors, dock quality, or gameplay balance.
+- Latest confirmed CI at this checkpoint: run 47487082070, 11 tests passed, including syntax and geometry assertions. Real browser/mobile acceptance remains pending.
+
+The next implementation milestone is a sparse, geometry-grounded sea graph with route preview and legal-target validation. Do not treat the direct movement placeholder as final navigation.
