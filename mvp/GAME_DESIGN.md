@@ -277,3 +277,16 @@ CI run 47487759862 passed all 15 tests on commit 65762ee43504d99396e4f439f7622b3
 - Stale-chart aging, visibility radius, current information, and hidden enemy orders are not implemented yet.
 
 GitHub Actions run 47488519770 passed all 16 tests on commit 7e1952b2cd9d98ff94498cec9df39268012c0b6e. This is a basic exploration-information layer, not a complete fog-of-war system.
+
+
+## 20. Stale-chart information aging — 2026-12-05
+
+The first fog layer now distinguishes:
+- **Unexplored:** marker shows `؟`; site name/region are hidden.
+- **Charted:** survey or arrival reveals the site and records the round of last reliable information.
+- **Stale:** after three rounds without a refresh, a non-owned/non-occupied site displays a stale marker and “needs review” status.
+- **Currently visible / secured:** the player's current site and owned ports remain fresh regardless of chart age.
+
+Surveying and arriving refresh the chart timestamp. The AI maintains its own discovery timestamps, although a separate AI information display is not implemented yet.
+
+GitHub Actions run 47488694036 passed all 17 tests on commit c60eea1492348a53fe6f9028a98093b9ba1479ee. Currents, visibility radius, and hidden enemy orders remain future work.
